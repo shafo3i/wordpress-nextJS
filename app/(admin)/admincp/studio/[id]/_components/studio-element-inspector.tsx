@@ -1,3 +1,4 @@
+import chrome from "./studio-chrome.module.css"
 import { useState } from "react"
 import { ArrowLeft, Copy, Trash2 } from "lucide-react"
 import type { StudioInspectorProps } from "./studio-panel-types"
@@ -33,7 +34,9 @@ export function StudioElementInspector(props: StudioInspectorProps) {
     ? CONTENT_CONTROLS[definition.controlGroup]
     : null
   return (
-    <aside className="z-30 flex h-full w-[300px] shrink-0 flex-col border-e border-slate-200 bg-white text-xs select-none">
+    <aside
+      className={`${chrome.panel} z-30 flex h-full w-[300px] shrink-0 flex-col border-e border-slate-200 bg-white text-xs select-none`}
+    >
       {/* Inspector Header */}
       <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2.5">
         <button
@@ -69,6 +72,7 @@ export function StudioElementInspector(props: StudioInspectorProps) {
       <div className="grid grid-cols-3 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
         <button
           type="button"
+          aria-pressed={inspectorTab === "content"}
           onClick={() => setInspectorTab("content")}
           className={`border-b-2 py-2.5 text-center transition-colors ${
             inspectorTab === "content"
@@ -80,6 +84,7 @@ export function StudioElementInspector(props: StudioInspectorProps) {
         </button>
         <button
           type="button"
+          aria-pressed={inspectorTab === "style"}
           onClick={() => setInspectorTab("style")}
           className={`border-b-2 py-2.5 text-center transition-colors ${
             inspectorTab === "style"
@@ -91,6 +96,7 @@ export function StudioElementInspector(props: StudioInspectorProps) {
         </button>
         <button
           type="button"
+          aria-pressed={inspectorTab === "advanced"}
           onClick={() => setInspectorTab("advanced")}
           className={`border-b-2 py-2.5 text-center transition-colors ${
             inspectorTab === "advanced"
@@ -103,7 +109,9 @@ export function StudioElementInspector(props: StudioInspectorProps) {
       </div>
 
       {/* Inspector Controls Body */}
-      <div className="flex-1 space-y-4 overflow-y-auto p-3.5">
+      <div
+        className={`${chrome.controls} flex-1 space-y-4 overflow-y-auto p-3.5`}
+      >
         {inspectorTab === "content" && (
           <div className="space-y-4">
             <StudioVisibilityControls {...props} />

@@ -13,6 +13,87 @@ import {
 } from "@/lib/studio/content"
 
 describe("Studio design persistence", () => {
+  it("validates and persists button surface states, spacing and typography", () => {
+    const input = {
+      button: {
+        padding: { top: 0, right: 12, bottom: 0, left: 12 },
+        radius: 0,
+        width: "full",
+        background: "#123456",
+        hover: { color: "#ffffff" },
+        focus: { background: "#abcdef" },
+      },
+      typography: { button: { desktop: { size: 20 }, mobile: { size: 16 } } },
+      borders: { button: { style: "solid", widths: { bottom: 2 } } },
+    }
+    expect(studioDesignSchema.parse(input)).toEqual(input)
+    expect(
+      studioDesignSchema.safeParse({ button: { padding: { top: -2 } } }).success
+    ).toBe(false)
+    expect(
+      studioDesignSchema.safeParse({
+        button: { hover: { background: "url(unsafe)" } },
+      }).success
+    ).toBe(false)
+    const presentation = studioDesignPresentation(
+      studioDesignSchema.parse(input)
+    )
+    expect(presentation.style).toMatchObject({
+      "--s-button-padding-top": "0px",
+      "--s-button-radius": "0px",
+      "--s-button-focus-background": "#abcdef",
+    })
+  })
+  it("retains target-specific borders and zero sides through document saves", () => {
+    const element = createStudioElement("block_recent_posts")
+    const design = studioDesignSchema.parse({
+      borders: {
+        card: {
+          style: "solid",
+          color: "#123456",
+          widths: { top: 0, right: 0, bottom: 2, left: 0 },
+        },
+        sectionHeading: { style: "dashed", widths: { bottom: 3 } },
+      },
+    })
+    element.settings.design = design
+    const document = studioDocumentSchema.parse({
+      version: "1.0",
+      pageTemplate: "studio_full_width",
+      elements: [element],
+    })
+    expect(document.elements[0].settings.design).toEqual({
+      borders: {
+        card: {
+          style: "solid",
+          color: "#123456",
+          widths: { top: 0, right: 0, bottom: 2, left: 0 },
+        },
+        sectionHeading: { style: "dashed", widths: { bottom: 3 } },
+      },
+    })
+    const output = studioDesignPresentation(design)
+    expect(output.attributes).toHaveProperty("data-s-border-card-bottom")
+    expect(output.style).toMatchObject({
+      "--s-border-card-top": "0px",
+      "--s-border-card-bottom": "2px",
+      "--s-border-sectionHeading-style": "dashed",
+    })
+    expect(output.attributes).not.toHaveProperty("data-s-border-image-bottom")
+  })
+
+  it("rejects unsafe or unsupported target border values", () => {
+    for (const border of [
+      { widths: { top: -1 } },
+      { widths: { left: 21 } },
+      { style: "url(test)" },
+      { color: "red;display:none" },
+    ]) {
+      expect(
+        studioDesignSchema.safeParse({ borders: { card: border } }).success
+      ).toBe(false)
+    }
+  })
   it("preserves independent border visibility, including explicit false values", () => {
     const design = studioDesignSchema.parse({
       cardBorders: false,

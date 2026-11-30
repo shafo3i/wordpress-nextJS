@@ -9,6 +9,7 @@ import {
 
 import type { StudioElementSettings } from "@/lib/studio/types"
 import { generateStudioId } from "@/lib/studio/tree-helpers"
+import { StudioButtonContentControls } from "./studio-button-controls"
 
 import type { StudioInspectorProps } from "./studio-panel-types"
 export function StudioWidgetControls({
@@ -147,9 +148,15 @@ export function StudioWidgetControls({
           </div>
         </>
       )}
-      {/* BUTTON / READ MORE CONTROLS */}
-      {(selectedElement.widgetType === "button" ||
-        selectedElement.widgetType === "read_more") && (
+      {selectedElement.widgetType === "button" && (
+        <StudioButtonContentControls
+          selectedElement={selectedElement}
+          onUpdateSettings={onUpdateSettings}
+          dict={dict}
+        />
+      )}
+      {/* READ MORE CONTROLS */}
+      {selectedElement.widgetType === "read_more" && (
         <>
           <div className="space-y-1.5">
             <label className="block font-semibold text-slate-700">
@@ -182,36 +189,6 @@ export function StudioWidgetControls({
               className="w-full rounded border border-slate-300 px-2.5 py-1.5"
             />
           </div>
-          {selectedElement.widgetType === "button" && (
-            <div className="space-y-1.5">
-              <label className="block font-semibold text-slate-700">
-                {dict?.["admin.studio.field.style_variant"]}
-              </label>
-              <select
-                value={s.buttonVariant || "primary"}
-                onChange={(e) =>
-                  onUpdateSettings(selectedElement.id, {
-                    buttonVariant: e.target
-                      .value as StudioElementSettings["buttonVariant"],
-                  })
-                }
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5"
-              >
-                <option value="primary">
-                  {dict?.["admin.studio.control.primary"]}
-                </option>
-                <option value="secondary">
-                  {dict?.["admin.studio.control.secondary"]}
-                </option>
-                <option value="outline">
-                  {dict?.["admin.studio.control.outline"]}
-                </option>
-                <option value="dark">
-                  {dict?.["admin.studio.control.dark"]}
-                </option>
-              </select>
-            </div>
-          )}
         </>
       )}
       {/* YOUTUBE / VIDEO CONTROLS */}

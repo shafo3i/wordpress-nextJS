@@ -56,6 +56,7 @@ export function effectiveStudioDesign(
     "text",
     "excerpt",
     "meta",
+    "button",
   ] as const) {
     if (
       settings.fontSize === undefined &&
@@ -84,6 +85,51 @@ export function effectiveStudioDesign(
 export function studioDesignPresentation(design?: StudioDesign) {
   const style: Record<string, string | number> = {}
   const attributes: Record<string, string> = {}
+  const button = design?.button
+  if (button) {
+    const values = {
+      background: button.background,
+      radius: button.radius === undefined ? undefined : `${button.radius}px`,
+      width:
+        button.width === undefined
+          ? undefined
+          : button.width === "full"
+            ? "100%"
+            : "auto",
+      ...Object.fromEntries(
+        Object.entries(button.padding || {}).map(([side, value]) => [
+          `padding-${side}`,
+          value === undefined ? undefined : `${value}px`,
+        ])
+      ),
+      ...Object.fromEntries(
+        (["hover", "focus"] as const).flatMap((state) =>
+          Object.entries(button[state] || {}).map(([property, value]) => [
+            `${state}-${property}`,
+            value,
+          ])
+        )
+      ),
+    }
+    for (const [property, value] of Object.entries(values)) {
+      if (value === undefined) continue
+      attributes[`data-s-button-${property.toLowerCase()}`] = ""
+      style[`--s-button-${property}`] = value
+    }
+  }
+  for (const [target, border] of Object.entries(design?.borders || {})) {
+    if (!border) continue
+    for (const [property, value] of Object.entries({
+      ...border.widths,
+      style: border.style,
+      color: border.color,
+    })) {
+      if (value === undefined) continue
+      attributes[`data-s-border-${target}-${property}`] = ""
+      style[`--s-border-${target}-${property}`] =
+        typeof value === "number" ? `${value}px` : value
+    }
+  }
   for (const [scope, devices] of Object.entries(design?.typography || {})) {
     for (const [device, values] of Object.entries(devices || {})) {
       for (const [property, value] of Object.entries(values || {})) {

@@ -1,3 +1,5 @@
+import { StudioButtonContentControls } from "../../app/(admin)/admincp/studio/[id]/_components/studio-button-controls"
+import { StudioContentWidgets } from "../../components/site/studio/studio-content-widgets"
 import { effectiveStudioDesign } from "../../lib/studio/design"
 import { Broadsheet3ColBlock } from "../../components/site/blocks/broadsheet"
 import { DualCategoryColumnsBlock } from "../../components/site/blocks/dual-category"
@@ -68,8 +70,22 @@ function Fixture({
   previewDevice?: "desktop" | "tablet" | "mobile"
 }) {
   const [element, setElement] = useState(() => ({
-    ...createStudioElement("block_recent_posts"),
-    settings: saved || createStudioElement("block_recent_posts").settings,
+    ...createStudioElement(
+      mode.startsWith("button")
+        ? "button"
+        : mode === "broadsheet"
+          ? "block_broadsheet_3col"
+          : "block_recent_posts"
+    ),
+    settings:
+      saved ||
+      createStudioElement(
+        mode.startsWith("button")
+          ? "button"
+          : mode === "broadsheet"
+            ? "block_broadsheet_3col"
+            : "block_recent_posts"
+      ).settings,
   }))
   const theme = {
     ...DEFAULT_THEME,
@@ -93,32 +109,56 @@ function Fixture({
     tags: [],
     imageUrl: "https://fixture-images.test/photo.svg",
   }))
+  const updateSettings = (_: string, patch: Partial<StudioElementSettings>) => {
+    const settings = studioSettingsSchema.parse({
+      ...element.settings,
+      ...patch,
+    })
+    saved = JSON.parse(JSON.stringify(settings))
+    setElement({ ...element, settings })
+  }
   return (
     <main
       dir={theme.direction}
       style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: 8 }}
     >
       <aside style={{ width: 260, flexShrink: 0 }}>
+        {mode.startsWith("button") && (
+          <StudioButtonContentControls
+            selectedElement={element}
+            onUpdateSettings={updateSettings}
+            dict={theme.dict}
+          />
+        )}
         <StudioStyleControls
           dict={theme.dict}
           selectedElement={element}
-          onUpdateSettings={(_, patch) => {
-            const settings = studioSettingsSchema.parse({
-              ...element.settings,
-              ...patch,
-            })
-            saved = JSON.parse(JSON.stringify(settings))
-            setElement({ ...element, settings })
-          }}
+          onUpdateSettings={updateSettings}
         />
       </aside>
       <div id="preview" style={{ width, minWidth: 0, flexShrink: 0 }}>
         <StudioDesignViewport device={previewDevice}>
           <StudioDesignSurface design={effectiveStudioDesign(element.settings)}>
-            {mode === "broadsheet" ? (
-              <Broadsheet3ColBlock posts={posts} title="Section" theme={theme} />
+            {mode.startsWith("button") ? (
+              <StudioContentWidgets
+                element={element}
+                posts={posts}
+                theme={theme}
+                dict={theme.dict}
+                isEditor={mode !== "button-public"}
+              />
+            ) : mode === "broadsheet" ? (
+              <Broadsheet3ColBlock
+                posts={posts}
+                title="Section"
+                theme={theme}
+              />
             ) : mode === "dual" ? (
-              <DualCategoryColumnsBlock posts={posts} title="Section" theme={theme} />
+              <DualCategoryColumnsBlock
+                posts={posts}
+                title="Section"
+                theme={theme}
+              />
             ) : mode === "headline" ? (
               <HeadlineSliderBlock
                 posts={posts}
@@ -130,7 +170,11 @@ function Fixture({
             ) : mode === "list" ? (
               <NewsListViewBlock posts={posts} title="Section" theme={theme} />
             ) : mode === "wire" ? (
-              <MinimalTextWireBlock posts={posts} title="Section" theme={theme} />
+              <MinimalTextWireBlock
+                posts={posts}
+                title="Section"
+                theme={theme}
+              />
             ) : (
               <CompactPostsBlock
                 posts={posts}

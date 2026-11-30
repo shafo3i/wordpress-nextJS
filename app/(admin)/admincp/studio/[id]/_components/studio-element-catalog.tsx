@@ -1,3 +1,4 @@
+import chrome from "./studio-chrome.module.css"
 import {
   getStudioCatalogItems,
   STUDIO_EDITORIAL_TYPES,
@@ -86,7 +87,9 @@ export function StudioElementCatalog({
   })
 
   return (
-    <aside className="z-30 flex h-full w-[300px] shrink-0 flex-col border-e border-slate-200 bg-white select-none">
+    <aside
+      className={`${chrome.catalog} z-30 flex h-full w-[300px] shrink-0 flex-col border-e border-slate-200 bg-white select-none`}
+    >
       {/* Header */}
       <div className="border-b border-slate-200 px-4 py-3 text-center">
         <h2 className="text-xs font-bold tracking-wide text-slate-800">
@@ -98,6 +101,7 @@ export function StudioElementCatalog({
       <div className="grid grid-cols-3 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
         <button
           type="button"
+          aria-pressed={catalogTab === "widgets"}
           onClick={() => setCatalogTab("widgets")}
           className={`border-b-2 py-2.5 text-center transition-colors ${
             catalogTab === "widgets"
@@ -109,6 +113,7 @@ export function StudioElementCatalog({
         </button>
         <button
           type="button"
+          aria-pressed={catalogTab === "components"}
           onClick={() => setCatalogTab("components")}
           className={`border-b-2 py-2.5 text-center transition-colors ${
             catalogTab === "components"
@@ -120,6 +125,7 @@ export function StudioElementCatalog({
         </button>
         <button
           type="button"
+          aria-pressed={catalogTab === "globals"}
           onClick={() => setCatalogTab("globals")}
           className={`border-b-2 py-2.5 text-center transition-colors ${
             catalogTab === "globals"

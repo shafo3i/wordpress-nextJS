@@ -1,6 +1,6 @@
 import { getSafeStudioUrl } from "@/lib/studio/urls"
 import { getStudioHeadingTag } from "@/lib/studio/widget-registry"
-import { createElement } from "react"
+import { createElement, type MouseEvent } from "react"
 
 import type { StudioWidgetProps } from "./studio-widget-types"
 
@@ -83,7 +83,12 @@ export function StudioContentWidgets({
 
     case "button": {
       const label =
-        s.buttonText || dict?.["admin.studio.placeholder.button"] || ""
+        s.buttonText ||
+        (isEditor ? dict?.["admin.studio.placeholder.button"] : "") ||
+        ""
+      if (!label.trim()) return null
+      const destination = getSafeStudioUrl(s.buttonUrl)
+      const href = destination === "#" ? "" : destination
       const sizeClasses =
         s.buttonSize === "sm"
           ? "px-3.5 py-1.5 text-xs"
@@ -101,21 +106,41 @@ export function StudioContentWidgets({
 
       return (
         <div className={alignClass}>
-          <a
-            href={isEditor ? undefined : getSafeStudioUrl(s.buttonUrl) || "#"}
-            onClick={(e) => {
-              if (isEditor) e.preventDefault()
-            }}
-            style={{
-              borderRadius:
-                s.borderRadius !== undefined ? `${s.borderRadius}px` : "6px",
-              backgroundColor: s.backgroundColor || undefined,
-              color: s.textColor || undefined,
-            }}
-            className={`inline-flex items-center justify-center font-semibold transition-all ${sizeClasses} ${variantClasses}`}
-          >
-            {label}
-          </a>
+          {createElement(
+            href ? "a" : "span",
+            {
+              "data-studio-button": "",
+              href: isEditor || !href ? undefined : href,
+              target:
+                !isEditor && href && s.linkTarget === "_blank"
+                  ? "_blank"
+                  : undefined,
+              rel:
+                !isEditor && href
+                  ? [
+                      s.linkTarget === "_blank" ? "noopener noreferrer" : "",
+                      s.buttonNoFollow ? "nofollow" : "",
+                      s.buttonSponsored ? "sponsored" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  : undefined,
+              role: !href ? "link" : undefined,
+              "aria-disabled": !href || undefined,
+              "aria-label": s.buttonAriaLabel || undefined,
+              onClick: (e: MouseEvent<HTMLElement>) => {
+                if (isEditor) e.preventDefault()
+              },
+              style: {
+                borderRadius:
+                  s.borderRadius !== undefined ? `${s.borderRadius}px` : "6px",
+                backgroundColor: s.backgroundColor || undefined,
+                color: s.textColor || undefined,
+              },
+              className: `inline-flex items-center justify-center font-semibold transition-all ${sizeClasses} ${variantClasses}`,
+            },
+            label
+          )}
         </div>
       )
     }

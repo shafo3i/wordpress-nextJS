@@ -183,6 +183,9 @@ export const studioSettingsSchema: z.ZodType<StudioElementSettings> = z.object({
     .optional(),
   buttonText: z.string().max(100_000).optional(),
   buttonUrl: linkSchema.optional(),
+  buttonNoFollow: z.boolean().optional(),
+  buttonSponsored: z.boolean().optional(),
+  buttonAriaLabel: z.string().max(300).optional(),
   buttonVariant: z
     .union([
       z.literal("primary"),

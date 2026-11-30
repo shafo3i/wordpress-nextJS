@@ -42,7 +42,54 @@ const corners = z.object({
   bottomRight: z.number().min(0).max(200),
   bottomLeft: z.number().min(0).max(200),
 })
+const borderWidth = z.number().finite().min(0).max(20).optional()
+const border = z.object({
+  style: z.enum(["none", "solid", "dashed", "dotted"]).optional(),
+  color: studioColorSchema.optional(),
+  widths: z
+    .object({
+      top: borderWidth,
+      right: borderWidth,
+      bottom: borderWidth,
+      left: borderWidth,
+    })
+    .optional(),
+})
+const buttonState = z.object({
+  background: studioColorSchema.optional(),
+  color: studioColorSchema.optional(),
+  borderColor: studioColorSchema.optional(),
+})
+const buttonPadding = z.number().finite().min(0).max(120).optional()
 export const studioDesignSchema = z.object({
+  button: z
+    .object({
+      background: studioColorSchema.optional(),
+      padding: z
+        .object({
+          top: buttonPadding,
+          right: buttonPadding,
+          bottom: buttonPadding,
+          left: buttonPadding,
+        })
+        .optional(),
+      radius: z.number().finite().min(0).max(200).optional(),
+      width: z.enum(["auto", "full"]).optional(),
+      hover: buttonState.optional(),
+      focus: buttonState.optional(),
+    })
+    .optional(),
+  borders: z
+    .object({
+      wrapper: border.optional(),
+      button: border.optional(),
+      card: border.optional(),
+      image: border.optional(),
+      postDivider: border.optional(),
+      columnDivider: border.optional(),
+      sectionHeading: border.optional(),
+    })
+    .optional(),
   typography: z
     .object({
       heading: responsiveTypography.optional(),
@@ -51,6 +98,7 @@ export const studioDesignSchema = z.object({
       excerpt: responsiveTypography.optional(),
       meta: responsiveTypography.optional(),
       category: responsiveTypography.optional(),
+      button: responsiveTypography.optional(),
     })
     .optional(),
   cardRadius: corners.optional(),

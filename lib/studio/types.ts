@@ -88,6 +88,9 @@ export interface StudioElementSettings {
   objectFit?: "cover" | "contain" | "fill"
   buttonText?: string
   buttonUrl?: string
+  buttonNoFollow?: boolean
+  buttonSponsored?: boolean
+  buttonAriaLabel?: string
   buttonVariant?: "primary" | "secondary" | "outline" | "dark"
   buttonSize?: "sm" | "md" | "lg"
   videoUrl?: string

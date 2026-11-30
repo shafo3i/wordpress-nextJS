@@ -1,6 +1,8 @@
 import { test, expect, type Page } from "@playwright/test"
 import { build } from "esbuild"
 import { fileURLToPath } from "node:url"
+import en from "../templates/language/en.json" with { type: "json" }
+import ar from "../templates/language/ar.json" with { type: "json" }
 
 declare global {
   interface Window {
@@ -8,6 +10,302 @@ declare global {
   }
 }
 const renderWarnings = new WeakMap<Page, string[]>()
+
+test("Button content, states and element styles survive saving in English and Arabic", async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1500, height: 1000 })
+  for (const rtl of [false, true]) {
+    const dict: Record<string, string> = rtl ? ar : en
+    const t = (key: string) => dict[`admin.studio.button.${key}`]
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("button-public", rtl, 500),
+      rtl
+    )
+    const button = page.locator("#preview [data-studio-button]")
+    await expect(button).toHaveCount(0)
+    await page
+      .getByLabel(t("buttonText"), { exact: true })
+      .fill(rtl ? "اقرأ الخبر" : "Read story")
+    await expect(button).toHaveAttribute("aria-disabled", "true")
+    await page.getByLabel(t("buttonUrl"), { exact: true }).fill("#destination")
+    await page.getByLabel(t("new_tab"), { exact: true }).check()
+    await page.getByLabel(t("buttonNoFollow"), { exact: true }).check()
+    await expect(button).toHaveAttribute("target", "_blank")
+    await expect(button).toHaveAttribute("rel", "noopener noreferrer nofollow")
+    const typography = page.locator("details").filter({
+      has: page.getByText(dict["admin.studio.design.typography"], {
+        exact: true,
+      }),
+    })
+    await typography
+      .getByLabel(dict["admin.studio.design.size"], { exact: true })
+      .fill("23")
+    await typography
+      .getByLabel(dict["admin.studio.design.color"], { exact: true })
+      .fill("#112233")
+    await expect(button).toHaveCSS("font-size", "23px")
+    await expect(button).toHaveCSS("color", "rgb(17, 34, 51)")
+    const appearance = page
+      .locator("details")
+      .filter({ has: page.getByText(t("appearance"), { exact: true }) })
+    await appearance
+      .getByLabel(t("background"), { exact: true })
+      .fill("#123456")
+    for (const side of ["top", "right", "bottom", "left"])
+      await appearance
+        .getByLabel(t(`padding_${side}`), { exact: true })
+        .fill(side === "top" || side === "bottom" ? "0" : "14")
+    await appearance.getByLabel(t("radius"), { exact: true }).fill("0")
+    await appearance
+      .getByLabel(t("width"), { exact: true })
+      .selectOption("full")
+    await expect(button).toHaveCSS("padding-top", "0px")
+    await expect(button).toHaveCSS("padding-right", "14px")
+    await expect(button).toHaveCSS("border-radius", "0px")
+    await expect(button).toHaveCSS("width", "500px")
+    await page
+      .getByText(dict["admin.studio.design.border.title"], { exact: true })
+      .click()
+    const borders = page.locator("details").filter({
+      has: page.getByText(dict["admin.studio.design.border.title"], {
+        exact: true,
+      }),
+    })
+    await borders
+      .getByLabel(dict["admin.studio.design.border.target"], { exact: true })
+      .selectOption("button")
+    await borders
+      .getByLabel(dict["admin.studio.design.border.style"], { exact: true })
+      .selectOption("solid")
+    for (const side of ["top", "right", "bottom", "left"])
+      await borders
+        .getByLabel(dict[`admin.studio.design.border.${side}`], { exact: true })
+        .fill(side === "bottom" ? "2" : "0")
+    await expect(button).toHaveCSS("border-bottom-width", "2px")
+    await expect(button).toHaveCSS("border-top-width", "0px")
+    await expect(page.locator("#preview > div").first()).toHaveCSS(
+      "border-bottom-width",
+      "0px"
+    )
+    await appearance
+      .getByLabel(t("state"), { exact: true })
+      .selectOption("hover")
+    await appearance
+      .getByLabel(t("background"), { exact: true })
+      .fill("#445566")
+    await appearance.getByLabel(t("color"), { exact: true }).fill("#ffffff")
+    await appearance
+      .getByLabel(t("borderColor"), { exact: true })
+      .fill("#123456")
+    await button.hover()
+    await expect(button).toHaveCSS("background-color", "rgb(68, 85, 102)")
+    await expect(button).toHaveCSS("color", "rgb(255, 255, 255)")
+    await expect(button).toHaveCSS("border-bottom-color", "rgb(18, 52, 86)")
+    await page.mouse.move(0, 0)
+    await appearance
+      .getByLabel(t("state"), { exact: true })
+      .selectOption("focus")
+    await appearance
+      .getByLabel(t("background"), { exact: true })
+      .fill("#abcdef")
+    await page.keyboard.press("Tab")
+    await button.focus()
+    await expect(button).toHaveCSS("background-color", "rgb(171, 205, 239)")
+    await expect(button).toHaveCSS("outline-width", "2px")
+    await appearance
+      .getByRole("button", { name: t("reset_state"), exact: true })
+      .click()
+    await page.keyboard.press("Tab")
+    await button.focus()
+    await expect(button).toHaveCSS("background-color", "rgb(18, 52, 86)")
+    await typography.locator("select").nth(1).selectOption("mobile")
+    await typography
+      .getByLabel(dict["admin.studio.design.size"], { exact: true })
+      .fill("16")
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render(
+          "button-editor",
+          rtl,
+          500,
+          false,
+          "mobile"
+        ),
+      rtl
+    )
+    await expect(button).toHaveCSS("font-size", "16px")
+    await expect(button).not.toHaveAttribute("href")
+    await expect(button).toHaveCSS("border-radius", "0px")
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render("button-public", rtl, 500, false),
+      rtl
+    )
+    await expect(button).toHaveCSS("font-size", "23px")
+    await expect(button).toHaveAttribute("href", "#destination")
+    await expect(button).toHaveCSS("padding-right", "14px")
+  }
+})
+
+test("target border edges persist independently, respect hiding and reset without affecting other targets", async ({
+  page,
+}) => {
+  for (const rtl of [false, true]) {
+    await page.setViewportSize({ width: 1500, height: 1000 })
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render(
+          "list",
+          rtl,
+          1100,
+          true,
+          undefined,
+          5
+        ),
+      rtl
+    )
+    await page
+      .locator("summary")
+      .filter({ hasText: rtl ? "حدود العناصر المستهدفة" : "Target borders" })
+      .click()
+    const panel = page.locator("details").filter({
+      has: page.locator("summary").filter({
+        hasText: rtl ? "حدود العناصر المستهدفة" : "Target borders",
+      }),
+    })
+    await panel.locator("select").first().selectOption("card")
+    await panel.locator("select").nth(1).selectOption("solid")
+    await panel.locator("input:not([type])").fill("#123456")
+    await panel.locator('input[type="number"]').nth(0).fill("0")
+    await panel.locator('input[type="number"]').nth(1).fill("0")
+    await panel.locator('input[type="number"]').nth(2).fill("3")
+    await panel.locator('input[type="number"]').nth(3).fill("0")
+    const card = page.locator("#preview article").first()
+    await expect(card).toHaveCSS("border-bottom-width", "3px")
+    await expect(card).toHaveCSS("border-bottom-color", "rgb(18, 52, 86)")
+    await expect(card).toHaveCSS("border-top-width", "0px")
+    await expect(card).toHaveCSS("border-left-width", "0px")
+    await expect(card).toHaveCSS("border-right-width", "0px")
+    await panel.locator("select").first().selectOption("sectionHeading")
+    await panel.locator("select").nth(1).selectOption("dashed")
+    await panel.locator('input[type="number"]').nth(2).fill("4")
+    const heading = page
+      .locator("#preview [data-studio-section-heading]")
+      .first()
+    await expect(heading).toHaveCSS("border-bottom-width", "4px")
+    await expect(heading).toHaveCSS("border-bottom-style", "dashed")
+    await expect(card).toHaveCSS("border-bottom-width", "3px")
+    await panel.locator("select").first().selectOption("card")
+    await panel.locator('input[type="number"]').nth(2).fill("")
+    await expect(panel.locator('input[type="number"]').nth(0)).toHaveValue("0")
+    await panel.locator('input[type="number"]').nth(2).fill("3")
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render(
+          "list",
+          rtl,
+          1100,
+          false,
+          undefined,
+          5
+        ),
+      rtl
+    )
+    await expect(card).toHaveCSS("border-bottom-width", "3px")
+    await expect(heading).toHaveCSS("border-bottom-width", "4px")
+    await page
+      .locator("summary")
+      .filter({
+        hasText: rtl
+          ? "البطاقات والصور وتخطيط القائمة"
+          : "Cards, images and list layout",
+      })
+      .click()
+    await page
+      .getByLabel(rtl ? "حدود البطاقات" : "Card outlines", { exact: true })
+      .selectOption("false")
+    await expect(card).toHaveCSS("border-bottom-width", "0px")
+    await expect(heading).toHaveCSS("border-bottom-width", "4px")
+    await page
+      .getByLabel(rtl ? "حدود البطاقات" : "Card outlines", { exact: true })
+      .selectOption("true")
+    await expect(card).toHaveCSS("border-bottom-width", "3px")
+    await page
+      .locator("summary")
+      .filter({ hasText: rtl ? "حدود العناصر المستهدفة" : "Target borders" })
+      .click()
+    await panel.locator("select").first().selectOption("card")
+    await panel.getByRole("button").click()
+    await expect(heading).toHaveCSS("border-bottom-width", "4px")
+    await expect(panel.locator('input[type="number"]').nth(2)).toHaveValue("")
+  }
+})
+
+test("wrapper, image, post and column borders reach their own rendered targets", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  await page.evaluate(() =>
+    window.StudioDesignFixture.render(
+      "broadsheet",
+      false,
+      1100,
+      true,
+      undefined,
+      9
+    )
+  )
+  await page.getByText("Target borders", { exact: true }).click()
+  const panel = page
+    .locator("details")
+    .filter({ has: page.getByText("Target borders", { exact: true }) })
+  const target = panel.getByLabel("Border target", { exact: true })
+  const style = panel.getByLabel("Target border style", { exact: true })
+  const edges = panel.locator('input[type="number"]')
+  await style.selectOption("solid")
+  await panel.getByLabel("Link edge widths", { exact: true }).check()
+  await edges.first().fill("5")
+  await expect(page.locator("#preview > div").first()).toHaveCSS(
+    "border-top-width",
+    "5px"
+  )
+  await expect(
+    page.locator('#preview [data-studio-divider="column"]')
+  ).toHaveCSS("border-top-width", "0px")
+  await target.selectOption("image")
+  await style.selectOption("solid")
+  await edges.first().fill("2")
+  await expect(page.locator("#preview [data-studio-image]").first()).toHaveCSS(
+    "border-right-width",
+    "2px"
+  )
+  await expect(
+    page.locator("#preview [data-studio-image] img").first()
+  ).toHaveCSS("border-right-width", "0px")
+  await target.selectOption("postDivider")
+  await style.selectOption("dotted")
+  await edges.first().fill("0")
+  await panel.getByLabel("Link edge widths", { exact: true }).uncheck()
+  await edges.first().fill("3")
+  await expect(
+    page.locator('#preview [data-studio-divider="top"]').first()
+  ).toHaveCSS("border-top-width", "3px")
+  await target.selectOption("columnDivider")
+  await style.selectOption("dashed")
+  await edges.nth(1).fill("4")
+  await edges.nth(3).fill("0")
+  await expect(
+    page.locator('#preview [data-studio-divider="column"]')
+  ).toHaveCSS("border-right-width", "4px")
+  await expect(
+    page.locator('#preview [data-studio-divider="column"]')
+  ).toHaveCSS("border-left-width", "0px")
+  await expect(
+    page.locator('#preview [data-studio-divider="top"]').first()
+  ).toHaveCSS("border-top-width", "3px")
+})
 
 test("card outlines, inner dividers and section underlines are independently controlled", async ({
   page,
@@ -42,14 +340,30 @@ test("card outlines, inner dividers and section underlines are independently con
     .getByLabel("Section title underline", { exact: true })
     .selectOption("false")
   await expect(heading).toHaveCSS("border-bottom-width", "0px")
-  await page.evaluate(() => window.StudioDesignFixture.render("broadsheet", false, 1100, false, undefined, 9))
-  const column=page.locator('#preview [data-studio-divider="column"]')
-  await expect(column).toHaveCSS('border-inline-start-width','0px')
-  await page.getByText("Cards, images and list layout",{exact:true}).click()
-  await page.getByLabel("Post and column dividers",{exact:true}).selectOption("true")
-  await expect(column).toHaveCSS('border-inline-start-width','1px')
-  await page.getByLabel("Post and column dividers",{exact:true}).selectOption("false")
-  await expect(column).toHaveCSS('border-inline-start-width','0px')
+  await page.getByLabel("Border width (px)", { exact: true }).fill("0")
+  await page.getByLabel("Card outlines", { exact: true }).selectOption("true")
+  await expect(card).toHaveCSS("border-top-width", "0px")
+  await page.evaluate(() =>
+    window.StudioDesignFixture.render(
+      "broadsheet",
+      false,
+      1100,
+      false,
+      undefined,
+      9
+    )
+  )
+  const column = page.locator('#preview [data-studio-divider="column"]')
+  await expect(column).toHaveCSS("border-inline-start-width", "0px")
+  await page.getByText("Cards, images and list layout", { exact: true }).click()
+  await page
+    .getByLabel("Post and column dividers", { exact: true })
+    .selectOption("true")
+  await expect(column).toHaveCSS("border-inline-start-width", "1px")
+  await page
+    .getByLabel("Post and column dividers", { exact: true })
+    .selectOption("false")
+  await expect(column).toHaveCSS("border-inline-start-width", "0px")
   await page.evaluate(() =>
     window.StudioDesignFixture.render("list", false, 1100, false, undefined, 5)
   )
@@ -166,8 +480,12 @@ test("broadsheet and dual-column blocks render every post without duplicate or d
             )
             expect(columnLinks[1]).toHaveLength(1)
             expect(columnLinks[1][0]).toMatch(/\/posts\/story-0$/)
-            expect(columnLinks[0].length - columnLinks[2].length).toBeLessThanOrEqual(1)
-            expect(columnLinks[2].length - columnLinks[0].length).toBeLessThanOrEqual(1)
+            expect(
+              columnLinks[0].length - columnLinks[2].length
+            ).toBeLessThanOrEqual(1)
+            expect(
+              columnLinks[2].length - columnLinks[0].length
+            ).toBeLessThanOrEqual(1)
             const tops = await columns.evaluateAll((items) =>
               items.map((item) => item.getBoundingClientRect().top)
             )
@@ -344,4 +662,47 @@ test("narrow English and Arabic lists keep text and thumbnails inside their colu
     path: "test-results/studio-design-arabic.png",
     fullPage: true,
   })
+})
+
+test("compact post separators work independently of card outlines in both directions", async ({
+  page,
+}) => {
+  for (const rtl of [false, true]) {
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render(
+          "compact",
+          rtl,
+          440,
+          true,
+          undefined,
+          3
+        ),
+      rtl
+    )
+    const dict = rtl ? ar : en
+    await page
+      .getByText(dict["admin.studio.design.appearance"], { exact: true })
+      .click()
+    // Resolve controls by their stable label relationship, with localized labels supplied by the fixture.
+    const outline = page.getByLabel(dict["admin.studio.design.cardBorders"], {
+      exact: true,
+    })
+    const dividers = page.getByLabel(dict["admin.studio.design.postDividers"], {
+      exact: true,
+    })
+    await outline.selectOption("false")
+    await dividers.selectOption("true")
+    const rows = page.locator('#preview [data-studio-divider="bottom"]')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.nth(0)).toHaveCSS("border-bottom-width", "1px")
+    await expect(rows.nth(1)).toHaveCSS("border-bottom-width", "1px")
+    await expect(rows.nth(2)).toHaveCSS("border-bottom-width", "0px")
+    await expect(page.locator("#preview article").first()).toHaveCSS(
+      "border-top-width",
+      "0px"
+    )
+    await dividers.selectOption("false")
+    await expect(rows.first()).toHaveCSS("border-bottom-width", "0px")
+  }
 })

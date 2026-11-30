@@ -1,4 +1,5 @@
 "use client";
+import chrome from "./studio-chrome.module.css"
 
 import React,{ useState } from "react";
 import { ArrowDown,ArrowUp,ChevronDown,ChevronRight,Copy,Eye,EyeOff,LayoutGrid,MousePointerSquareDashed,Sparkles,Trash2,X } from "lucide-react";
@@ -164,7 +165,7 @@ export function StudioStructurePanel({
   };
 
   return (
-    <aside className="fixed end-5 top-16 z-40 w-[265px] rounded-md border border-slate-200 bg-white shadow-2xl flex flex-col max-h-[calc(100vh-100px)]">
+    <aside className={`${chrome.structure} fixed end-5 top-16 z-40 w-[265px] rounded-md border border-slate-200 bg-white shadow-2xl flex flex-col max-h-[calc(100vh-100px)]`}>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2.5">
         <div className="flex items-center gap-1.5 text-slate-500">

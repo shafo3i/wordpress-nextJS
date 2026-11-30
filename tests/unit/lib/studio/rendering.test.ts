@@ -1,6 +1,7 @@
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+import { jsx } from "react/jsx-runtime"
 import { StudioDesignViewport } from "@/components/site/studio/studio-design"
 import { StudioRenderer } from "@/components/site/studio/studio-renderer"
 import type { FrontEndThemeContext } from "@/lib/site-theme"
@@ -30,7 +31,7 @@ function render(
 ) {
   const request = getStudioElementContentRequest(element, "en")
   return renderToStaticMarkup(
-    createElement(StudioDesignViewport, {
+    jsx(StudioDesignViewport, {
       device,
       children: createElement(StudioRenderer, {
         elements: [element],
@@ -54,7 +55,10 @@ function render(
             }
           : undefined,
         isEditor,
-        dict: { "admin.studio.placeholder.heading": "Add a heading" },
+        dict: {
+          "admin.studio.placeholder.heading": "Add a heading",
+          "admin.studio.placeholder.button": "Preview button",
+        },
       }),
     })
   )
@@ -138,9 +142,29 @@ describe("Studio public rendering", () => {
 
   it("blocks unsafe links from legacy documents at render time", () => {
     const element = createStudioElement("button")
+    element.settings.buttonText = "Read story"
     element.settings.buttonUrl = "javascript:alert(1)"
     expect(render(element)).not.toContain("javascript:")
-    expect(render(element)).toContain('href="#"')
+    expect(render(element)).not.toContain('href="#"')
+    expect(render(element)).toContain('aria-disabled="true"')
+  })
+
+  it("does not publish a placeholder button and safely renders real button links", () => {
+    const element = createStudioElement("button")
+    expect(render(element)).not.toContain("data-studio-button")
+    expect(render(element, true)).toContain("data-studio-button")
+    element.settings.buttonText = "<script>Read</script>"
+    element.settings.buttonUrl = "/en/news#latest"
+    element.settings.linkTarget = "_blank"
+    element.settings.buttonNoFollow = true
+    element.settings.buttonSponsored = true
+    const markup = render(element)
+    expect(markup).toContain('href="/en/news#latest"')
+    expect(markup).toContain('target="_blank"')
+    expect(markup).toContain('rel="noopener noreferrer nofollow sponsored"')
+    expect(markup).toContain("&lt;script&gt;Read&lt;/script&gt;")
+    expect(markup).not.toContain("<script>")
+    expect(render(element, true)).not.toContain('href="/en/news#latest"')
   })
 
   it("does not render unknown widget types as raw HTML", () => {

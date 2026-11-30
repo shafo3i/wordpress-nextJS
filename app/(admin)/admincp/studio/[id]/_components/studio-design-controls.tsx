@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { StudioBorderControls } from "./studio-border-controls"
+import { StudioButtonStyleControls } from "./studio-button-controls"
 import { FONTS } from "@/lib/customizer/fonts"
 import type {
   StudioDesign,
@@ -18,11 +20,13 @@ export function StudioDesignControls({
   const [scope, setScope] = useState<
     keyof NonNullable<StudioDesign["typography"]>
   >(
-    selectedElement.widgetType === "heading"
-      ? "heading"
-      : ["paragraph", "text_editor"].includes(selectedElement.widgetType)
-        ? "text"
-        : "title"
+    selectedElement.widgetType === "button"
+      ? "button"
+      : selectedElement.widgetType === "heading"
+        ? "heading"
+        : ["paragraph", "text_editor"].includes(selectedElement.widgetType)
+          ? "text"
+          : "title"
   )
   const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">(
     "desktop"
@@ -119,13 +123,14 @@ export function StudioDesignControls({
             value={scope}
             onChange={(e) => setScope(e.target.value as typeof scope)}
           >
-            {["heading", "title", "text", "excerpt", "meta", "category"].map(
-              (value) => (
-                <option key={value} value={value}>
-                  {t(value)}
-                </option>
-              )
-            )}
+            {(selectedElement.widgetType === "button"
+              ? ["button"]
+              : ["heading", "title", "text", "excerpt", "meta", "category"]
+            ).map((value) => (
+              <option key={value} value={value}>
+                {t(value)}
+              </option>
+            ))}
           </select>
         </label>
         <label className="block space-y-1">
@@ -210,13 +215,16 @@ export function StudioDesignControls({
           )}
         </div>
         {color("color", typography.color, (color) => updateType({ color }))}
-        {color("hoverColor", typography.hoverColor, (hoverColor) =>
-          updateType({ hoverColor })
-        )}
+        {selectedElement.widgetType !== "button" &&
+          color("hoverColor", typography.hoverColor, (hoverColor) =>
+            updateType({ hoverColor })
+          )}
         {select(
           "align",
           typography.align,
-          ["start", "center", "end", "justify"],
+          selectedElement.widgetType === "button"
+            ? ["start", "center", "end"]
+            : ["start", "center", "end", "justify"],
           (align) =>
             updateType({
               align: (align || undefined) as StudioTypography["align"],
@@ -257,200 +265,222 @@ export function StudioDesignControls({
           {t("reset_typography")}
         </button>
       </details>
-      <details className="space-y-3">
-        <summary className="cursor-pointer font-semibold">
-          {t("appearance")}
-        </summary>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={linked}
-            onChange={(e) => setLinked(e.target.checked)}
-          />
-          {t("linked")}
-        </label>
-        {(["cardRadius", "imageRadius"] as const).map((target) => (
-          <fieldset key={target} className="space-y-2">
-            <legend className="font-semibold">{t(target)}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                ["topLeft", "topRight", "bottomRight", "bottomLeft"] as const
-              ).map((corner) =>
-                number(
-                  corner,
-                  design[target]?.[corner],
-                  (value) => {
-                    if (value === undefined)
-                      return update({ [target]: undefined })
-                    const corners = {
-                      topLeft: 0,
-                      topRight: 0,
-                      bottomRight: 0,
-                      bottomLeft: 0,
-                      ...design[target],
-                    }
+      <StudioBorderControls
+        design={design}
+        update={update}
+        dict={dict}
+        editorial={!!selectedElement.settings.blockConfig}
+        image={selectedElement.widgetType === "image"}
+        button={selectedElement.widgetType === "button"}
+        columns={
+          selectedElement.settings.blockConfig?.displayStyle ===
+            "broadsheet_wire" ||
+          (!selectedElement.settings.blockConfig?.displayStyle &&
+            selectedElement.settings.blockConfig?.type === "broadsheet_3col")
+        }
+      />
+      {selectedElement.widgetType === "button" ? (
+        <StudioButtonStyleControls
+          design={design}
+          update={update}
+          dict={dict}
+        />
+      ) : (
+        <details className="space-y-3">
+          <summary className="cursor-pointer font-semibold">
+            {t("appearance")}
+          </summary>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={linked}
+              onChange={(e) => setLinked(e.target.checked)}
+            />
+            {t("linked")}
+          </label>
+          {(["cardRadius", "imageRadius"] as const).map((target) => (
+            <fieldset key={target} className="space-y-2">
+              <legend className="font-semibold">{t(target)}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  ["topLeft", "topRight", "bottomRight", "bottomLeft"] as const
+                ).map((corner) =>
+                  number(
+                    corner,
+                    design[target]?.[corner],
+                    (value) => {
+                      if (value === undefined)
+                        return update({ [target]: undefined })
+                      const corners = {
+                        topLeft: 0,
+                        topRight: 0,
+                        bottomRight: 0,
+                        bottomLeft: 0,
+                        ...design[target],
+                      }
+                      update({
+                        [target]: linked
+                          ? {
+                              topLeft: value,
+                              topRight: value,
+                              bottomRight: value,
+                              bottomLeft: value,
+                            }
+                          : { ...corners, [corner]: value },
+                      })
+                    },
+                    0,
+                    200
+                  )
+                )}
+              </div>
+            </fieldset>
+          ))}
+          {color("cardBackground", design.cardBackground, (cardBackground) =>
+            update({ cardBackground })
+          )}
+          {(["cardBorders", "postDividers", "sectionTitleBorder"] as const).map(
+            (key) => (
+              <label key={key} className="block space-y-1">
+                <span>{t(key)}</span>
+                <select
+                  aria-label={t(key)}
+                  className={inputClass}
+                  value={design[key] === undefined ? "" : String(design[key])}
+                  onChange={(event) =>
                     update({
-                      [target]: linked
+                      [key]:
+                        event.target.value === ""
+                          ? undefined
+                          : event.target.value === "true",
+                      ...(key === "cardBorders" && event.target.value === "true"
                         ? {
-                            topLeft: value,
-                            topRight: value,
-                            bottomRight: value,
-                            bottomLeft: value,
+                            cardBorderStyle:
+                              design.cardBorderStyle &&
+                              design.cardBorderStyle !== "none"
+                                ? design.cardBorderStyle
+                                : "solid",
+                            cardBorderWidth: design.cardBorderWidth ?? 1,
                           }
-                        : { ...corners, [corner]: value },
+                        : {}),
                     })
-                  },
-                  0,
-                  200
+                  }
+                >
+                  <option value="">{t("inherit")}</option>
+                  <option value="true">{t("show")}</option>
+                  <option value="false">{t("hide")}</option>
+                </select>
+              </label>
+            )
+          )}
+          {select(
+            "cardBorderStyle",
+            design.cardBorderStyle,
+            ["none", "solid", "dashed", "dotted"],
+            (value) =>
+              update({
+                cardBorderStyle: (value ||
+                  undefined) as StudioDesign["cardBorderStyle"],
+              })
+          )}
+          {number(
+            "cardBorderWidth",
+            design.cardBorderWidth,
+            (cardBorderWidth) => update({ cardBorderWidth }),
+            0,
+            20
+          )}
+          {color("cardBorderColor", design.cardBorderColor, (cardBorderColor) =>
+            update({ cardBorderColor })
+          )}
+          {select(
+            "thumbnailPosition",
+            design.thumbnailPosition,
+            ["start", "end"],
+            (value) =>
+              update({
+                thumbnailPosition: (value ||
+                  undefined) as StudioDesign["thumbnailPosition"],
+              })
+          )}
+          {(
+            [
+              "gap",
+              "cardPadding",
+              "thumbnailWidth",
+              "titleLines",
+              "excerptLength",
+            ] as const
+          ).map((key) =>
+            number(
+              key,
+              design[key],
+              (value) => update({ [key]: value }),
+              key === "thumbnailWidth" ? 40 : key === "titleLines" ? 1 : 0,
+              key === "titleLines"
+                ? 8
+                : key === "excerptLength"
+                  ? 600
+                  : key === "thumbnailWidth"
+                    ? 320
+                    : 120
+            )
+          )}
+          <fieldset className="space-y-2">
+            <legend className="font-semibold">{t("shadow")}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(["x", "y", "blur", "spread"] as const).map((key) =>
+                number(
+                  key,
+                  design.shadow?.[key],
+                  (value) =>
+                    update({
+                      shadow:
+                        value === undefined
+                          ? undefined
+                          : {
+                              x: 0,
+                              y: 0,
+                              blur: 0,
+                              spread: 0,
+                              color: "#00000033",
+                              ...design.shadow,
+                              [key]: value,
+                            },
+                    }),
+                  key === "blur" ? 0 : key === "spread" ? -50 : -100,
+                  100
                 )
               )}
             </div>
-          </fieldset>
-        ))}
-        {color("cardBackground", design.cardBackground, (cardBackground) =>
-          update({ cardBackground })
-        )}
-        {(["cardBorders", "postDividers", "sectionTitleBorder"] as const).map(
-          (key) => (
-            <label key={key} className="block space-y-1">
-              <span>{t(key)}</span>
-              <select
-                aria-label={t(key)}
-                className={inputClass}
-                value={design[key] === undefined ? "" : String(design[key])}
-                onChange={(event) =>
-                  update({
-                    [key]:
-                      event.target.value === ""
-                        ? undefined
-                        : event.target.value === "true",
-                    ...(key === "cardBorders" && event.target.value === "true"
-                      ? {
-                          cardBorderStyle:
-                            design.cardBorderStyle &&
-                            design.cardBorderStyle !== "none"
-                              ? design.cardBorderStyle
-                              : "solid",
-                          cardBorderWidth: design.cardBorderWidth || 1,
-                        }
-                      : {}),
-                  })
-                }
-              >
-                <option value="">{t("inherit")}</option>
-                <option value="true">{t("show")}</option>
-                <option value="false">{t("hide")}</option>
-              </select>
-            </label>
-          )
-        )}
-        {select(
-          "cardBorderStyle",
-          design.cardBorderStyle,
-          ["none", "solid", "dashed", "dotted"],
-          (value) =>
-            update({
-              cardBorderStyle: (value ||
-                undefined) as StudioDesign["cardBorderStyle"],
-            })
-        )}
-        {number(
-          "cardBorderWidth",
-          design.cardBorderWidth,
-          (cardBorderWidth) => update({ cardBorderWidth }),
-          0,
-          20
-        )}
-        {color("cardBorderColor", design.cardBorderColor, (cardBorderColor) =>
-          update({ cardBorderColor })
-        )}
-        {select(
-          "thumbnailPosition",
-          design.thumbnailPosition,
-          ["start", "end"],
-          (value) =>
-            update({
-              thumbnailPosition: (value ||
-                undefined) as StudioDesign["thumbnailPosition"],
-            })
-        )}
-        {(
-          [
-            "gap",
-            "cardPadding",
-            "thumbnailWidth",
-            "titleLines",
-            "excerptLength",
-          ] as const
-        ).map((key) =>
-          number(
-            key,
-            design[key],
-            (value) => update({ [key]: value }),
-            key === "thumbnailWidth" ? 40 : key === "titleLines" ? 1 : 0,
-            key === "titleLines"
-              ? 8
-              : key === "excerptLength"
-                ? 600
-                : key === "thumbnailWidth"
-                  ? 320
-                  : 120
-          )
-        )}
-        <fieldset className="space-y-2">
-          <legend className="font-semibold">{t("shadow")}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(["x", "y", "blur", "spread"] as const).map((key) =>
-              number(
-                key,
-                design.shadow?.[key],
-                (value) =>
-                  update({
-                    shadow:
-                      value === undefined
-                        ? undefined
-                        : {
-                            x: 0,
-                            y: 0,
-                            blur: 0,
-                            spread: 0,
-                            color: "#00000033",
-                            ...design.shadow,
-                            [key]: value,
-                          },
-                  }),
-                key === "blur" ? 0 : key === "spread" ? -50 : -100,
-                100
-              )
+            {color("color", design.shadow?.color, (value) =>
+              update({
+                shadow: value
+                  ? {
+                      x: 0,
+                      y: 0,
+                      blur: 0,
+                      spread: 0,
+                      ...design.shadow,
+                      color: value,
+                    }
+                  : undefined,
+              })
             )}
-          </div>
-          {color("color", design.shadow?.color, (value) =>
-            update({
-              shadow: value
-                ? {
-                    x: 0,
-                    y: 0,
-                    blur: 0,
-                    spread: 0,
-                    ...design.shadow,
-                    color: value,
-                  }
-                : undefined,
-            })
-          )}
-        </fieldset>
-        <button
-          type="button"
-          className="text-blue-700 underline"
-          onClick={() =>
-            onUpdateSettings(selectedElement.id, {
-              design: { typography: design.typography },
-            })
-          }
-        >
-          {t("reset_appearance")}
-        </button>
-      </details>
+          </fieldset>
+          <button
+            type="button"
+            className="text-blue-700 underline"
+            onClick={() =>
+              onUpdateSettings(selectedElement.id, {
+                design: { typography: design.typography },
+              })
+            }
+          >
+            {t("reset_appearance")}
+          </button>
+        </details>
+      )}
     </div>
   )
 }

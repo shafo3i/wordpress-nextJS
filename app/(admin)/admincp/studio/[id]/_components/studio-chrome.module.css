@@ -1,0 +1,157 @@
+.panel,
+.catalog,
+.structure,
+.toolbar {
+  --studio-line: #d5d8dc;
+  --studio-muted: #69727d;
+  font-family: Arial, "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.panel,
+.catalog {
+  min-height: 0;
+  color: #25282d;
+  border-inline-end-color: var(--studio-line);
+}
+
+.panel > div:first-child,
+.catalog > div:first-child {
+  min-height: 46px;
+  background: #fff;
+  border-bottom-color: var(--studio-line);
+}
+
+.panel > div:nth-child(2),
+.catalog > div:nth-child(2) {
+  min-height: 42px;
+  border-bottom-color: var(--studio-line);
+}
+
+.panel button[aria-pressed],
+.catalog button[aria-pressed] {
+  color: var(--studio-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.panel button[aria-pressed="true"],
+.catalog button[aria-pressed="true"] {
+  color: #0c0d0e;
+  border-bottom-color: #0c0d0e;
+  font-weight: 600;
+}
+
+.panel button:focus-visible,
+.catalog button:focus-visible,
+.toolbar button:focus-visible,
+.structure button:focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 2px;
+}
+
+.catalog button[draggable="true"] {
+  min-height: 86px;
+  padding: 16px 10px;
+  border-color: #e6e8ea;
+  border-radius: 3px;
+  color: #3f444b;
+  box-shadow: none;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.catalog button[draggable="true"]:hover {
+  background: #f6f7f8;
+  border-color: #a4abb3;
+  color: #2271b1;
+  box-shadow: none;
+}
+
+.catalog button[draggable="true"] > span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.controls {
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #c3c8ce transparent;
+}
+
+.controls label {
+  color: #3f444b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.controls
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+    [type="color"]
+  ),
+.controls select,
+.controls textarea {
+  border-color: #c9cdd2;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.controls
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+    [type="color"]
+  ),
+.controls select {
+  min-height: 32px;
+}
+
+.controls input:focus-visible,
+.controls select:focus-visible,
+.controls textarea:focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 1px;
+}
+
+.controls details {
+  border-color: #e6e8ea;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.controls summary {
+  min-height: 42px;
+  padding-block: 12px;
+  color: #25282d;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls summary:hover {
+  color: #2271b1;
+}
+
+.toolbar {
+  background: #0c0d0e;
+  border-bottom-color: #303237;
+}
+
+.structure {
+  border-color: var(--studio-line);
+  border-radius: 4px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+}
+
+.structure > div:first-child {
+  background: #fff;
+  border-bottom-color: var(--studio-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog button[draggable="true"] {
+    transition: none;
+  }
+}

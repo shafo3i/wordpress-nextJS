@@ -1,4 +1,5 @@
 "use client"
+import chrome from "./studio-chrome.module.css"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -93,7 +94,9 @@ export function StudioTopBar({
   }
 
   return (
-    <header className="z-50 flex h-12 shrink-0 items-center justify-between border-b border-[#27272a] bg-[#18181b] px-3 text-white select-none">
+    <header
+      className={`${chrome.toolbar} z-50 flex h-12 shrink-0 items-center justify-between border-b border-[#27272a] bg-[#18181b] px-3 text-white select-none`}
+    >
       {/* Left Actions */}
       <div className="flex items-center gap-1.5">
         {/* Studio Brand Badge & Exit Dropdown */}

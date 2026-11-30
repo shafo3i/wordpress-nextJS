@@ -1033,3 +1033,315 @@
   :global([data-studio-section-heading]) {
   border-bottom: 1px solid var(--theme-border) !important;
 }
+
+/* Explicit target overrides preserve legacy defaults and visibility switches. */
+.design[data-s-border-wrapper-style] {
+  border-style: var(--s-border-wrapper-style) !important;
+}
+.design[data-s-border-wrapper-color] {
+  border-color: var(--s-border-wrapper-color) !important;
+}
+.design[data-s-border-wrapper-top] {
+  border-top-width: var(--s-border-wrapper-top) !important;
+}
+.design[data-s-border-wrapper-right] {
+  border-right-width: var(--s-border-wrapper-right) !important;
+}
+.design[data-s-border-wrapper-bottom] {
+  border-bottom-width: var(--s-border-wrapper-bottom) !important;
+}
+.design[data-s-border-wrapper-left] {
+  border-left-width: var(--s-border-wrapper-left) !important;
+}
+.design[data-s-border-card-style]:not([data-s-card-borders="false"]) :global(article:not([data-studio-divider])),
+.design[data-s-border-card-style]:not([data-s-card-borders="false"]) :global([data-studio-card]) {
+  border-style: var(--s-border-card-style) !important;
+}
+.design[data-s-border-card-color]:not([data-s-card-borders="false"]) :global(article:not([data-studio-divider])),
+.design[data-s-border-card-color]:not([data-s-card-borders="false"]) :global([data-studio-card]) {
+  border-color: var(--s-border-card-color) !important;
+}
+.design[data-s-border-card-top]:not([data-s-card-borders="false"]) :global(article:not([data-studio-divider])),
+.design[data-s-border-card-top]:not([data-s-card-borders="false"]) :global([data-studio-card]) {
+  border-top-width: var(--s-border-card-top) !important;
+}
+.design[data-s-border-card-right]:not([data-s-card-borders="false"]) :global(article:not([data-studio-divider])),
+.design[data-s-border-card-right]:not([data-s-card-borders="false"]) :global([data-studio-card]) {
+  border-right-width: var(--s-border-card-right) !important;
+}
+.design[data-s-border-card-bottom]:not([data-s-card-borders="false"]) :global(article:not([data-studio-divider])),
+.design[data-s-border-card-bottom]:not([data-s-card-borders="false"]) :global([data-studio-card]) {
+  border-bottom-width: var(--s-border-card-bottom) !important;
+}
+.design[data-s-border-card-left]:not([data-s-card-borders="false"]) :global(article:not([data-studio-divider])),
+.design[data-s-border-card-left]:not([data-s-card-borders="false"]) :global([data-studio-card]) {
+  border-left-width: var(--s-border-card-left) !important;
+}
+.design[data-s-border-image-style] :global(img:not([data-studio-image] img)),
+.design[data-s-border-image-style] :global([data-studio-image]) {
+  border-style: var(--s-border-image-style) !important;
+}
+.design[data-s-border-image-color] :global(img:not([data-studio-image] img)),
+.design[data-s-border-image-color] :global([data-studio-image]) {
+  border-color: var(--s-border-image-color) !important;
+}
+.design[data-s-border-image-top] :global(img:not([data-studio-image] img)),
+.design[data-s-border-image-top] :global([data-studio-image]) {
+  border-top-width: var(--s-border-image-top) !important;
+}
+.design[data-s-border-image-right] :global(img:not([data-studio-image] img)),
+.design[data-s-border-image-right] :global([data-studio-image]) {
+  border-right-width: var(--s-border-image-right) !important;
+}
+.design[data-s-border-image-bottom] :global(img:not([data-studio-image] img)),
+.design[data-s-border-image-bottom] :global([data-studio-image]) {
+  border-bottom-width: var(--s-border-image-bottom) !important;
+}
+.design[data-s-border-image-left] :global(img:not([data-studio-image] img)),
+.design[data-s-border-image-left] :global([data-studio-image]) {
+  border-left-width: var(--s-border-image-left) !important;
+}
+.design[data-s-border-postDivider-style]:not([data-s-post-dividers="false"]) :global([data-studio-divider="top"]),
+.design[data-s-border-postDivider-style]:not([data-s-post-dividers="false"]) :global([data-studio-divider="bottom"]:not(:last-child)),
+.design[data-s-border-postDivider-style]:not([data-s-post-dividers="false"]) :global([data-studio-divider="children"] > :not(:last-child)) {
+  border-style: var(--s-border-postDivider-style) !important;
+}
+.design[data-s-border-postDivider-color]:not([data-s-post-dividers="false"]) :global([data-studio-divider="top"]),
+.design[data-s-border-postDivider-color]:not([data-s-post-dividers="false"]) :global([data-studio-divider="bottom"]:not(:last-child)),
+.design[data-s-border-postDivider-color]:not([data-s-post-dividers="false"]) :global([data-studio-divider="children"] > :not(:last-child)) {
+  border-color: var(--s-border-postDivider-color) !important;
+}
+.design[data-s-border-postDivider-top]:not([data-s-post-dividers="false"]) :global([data-studio-divider="top"]),
+.design[data-s-border-postDivider-top]:not([data-s-post-dividers="false"]) :global([data-studio-divider="bottom"]:not(:last-child)),
+.design[data-s-border-postDivider-top]:not([data-s-post-dividers="false"]) :global([data-studio-divider="children"] > :not(:last-child)) {
+  border-top-width: var(--s-border-postDivider-top) !important;
+}
+.design[data-s-border-postDivider-right]:not([data-s-post-dividers="false"]) :global([data-studio-divider="top"]),
+.design[data-s-border-postDivider-right]:not([data-s-post-dividers="false"]) :global([data-studio-divider="bottom"]:not(:last-child)),
+.design[data-s-border-postDivider-right]:not([data-s-post-dividers="false"]) :global([data-studio-divider="children"] > :not(:last-child)) {
+  border-right-width: var(--s-border-postDivider-right) !important;
+}
+.design[data-s-border-postDivider-bottom]:not([data-s-post-dividers="false"]) :global([data-studio-divider="top"]),
+.design[data-s-border-postDivider-bottom]:not([data-s-post-dividers="false"]) :global([data-studio-divider="bottom"]:not(:last-child)),
+.design[data-s-border-postDivider-bottom]:not([data-s-post-dividers="false"]) :global([data-studio-divider="children"] > :not(:last-child)) {
+  border-bottom-width: var(--s-border-postDivider-bottom) !important;
+}
+.design[data-s-border-postDivider-left]:not([data-s-post-dividers="false"]) :global([data-studio-divider="top"]),
+.design[data-s-border-postDivider-left]:not([data-s-post-dividers="false"]) :global([data-studio-divider="bottom"]:not(:last-child)),
+.design[data-s-border-postDivider-left]:not([data-s-post-dividers="false"]) :global([data-studio-divider="children"] > :not(:last-child)) {
+  border-left-width: var(--s-border-postDivider-left) !important;
+}
+.design[data-s-border-columnDivider-style]:not([data-s-post-dividers="false"]) :global([data-studio-divider="column"]) {
+  border-style: var(--s-border-columnDivider-style) !important;
+}
+.design[data-s-border-columnDivider-color]:not([data-s-post-dividers="false"]) :global([data-studio-divider="column"]) {
+  border-color: var(--s-border-columnDivider-color) !important;
+}
+.design[data-s-border-columnDivider-top]:not([data-s-post-dividers="false"]) :global([data-studio-divider="column"]) {
+  border-top-width: var(--s-border-columnDivider-top) !important;
+}
+.design[data-s-border-columnDivider-right]:not([data-s-post-dividers="false"]) :global([data-studio-divider="column"]) {
+  border-right-width: var(--s-border-columnDivider-right) !important;
+}
+.design[data-s-border-columnDivider-bottom]:not([data-s-post-dividers="false"]) :global([data-studio-divider="column"]) {
+  border-bottom-width: var(--s-border-columnDivider-bottom) !important;
+}
+.design[data-s-border-columnDivider-left]:not([data-s-post-dividers="false"]) :global([data-studio-divider="column"]) {
+  border-left-width: var(--s-border-columnDivider-left) !important;
+}
+.design[data-s-border-sectionHeading-style]:not([data-s-section-title-border="false"]) :global([data-studio-section-heading]) {
+  border-style: var(--s-border-sectionHeading-style) !important;
+}
+.design[data-s-border-sectionHeading-color]:not([data-s-section-title-border="false"]) :global([data-studio-section-heading]) {
+  border-color: var(--s-border-sectionHeading-color) !important;
+}
+.design[data-s-border-sectionHeading-top]:not([data-s-section-title-border="false"]) :global([data-studio-section-heading]) {
+  border-top-width: var(--s-border-sectionHeading-top) !important;
+}
+.design[data-s-border-sectionHeading-right]:not([data-s-section-title-border="false"]) :global([data-studio-section-heading]) {
+  border-right-width: var(--s-border-sectionHeading-right) !important;
+}
+.design[data-s-border-sectionHeading-bottom]:not([data-s-section-title-border="false"]) :global([data-studio-section-heading]) {
+  border-bottom-width: var(--s-border-sectionHeading-bottom) !important;
+}
+.design[data-s-border-sectionHeading-left]:not([data-s-section-title-border="false"]) :global([data-studio-section-heading]) {
+  border-left-width: var(--s-border-sectionHeading-left) !important;
+}
+
+/* Button typography and surfaces target the interactive element, never its wrapper. */
+.design :global([data-studio-button]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.design :global([data-studio-button][aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.design[data-s-button-size-desktop] :global([data-studio-button]) {
+  font-size: var(--s-button-size-desktop) !important;
+}
+.design[data-s-button-family-desktop] :global([data-studio-button]) {
+  font-family: var(--s-button-family-desktop) !important;
+}
+.design[data-s-button-weight-desktop] :global([data-studio-button]) {
+  font-weight: var(--s-button-weight-desktop) !important;
+}
+.design[data-s-button-fontstyle-desktop] :global([data-studio-button]) {
+  font-style: var(--s-button-fontstyle-desktop) !important;
+}
+.design[data-s-button-lineheight-desktop] :global([data-studio-button]) {
+  line-height: var(--s-button-lineheight-desktop) !important;
+}
+.design[data-s-button-spacing-desktop] :global([data-studio-button]) {
+  letter-spacing: var(--s-button-spacing-desktop) !important;
+}
+.design[data-s-button-color-desktop] :global([data-studio-button]) {
+  color: var(--s-button-color-desktop) !important;
+}
+.design[data-s-button-align-desktop] :global([data-studio-button]) {
+  text-align: var(--s-button-align-desktop) !important;
+  justify-content: var(--s-button-align-desktop) !important;
+}
+.design[data-s-button-transform-desktop] :global([data-studio-button]) {
+  text-transform: var(--s-button-transform-desktop) !important;
+}
+.design[data-s-button-decoration-desktop] :global([data-studio-button]) {
+  text-decoration: var(--s-button-decoration-desktop) !important;
+}
+.design[data-s-button-hovercolor-desktop] :global([data-studio-button]:hover) {
+  color: var(--s-button-hovercolor-desktop) !important;
+}
+@media (max-width: 1023px) {
+.design[data-s-button-size-tablet] :global([data-studio-button]) {
+  font-size: var(--s-button-size-tablet) !important;
+}
+.design[data-s-button-family-tablet] :global([data-studio-button]) {
+  font-family: var(--s-button-family-tablet) !important;
+}
+.design[data-s-button-weight-tablet] :global([data-studio-button]) {
+  font-weight: var(--s-button-weight-tablet) !important;
+}
+.design[data-s-button-fontstyle-tablet] :global([data-studio-button]) {
+  font-style: var(--s-button-fontstyle-tablet) !important;
+}
+.design[data-s-button-lineheight-tablet] :global([data-studio-button]) {
+  line-height: var(--s-button-lineheight-tablet) !important;
+}
+.design[data-s-button-spacing-tablet] :global([data-studio-button]) {
+  letter-spacing: var(--s-button-spacing-tablet) !important;
+}
+.design[data-s-button-color-tablet] :global([data-studio-button]) {
+  color: var(--s-button-color-tablet) !important;
+}
+.design[data-s-button-align-tablet] :global([data-studio-button]) {
+  text-align: var(--s-button-align-tablet) !important;
+  justify-content: var(--s-button-align-tablet) !important;
+}
+.design[data-s-button-transform-tablet] :global([data-studio-button]) {
+  text-transform: var(--s-button-transform-tablet) !important;
+}
+.design[data-s-button-decoration-tablet] :global([data-studio-button]) {
+  text-decoration: var(--s-button-decoration-tablet) !important;
+}
+.design[data-s-button-hovercolor-tablet] :global([data-studio-button]:hover) {
+  color: var(--s-button-hovercolor-tablet) !important;
+}
+}
+@media (max-width: 767px) {
+.design[data-s-button-size-mobile] :global([data-studio-button]) {
+  font-size: var(--s-button-size-mobile) !important;
+}
+.design[data-s-button-family-mobile] :global([data-studio-button]) {
+  font-family: var(--s-button-family-mobile) !important;
+}
+.design[data-s-button-weight-mobile] :global([data-studio-button]) {
+  font-weight: var(--s-button-weight-mobile) !important;
+}
+.design[data-s-button-fontstyle-mobile] :global([data-studio-button]) {
+  font-style: var(--s-button-fontstyle-mobile) !important;
+}
+.design[data-s-button-lineheight-mobile] :global([data-studio-button]) {
+  line-height: var(--s-button-lineheight-mobile) !important;
+}
+.design[data-s-button-spacing-mobile] :global([data-studio-button]) {
+  letter-spacing: var(--s-button-spacing-mobile) !important;
+}
+.design[data-s-button-color-mobile] :global([data-studio-button]) {
+  color: var(--s-button-color-mobile) !important;
+}
+.design[data-s-button-align-mobile] :global([data-studio-button]) {
+  text-align: var(--s-button-align-mobile) !important;
+  justify-content: var(--s-button-align-mobile) !important;
+}
+.design[data-s-button-transform-mobile] :global([data-studio-button]) {
+  text-transform: var(--s-button-transform-mobile) !important;
+}
+.design[data-s-button-decoration-mobile] :global([data-studio-button]) {
+  text-decoration: var(--s-button-decoration-mobile) !important;
+}
+.design[data-s-button-hovercolor-mobile] :global([data-studio-button]:hover) {
+  color: var(--s-button-hovercolor-mobile) !important;
+}
+}
+.design[data-s-button-background] :global([data-studio-button]) {
+  background-color: var(--s-button-background) !important;
+}
+.design[data-s-button-radius] :global([data-studio-button]) {
+  border-radius: var(--s-button-radius) !important;
+}
+.design[data-s-button-width] :global([data-studio-button]) {
+  width: var(--s-button-width) !important;
+}
+.design[data-s-button-padding-top] :global([data-studio-button]) {
+  padding-top: var(--s-button-padding-top) !important;
+}
+.design[data-s-button-padding-right] :global([data-studio-button]) {
+  padding-right: var(--s-button-padding-right) !important;
+}
+.design[data-s-button-padding-bottom] :global([data-studio-button]) {
+  padding-bottom: var(--s-button-padding-bottom) !important;
+}
+.design[data-s-button-padding-left] :global([data-studio-button]) {
+  padding-left: var(--s-button-padding-left) !important;
+}
+.design[data-s-button-hover-background] :global([data-studio-button]:hover) {
+  background-color: var(--s-button-hover-background) !important;
+}
+.design[data-s-button-hover-color] :global([data-studio-button]:hover) {
+  color: var(--s-button-hover-color) !important;
+}
+.design[data-s-button-hover-bordercolor] :global([data-studio-button]:hover) {
+  border-color: var(--s-button-hover-borderColor) !important;
+}
+.design[data-s-button-focus-background] :global([data-studio-button]:focus-visible) {
+  background-color: var(--s-button-focus-background) !important;
+}
+.design[data-s-button-focus-color] :global([data-studio-button]:focus-visible) {
+  color: var(--s-button-focus-color) !important;
+}
+.design[data-s-button-focus-bordercolor] :global([data-studio-button]:focus-visible) {
+  border-color: var(--s-button-focus-borderColor) !important;
+}
+.design[data-s-border-button-style] :global([data-studio-button]) {
+  border-style: var(--s-border-button-style) !important;
+}
+.design[data-s-border-button-color] :global([data-studio-button]) {
+  border-color: var(--s-border-button-color) !important;
+}
+.design[data-s-border-button-top] :global([data-studio-button]) {
+  border-top-width: var(--s-border-button-top) !important;
+}
+.design[data-s-border-button-right] :global([data-studio-button]) {
+  border-right-width: var(--s-border-button-right) !important;
+}
+.design[data-s-border-button-bottom] :global([data-studio-button]) {
+  border-bottom-width: var(--s-border-button-bottom) !important;
+}
+.design[data-s-border-button-left] :global([data-studio-button]) {
+  border-left-width: var(--s-border-button-left) !important;
+}
+.design :global([data-studio-button]:focus-visible) {
+  outline: 2px solid var(--theme-primary, currentColor);
+  outline-offset: 3px;
+}
