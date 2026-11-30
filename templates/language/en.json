@@ -1,4 +1,11 @@
 {
+  "site.errors.not_found_title": "Page not found",
+  "site.errors.not_found_description": "The page may have moved, or the link may be incorrect. You can return to the homepage to find the latest stories.",
+  "site.errors.unexpected_title": "We couldn’t load this page",
+  "site.errors.unexpected_description": "Please try again in a moment. If the problem continues, return to the homepage.",
+  "site.errors.home": "Back to homepage",
+  "site.errors.retry": "Try again",
+  "site.errors.language": "Language",
   "admin.menus.podcasts": "Podcasts",
   "admin.menus.podcasts_help": "Add the directory of published podcast shows. The link uses this menu's language. Save the menu to apply your changes.",
   "site.podcasts.title": "Podcasts",

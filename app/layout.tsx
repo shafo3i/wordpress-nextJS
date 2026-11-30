@@ -10,6 +10,9 @@ import { headers, cookies } from "next/headers"
 import { SiteAnalytics } from "@/components/site/site-analytics"
 import { getPublicLanguageContext } from "@/lib/public-language"
 import { getSeoSite } from "@/lib/seo/data"
+import { ErrorPageProvider } from "@/components/site/error-page/context"
+import { errorPageCopy } from "@/lib/error-page"
+import { getTranslations } from "@/services/language.service"
 
 export async function generateMetadata(): Promise<Metadata> {
   const [metadata, favicon] = await Promise.all([
@@ -36,6 +39,10 @@ export default async function RootLayout({
   const language =
     site.languages.find((language) => language.code === hint) ||
     site.languages.find((language) => language.code === site.defaultLocale)
+  const admin = requestHeaders.get("x-cms-pathname")?.startsWith("/admincp")
+  const errorLocale = admin ? language?.code || site.defaultLocale : publicLanguage.code
+  const errorDirection = admin ? language?.direction === "rtl" ? "rtl" : "ltr" : publicLanguage.direction
+  const errorDict = admin ? await getTranslations(errorLocale) : publicLanguage.dict
   return (
     <html
       lang={
@@ -57,6 +64,7 @@ export default async function RootLayout({
         {BASE_FONT_STYLESHEETS.map(href => <link key={href} rel="stylesheet" href={href} precedence="fonts" />)}
       </head>
       <body>
+        <ErrorPageProvider value={{ locale: errorLocale, direction: errorDirection, home: errorLocale === site.defaultLocale ? "/" : `/${errorLocale}`, copy: errorPageCopy(errorLocale, errorDict) }}>
         <ThemeProvider nonce={requestHeaders.get("x-nonce") || undefined}>
           <TanStackProvider>{children}</TanStackProvider>
         </ThemeProvider>
@@ -64,6 +72,7 @@ export default async function RootLayout({
         {!/^\/(?:admincp|cms-login|cms-admin|forgot-password|password-reset|magic-link|email-otp|verify-email|email-verified|verify-2fa)(?:\/|$)/.test(
           requestHeaders.get("x-cms-pathname") || "/"
         ) && <SiteAnalytics measurementId={site.options.google_analytics_id} nonce={requestHeaders.get("x-nonce") || undefined} />}
+        </ErrorPageProvider>
       </body>
     </html>
   )

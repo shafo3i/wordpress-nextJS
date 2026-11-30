@@ -1,4 +1,11 @@
 {
+  "site.errors.not_found_title": "الصفحة غير موجودة",
+  "site.errors.not_found_description": "ربما نُقلت الصفحة أو كان الرابط غير صحيح. يمكنك العودة إلى الصفحة الرئيسية للاطلاع على أحدث الأخبار.",
+  "site.errors.unexpected_title": "تعذّر تحميل هذه الصفحة",
+  "site.errors.unexpected_description": "يرجى المحاولة مرة أخرى بعد قليل. إذا استمرت المشكلة، يمكنك العودة إلى الصفحة الرئيسية.",
+  "site.errors.home": "العودة إلى الصفحة الرئيسية",
+  "site.errors.retry": "حاول مرة أخرى",
+  "site.errors.language": "اللغة",
   "admin.menus.podcasts": "البودكاست",
   "admin.menus.podcasts_help": "أضف دليل برامج البودكاست المنشورة. يستخدم الرابط لغة هذه القائمة. احفظ القائمة لتطبيق تغييراتك.",
   "site.podcasts.title": "البودكاست",
