@@ -1,4 +1,6 @@
 {
+  "admin.settings.identity_seo_description": "SEO description",
+  "admin.settings.identity_seo_description_desc": "Used for the homepage and pages without their own description. Leave empty to use this language’s tagline.",
   "admin.customizer.group.single.related": "Related news — section",
   "admin.customizer.group.single.relatedCards": "Related news — cards",
   "admin.customizer.setting.singleRelatedBorder": "Show section border",

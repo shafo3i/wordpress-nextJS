@@ -22,6 +22,7 @@ import {
 } from "@/lib/seo/urls"
 import { contentPlainText } from "@/lib/content-text"
 import { getPostImageAssets } from "@/services/media-images.service"
+import { podcastSitemapEntries } from "@/services/podcast-sitemap.service"
 
 export const NEWS_SITEMAP_LIMIT = 1000
 export const STANDARD_SITEMAP_LIMIT = 50000
@@ -89,11 +90,12 @@ export const getSitemapBundle = cache(async () => {
         )
       ),
   ])
-  const [seo, images] = await Promise.all([
+  const [seo, images, podcasts] = await Promise.all([
     getPostSeoMap(rows.map((row) => row.id)),
     getPostImageAssets(
       rows.filter((row) => row.type === "post").map((row) => row.id)
     ),
+    podcastSitemapEntries(site),
   ])
   const eligible = rows.filter((row) => {
     const own = contentUrl(
@@ -199,7 +201,7 @@ export const getSitemapBundle = cache(async () => {
   }
   return {
     site,
-    entries: [...new Map(entries.map((entry) => [entry.url, entry])).values()],
+    entries: [...new Map([...entries, ...podcasts].map((entry) => [entry.url, entry])).values()],
     news,
     counts: {
       posts: eligible.filter((row) => row.type === "post").length,

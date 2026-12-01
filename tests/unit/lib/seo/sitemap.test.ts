@@ -6,6 +6,7 @@ const { select, getSite, getSeo } = vi.hoisted(() => ({
   getSeo: vi.fn(),
 }))
 vi.mock("@/db", () => ({ db: { select } }))
+vi.mock("@/services/podcast-sitemap.service", () => ({ podcastSitemapEntries: async () => [] }))
 vi.mock("@/lib/seo/data", () => ({
   getSeoSite: getSite,
   getPostSeoMap: getSeo,

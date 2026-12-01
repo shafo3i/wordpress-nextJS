@@ -14,6 +14,14 @@ const options = {
   }),
 }
 describe("localized site settings", () => {
+  it("keeps SEO descriptions in the content language and ignores legacy boilerplate", () => {
+    const values = { ...options, seo_default_meta_description: "Default SEO", site_identity_translations: JSON.stringify({ en: { tagline: "English tagline", seoDescription: "English SEO" }, fr: { tagline: "French tagline" } }) }
+    expect(localizedSiteOptions(values, "en", "ar").seo_default_meta_description).toBe("English SEO")
+    expect(localizedSiteOptions(values, "fr", "ar").seo_default_meta_description).toBe("French tagline")
+    expect(localizedSiteOptions(values, "ar", "ar").seo_default_meta_description).toBe("Default SEO")
+    expect(localizedSiteOptions({ ...options, seo_default_meta_description: "Independent journalism covering breaking global events, politics, and technology." }, "ar", "ar").seo_default_meta_description).toBe("Default tagline")
+    expect(settingsPatchSchema.safeParse({ site_identity_translations: JSON.stringify({ en: { seoDescription: "English SEO" } }) }).success).toBe(true)
+  })
   it("keeps Customizer defaults and localized overrides synchronized without mutating stored options", () => {
     expect(localizedSiteOptions(options, "ar", "ar")).toMatchObject({
       blogname: "Default name",

@@ -56,8 +56,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   // SEO & Indexing
   blog_public: "1", // 1 = visible to search engines, 0 = noindex
   seo_meta_title_template: "%title% — %sitename%",
-  seo_default_meta_description:
-    "Independent journalism covering breaking global events, politics, and technology.",
+  seo_default_meta_description: "",
   seo_canonical_enabled: "1",
   seo_robots_extra: "max-image-preview:large",
 

@@ -13,6 +13,8 @@ import { getSeoSite } from "@/lib/seo/data"
 import { ErrorPageProvider } from "@/components/site/error-page/context"
 import { errorPageCopy } from "@/lib/error-page"
 import { getTranslations } from "@/services/language.service"
+import { siteSchema } from "@/lib/seo/site"
+import { serializeJsonLd } from "@/lib/seo/urls"
 
 export async function generateMetadata(): Promise<Metadata> {
   const [metadata, favicon] = await Promise.all([
@@ -40,6 +42,9 @@ export default async function RootLayout({
     site.languages.find((language) => language.code === hint) ||
     site.languages.find((language) => language.code === site.defaultLocale)
   const admin = requestHeaders.get("x-cms-pathname")?.startsWith("/admincp")
+  const pathname = requestHeaders.get("x-cms-pathname") || "/"
+  const homepage = pathname === "/" || site.languages.some(language => pathname === `/${language.code}` || pathname === `/${language.code}/`)
+  const schema = homepage ? siteSchema(site) : null
   const errorLocale = admin ? language?.code || site.defaultLocale : publicLanguage.code
   const errorDirection = admin ? language?.direction === "rtl" ? "rtl" : "ltr" : publicLanguage.direction
   const errorDict = admin ? await getTranslations(errorLocale) : publicLanguage.dict
@@ -64,6 +69,7 @@ export default async function RootLayout({
         {BASE_FONT_STYLESHEETS.map(href => <link key={href} rel="stylesheet" href={href} precedence="fonts" />)}
       </head>
       <body>
+        {schema && <script type="application/ld+json" nonce={requestHeaders.get("x-nonce") || undefined} dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />}
         <ErrorPageProvider value={{ locale: errorLocale, direction: errorDirection, home: errorLocale === site.defaultLocale ? "/" : `/${errorLocale}`, copy: errorPageCopy(errorLocale, errorDict) }}>
         <ThemeProvider nonce={requestHeaders.get("x-nonce") || undefined}>
           <TanStackProvider>{children}</TanStackProvider>

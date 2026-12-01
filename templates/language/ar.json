@@ -1,4 +1,6 @@
 {
+  "admin.settings.identity_seo_description": "وصف محركات البحث",
+  "admin.settings.identity_seo_description_desc": "يُستخدم للصفحة الرئيسية والصفحات التي ليس لها وصف خاص. اتركه فارغاً لاستخدام وصف الموقع بهذه اللغة.",
   "admin.customizer.group.single.related": "أخبار ذات صلة — القسم",
   "admin.customizer.group.single.relatedCards": "أخبار ذات صلة — البطاقات",
   "admin.customizer.setting.singleRelatedBorder": "إظهار إطار القسم",

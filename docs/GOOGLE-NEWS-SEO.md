@@ -4,6 +4,10 @@ Implemented 9 November 2026. No database migration, package upgrade, Search Cons
 
 ## Metadata and indexing
 
+December 2026 launch follow-up: language homepages now emit a nonce-bearing, safely serialized `WebSite`/publisher `Organization` graph using saved site identity, translated alternate names, logo and configured origin. Other routes retain their existing article metadata. Non-indexable sites do not emit the homepage graph.
+
+Settings → General → Site identity includes an SEO description for the selected content language. The default language shares the existing SEO description setting; other languages use the existing identity-translations JSON. Empty descriptions use the language's tagline. The previous stock English description is treated as a legacy placeholder, not authored copy. Article-specific descriptions continue to take priority. No schema migration or reseed is required.
+
 Public homepages, CMS pages, article routes and category archives generate metadata from shared URL rules and the existing CMS settings. Article/page SEO titles, descriptions, social images, canonical overrides and noindex flags are used on the public site. Title templates are applied once. Canonical links respect the global canonical setting. Actual published translations supply language alternates.
 
 Public articles expose server-rendered NewsArticle JSON-LD with the real headline, excerpt, author when known, publication date, modification date, language, image, canonical URL and publisher identity/logo. Script serialization escapes HTML delimiters. Missing author/image information is omitted rather than invented. Noindex content does not receive article schema.
@@ -17,6 +21,7 @@ Request-level React caching deduplicates selected metadata, language, theme, log
 ## Sitemaps
 
 - `/sitemap.xml`: published, indexable homepages/pages/articles and localized categories. Translations use their actual language URLs. Available article images use resolved media paths. Page modification dates come from records; generation does not pretend that all content was updated at the current time.
+- Podcast directories, published shows and playable published episodes are included for active languages. Sitemap generation reuses the paginated public podcast readers, including their draft, publication-time, metadata and media checks. Show/episode translation alternates are not fabricated; unrelated slugs are not linked as translations.
 - `/news-sitemap.xml`: only published, indexable posts from the preceding 48 hours, with original publication dates, real titles and language codes. With no eligible recent articles, it returns an empty valid feed; it never substitutes old articles.
 - Oversized feeds return sitemap indexes. News parts live at `/news-sitemap/0.xml`, etc.; standard parts at `/sitemaps/0.xml`, etc. Splitting respects entry counts and a conservative serialized byte budget. Invalid/out-of-range parts return 404; generation errors return 503 rather than a success-looking fallback.
 - Password protection, noindex, inactive languages and non-self canonical overrides are respected when selecting sitemap content. Global indexing disablement produces empty feeds.

@@ -87,6 +87,7 @@ test("site identity translates independently of admin UI and preserves the defau
     await expect(page.locator("#blogname")).toHaveAttribute("dir", "ltr")
     await page.locator("#blogname").fill("English publication")
     await page.locator("#blogdescription").fill("English description")
+    await page.locator("#seo_default_meta_description").fill("English search description")
     await page.getByLabel("Preview language").selectOption("en")
     await expect(page.locator("h1")).toHaveText("English publication")
     await expect(page.locator("[data-tagline]")).toHaveText(
@@ -100,9 +101,10 @@ test("site identity translates independently of admin UI and preserves the defau
     const stored = JSON.parse(await page.locator("output").innerText())
     expect(stored.blogname).toBe("Updated default publication")
     expect(JSON.parse(stored.site_identity_translations)).toEqual({
-      en: { title: "English publication", tagline: "English description" },
+      en: { title: "English publication", tagline: "English description", seoDescription: "English search description" },
     })
     await page.locator("#identity-language").selectOption("en")
+    await expect(page.locator("#seo_default_meta_description")).toHaveValue("English search description")
     await page.locator("#blogdescription").fill("")
     await expect(page.locator("[data-tagline]")).toHaveText("")
   }

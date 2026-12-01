@@ -28,9 +28,9 @@ export function SettingsSiteIdentity({
   const [selected, setSelected] = useState(defaultCode)
   const language = languages.find((language) => language.code === selected)
   const translations = parseSiteIdentity(settings.site_identity_translations)
-  const update = (field: "title" | "tagline", value: string) => {
+  const update = (field: "title" | "tagline" | "seoDescription", value: string) => {
     if (selected === defaultCode)
-      onChange(field === "title" ? "blogname" : "blogdescription", value)
+      onChange(field === "title" ? "blogname" : field === "tagline" ? "blogdescription" : "seo_default_meta_description", value)
     else
       onChange(
         "site_identity_translations",
@@ -72,6 +72,7 @@ export function SettingsSiteIdentity({
         [
           { field: "title", key: "blogname", label: "site_title" },
           { field: "tagline", key: "blogdescription", label: "tagline" },
+          { field: "seoDescription", key: "seo_default_meta_description", label: "identity_seo_description" },
         ] as const
       ).map(({ field, key, label }) => (
         <div

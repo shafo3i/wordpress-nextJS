@@ -1,6 +1,6 @@
 export type SiteIdentityTranslations = Record<
   string,
-  { title?: string; tagline?: string }
+  { title?: string; tagline?: string; seoDescription?: string }
 >
 
 export function parseSiteIdentity(value?: string): SiteIdentityTranslations {
@@ -23,6 +23,9 @@ export function parseSiteIdentity(value?: string): SiteIdentityTranslations {
             ...(typeof entry.title === "string" ? { title: entry.title } : {}),
             ...(typeof entry.tagline === "string"
               ? { tagline: entry.tagline }
+              : {}),
+            ...(typeof entry.seoDescription === "string"
+              ? { seoDescription: entry.seoDescription }
               : {}),
           },
         ])
@@ -48,6 +51,14 @@ export function localizedSiteOptions(
     translation?.tagline !== undefined
       ? translation.tagline.trim()
       : options.blogdescription || ""
+  // Older installations inherited this sample text even when no SEO copy was authored.
+  const legacyDescription = options.seo_default_meta_description ===
+    "Independent journalism covering breaking global events, politics, and technology."
+  const seoDescription = translation
+    ? translation.seoDescription?.trim() || blogdescription
+    : !options.seo_default_meta_description || legacyDescription
+      ? blogdescription
+      : options.seo_default_meta_description
   return {
     ...options,
     blogname,
@@ -56,10 +67,6 @@ export function localizedSiteOptions(
       !options.og_site_name || options.og_site_name === options.blogname
         ? blogname
         : options.og_site_name,
-    seo_default_meta_description:
-      !options.seo_default_meta_description ||
-      options.seo_default_meta_description === options.blogdescription
-        ? blogdescription
-        : options.seo_default_meta_description,
+    seo_default_meta_description: seoDescription,
   }
 }

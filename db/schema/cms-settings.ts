@@ -24,6 +24,7 @@ export const siteIdentityTranslationsSchema = z.record(
     .object({
       title: z.string().max(300).optional(),
       tagline: z.string().max(1000).optional(),
+      seoDescription: z.string().max(1000).optional(),
     })
     .strict()
 )
