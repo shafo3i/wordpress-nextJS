@@ -2,7 +2,7 @@
 
 Related rollout: [Sensitive endpoint rate-limiting plan](RATE-LIMITING-SECURITY-PLAN.md). After the remaining module reviews, implement shared quotas for sensitive operations and verify them before the final site-wide security review. Existing partial rate limits are not complete coverage.
 
-Status: planned. Created 11 November 2026. This document records work to do; it does not claim that the site has passed a security audit.
+Status updated 1 December 2026: production nonce CSP enforcement, host-only HSTS and baseline headers implemented. Trusted Types, stricter style CSP and deployed integration verification remain. Earlier sections record historical findings, not the current header configuration. This is not a whole-site security clearance.
 
 ## Why this is needed
 
@@ -360,3 +360,26 @@ Verification: 1,078 unit tests passed (19 skipped), the isolated real-browser re
 - Both EN/AR interfaces distinguish an unmeasured inventory from zero files, label saved results as potentially stale, disable duplicate scan interactions and report failures safely. Thumbnail regeneration, cleanup completion and opening the Orphans tab no longer automatically rescan the library; the orphan scan itself has an explicit button.
 - Verification: full isolated unit suite 1,014 passed and 19 skipped across 129 files; both EN/AR manual-storage browser checks passed; TypeScript and scoped ESLint passed. Tests cover manual/default paths, saved result reuse/scope, capacity failure, authorization before reads, preserved snapshots and safe action errors. Browser checks verify page load/recheck/tab selection do not start scans, explicit buttons do, and regeneration does not launch a follow-up inventory.
 - No production scan, live database mutation, schema migration/reseed, dependency change, auth/rate-limit change, push or deployment was performed. Saved scan results use the existing options table and do not need a migration. Deployment filesystem-capacity support and a real manual scan should be verified separately on the target server when wanted.
+
+
+## Production header enforcement ? 1 December 2026
+
+- Production page responses now send Content-Security-Policy rather than Content-Security-Policy-Report-Only. Development retains report-only CSP and its development-only unsafe-eval allowance. Each page keeps its fresh server nonce, matching request-side Next renderer input and private/no-store caching. No new rendering or server startup architecture was introduced.
+- Script CSP uses nonces and strict-dynamic, with no unsafe-inline or unsafe-eval in production. Existing analytics and JSON-LD nonce wiring is retained. Same-origin preview frames, supported media embeds, local fonts and HTTPS media remain allowed. Browser warnings that strict-dynamic ignores self/host fallback sources are informational.
+- HSTS max-age=31536000 is emitted in production, including the direct upload handler. It covers only the responding hostname: no includeSubDomains or preload. Browsers ignore it over HTTP; ensure Cloudflare/Coolify redirect HTTP to valid HTTPS. Once received over HTTPS, browsers remember HTTPS for one year; reverting the application header alone does not immediately clear that state.
+- Permissions-Policy disables unused camera, microphone and geolocation capture. It does not disable audio/video playback or fullscreen. The X-Powered-By header is disabled. Existing COOP same-origin-allow-popups, SAMEORIGIN framing, nosniff and referrer policies remain. COEP is intentionally absent because third-party media would require a separate compatibility review.
+- CSP report logging is now labelled CSP violation, since reports can originate from enforced or diagnostic policies. Existing rate limits and URL/token redaction remain unchanged. Reports are untrusted diagnostics, never automatic allowlist instructions.
+- Trusted Types is not enforced or silently bypassed with a permissive default policy. React HTML sinks, sanitized article/Studio HTML and editor integrations need an explicit compatibility pass. Inline styles remain allowed for the current Studio/customizer architecture. These are remaining hardening tasks, not claimed complete.
+
+### Deployment verification
+
+No database seed, migration, new environment variable, or package is needed. Rebuild/push through the existing deployment pipeline. Keep Cloudflare email obfuscation/Rocket Loader or other script rewriting disabled unless separately nonce-compatible; unapproved injected scripts will now be blocked rather than merely reported.
+
+In a clean browser, check EN/AR home, article, category, podcast, login/logout, post create/update/autosave, media upload/selection, Studio save/exit, customizer preview and local/S3/YouTube/Vimeo playback. Check configured analytics if enabled. On a production document response expect Content-Security-Policy with a nonce, no general report-only header, HSTS and Permissions-Policy. Reload and confirm the nonce changes. No cookies or query tokens need to be shared when reporting problems.
+
+Isolated tests verify trusted nonce scripts and same-origin previews execute while unapproved scripts/event handlers are blocked. They do not replace real authenticated production navigation and embed/provider testing. If an expected resource is blocked, identify the directive and safe resource path before changing the policy; do not add unsafe-inline or unsafe-eval as a blanket fix.
+
+References: https://nextjs.org/docs/app/guides/content-security-policy and https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security.
+
+Validation for this pass: 1,314 unit tests passed (19 skipped); three security-header browser tests and eight upload-serving tests passed. TypeScript, scoped ESLint and diff whitespace checks passed. Tests used isolated fixtures and blocked live database connections; no production deployment, account changes, emails or database writes were performed.
+

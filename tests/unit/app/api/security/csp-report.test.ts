@@ -22,7 +22,7 @@ describe("CSP diagnostic report boundary", () => {
     const response = await POST(request(JSON.stringify(report)))
     expect(response.status).toBe(204)
     expect(response.headers.get("cache-control")).toBe("no-store")
-    expect(log).toHaveBeenCalledWith("CSP report-only violation", { directive: "script-src-elem", source: "inline", area: "admin", page: "/admincp/posts/12/edit" })
+    expect(log).toHaveBeenCalledWith("CSP violation", { directive: "script-src-elem", source: "inline", area: "admin", page: "/admincp/posts/12/edit" })
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/secret|evil|token|password/)
     expect(enforceRateLimit).toHaveBeenCalledWith({ namespace: "csp-report", identifier: "site", max: 60, window: 60 })
   })
@@ -33,7 +33,7 @@ describe("CSP diagnostic report boundary", () => {
       "line-number": 12, "column-number": 7,
     } }
     expect((await POST(request(JSON.stringify(input)))).status).toBe(204)
-    expect(log).toHaveBeenCalledWith("CSP report-only violation", expect.objectContaining({
+    expect(log).toHaveBeenCalledWith("CSP violation", expect.objectContaining({
       page: "/admincp/posts/12/edit", blockedScript: "/_next/static/chunks/app.js",
       sourceFile: "/cdn-cgi/scripts/loader.js", line: 12, column: 7,
     }))
@@ -47,7 +47,7 @@ describe("CSP diagnostic report boundary", () => {
   it("redacts opaque page IDs and drops query strings and fragments", async () => {
     const input = { "csp-report": { ...report["csp-report"], "document-uri": "https://site.test/admincp/posts/12345678-1234-4234-8234-123456789abc?draft=secret#password" } }
     await POST(request(JSON.stringify(input)))
-    expect(log).toHaveBeenCalledWith("CSP report-only violation", expect.objectContaining({ page: "/admincp/posts/[redacted]" }))
+    expect(log).toHaveBeenCalledWith("CSP violation", expect.objectContaining({ page: "/admincp/posts/[redacted]" }))
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/12345678|secret|password/)
   })
   it.each(["https://evil.test/private?secret=1", "data:text/plain,secret", "blob:https://site.test/secret"])("does not log the blocked URL %s", async (url) => {

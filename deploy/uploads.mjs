@@ -46,6 +46,7 @@ export async function resolveUpload(req, directory) {
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
     "Referrer-Policy": "no-referrer",
+    ...(process.env.NODE_ENV === "production" ? { "Strict-Transport-Security": "max-age=31536000" } : {}),
   }
   const setHeader = (name, value) => { headers[name] = String(value) }
   let pathname = (req.url || "").split("?", 1)[0]

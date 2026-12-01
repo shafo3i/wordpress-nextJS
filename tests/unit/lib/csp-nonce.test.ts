@@ -1,18 +1,29 @@
 import { describe, expect, it, vi, afterEach } from "vitest"
 import { NextRequest } from "next/server"
 import { proxy } from "@/proxy"
-import { buildReportOnlyCsp, createCspNonce } from "@/lib/security/csp"
-afterEach(() => vi.unstubAllGlobals())
+import { buildCsp, createCspNonce } from "@/lib/security/csp"
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 describe("report-only nonce CSP", () => {
+  it("enforces nonce CSP in production while development remains diagnostic", async () => {
+    vi.stubEnv("NODE_ENV", "production")
+    const response = await proxy(new NextRequest("https://site.test/admincp/posts"))
+    expect(response.headers.get("content-security-policy")).toContain("'strict-dynamic'")
+    expect(response.headers.has("content-security-policy-report-only")).toBe(false)
+    expect(response.headers.get("content-security-policy")).not.toContain("unsafe-eval")
+    vi.stubEnv("NODE_ENV", "development")
+    const dev = await proxy(new NextRequest("http://localhost:3000/admincp/posts"))
+    expect(dev.headers.get("content-security-policy-report-only")).toContain("unsafe-eval")
+    expect(dev.headers.has("content-security-policy")).toBe(false)
+  })
   it("generates unpredictable 128-bit nonces and rejects malformed policy input", () => {
     const values = Array.from({ length: 30 }, createCspNonce)
     expect(new Set(values).size).toBe(30)
     for (const value of values)
       expect(Buffer.from(value, "base64").byteLength).toBe(16)
-    expect(() => buildReportOnlyCsp("bad'; script-src *")).toThrow()
+    expect(() => buildCsp("bad'; script-src *")).toThrow()
   })
   it("uses a strict production script policy while retaining editable styles and local fonts", () => {
-    const policy = buildReportOnlyCsp(createCspNonce())
+    const policy = buildCsp(createCspNonce())
     expect(policy).toContain("'strict-dynamic'")
     expect(policy).not.toMatch(
       /unsafe-inline.*script|unsafe-eval|fonts\.googleapis|fonts\.gstatic/
@@ -23,7 +34,7 @@ describe("report-only nonce CSP", () => {
     expect(policy).toContain("script-src-attr 'none'")
     expect(policy).toContain("frame-ancestors 'self'")
     expect(policy).toContain("report-uri /api/security/csp-report")
-    expect(buildReportOnlyCsp(createCspNonce(), true)).toContain(
+    expect(buildCsp(createCspNonce(), true)).toContain(
       "'unsafe-eval'"
     )
   })

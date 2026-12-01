@@ -3,9 +3,9 @@ import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import nextConfig from "../next.config"
 import { build } from "esbuild"
-import { buildReportOnlyCsp, createCspNonce } from "../lib/security/csp"
+import { buildCsp, createCspNonce } from "../lib/security/csp"
 
-test("nonce CSP permits trusted scripts and reports unapproved inline scripts without blocking previews", async ({ page }) => {
+for (const enforce of [false, true]) test(`nonce CSP ${enforce ? "blocks" : "reports"} unapproved scripts while trusted scripts and previews work`, async ({ page }) => {
   const rules = await nextConfig.headers!()
   const headers = Object.fromEntries(rules.find((rule) => rule.source === "/:path*")!.headers.map(({ key, value }) => [key, value]))
   const reports: string[] = []
@@ -21,21 +21,23 @@ test("nonce CSP permits trusted scripts and reports unapproved inline scripts wi
       return
     }
     const nonce = createCspNonce()
-    response.writeHead(200, { ...headers, "Content-Security-Policy-Report-Only": buildReportOnlyCsp(nonce), "Content-Type": "text/html" })
+    response.writeHead(200, { ...headers, [enforce ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only"]: buildCsp(nonce), "Content-Type": "text/html" })
     response.end(request.url === "/preview"
       ? "<!doctype html><p>Preview ready</p>"
-      : `<!doctype html><script nonce="${nonce}" src="/fixture.js"></script><script nonce="${nonce}">window.inlineScriptRan=true</script><script>window.unapprovedScriptRan=true</script><iframe title="Preview" src="/preview"></iframe>`)
+      : `<!doctype html><script nonce="${nonce}" src="/fixture.js"></script><script nonce="${nonce}">window.inlineScriptRan=true</script><script>window.unapprovedScriptRan=true</script><button onclick="window.eventHandlerRan=true">Untrusted handler</button><iframe title="Preview" src="/preview"></iframe>`)
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   try {
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`)
     expect(await page.evaluate(() => (window as unknown as { inlineScriptRan: boolean }).inlineScriptRan)).toBe(true)
     expect(await page.evaluate(() => (window as unknown as { externalScriptRan: boolean }).externalScriptRan)).toBe(true)
-    expect(await page.evaluate(() => (window as unknown as { unapprovedScriptRan: boolean }).unapprovedScriptRan)).toBe(true)
+    expect(await page.evaluate(() => Boolean((window as unknown as { unapprovedScriptRan: boolean }).unapprovedScriptRan))).toBe(!enforce)
+    await page.getByRole("button", { name: "Untrusted handler" }).click()
+    expect(await page.evaluate(() => Boolean((window as unknown as { eventHandlerRan: boolean }).eventHandlerRan))).toBe(!enforce)
     await expect(page.frameLocator('iframe[title="Preview"]').getByText("Preview ready")).toBeVisible()
     await expect.poll(() => reports.some((body) => {
       const report = JSON.parse(body)["csp-report"]
-      return report["effective-directive"] === "script-src-elem" && report["blocked-uri"] === "inline" && report.disposition === "report"
+      return report["effective-directive"] === "script-src-elem" && report["blocked-uri"] === "inline" && report.disposition === (enforce ? "enforce" : "report")
     })).toBe(true)
   } finally {
     await page.goto("about:blank")

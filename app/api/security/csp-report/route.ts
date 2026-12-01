@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       const value = report[field]
       if (Number.isSafeInteger(value) && value > 0 && value <= 10_000_000) details[key] = value
     }
-    console.warn("CSP report-only violation", { directive, source, area, ...details })
+    console.warn("CSP violation", { directive, source, area, ...details })
     return response(204)
   } catch (error) {
     return response(error instanceof RangeError ? 413 : error instanceof DOMException && error.name === "TimeoutError" ? 408 : 400)

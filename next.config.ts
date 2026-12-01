@@ -1,8 +1,9 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
-    // Per-response nonce CSP diagnostics are owned by proxy.ts, avoiding two policies.
+    // Per-response nonce CSP is owned by proxy.ts, avoiding two policies.
     // Keep same-origin customizer previews and outgoing share/auth popups usable.
     // More restrictive route-specific policies are applied after this baseline.
     const baseline = { source: "/:path*", headers: [
@@ -10,6 +11,8 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
     ] }
     // Also protect files served directly by Next's public-file handler in dev
     // or on hosts that do not use deploy/server.mjs.

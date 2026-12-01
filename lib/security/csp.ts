@@ -5,8 +5,8 @@ export function createCspNonce(): string {
   return randomBytes(16).toString("base64")
 }
 
-/** Diagnostic policy only. Do not change the response header to enforcement yet. */
-export function buildReportOnlyCsp(nonce: string, development = false): string {
+/** Nonce policy shared by production enforcement and development diagnostics. */
+export function buildCsp(nonce: string, development = false): string {
   if (!/^[A-Za-z0-9+/]{22}==$/.test(nonce))
     throw new TypeError("Invalid CSP nonce")
   return [

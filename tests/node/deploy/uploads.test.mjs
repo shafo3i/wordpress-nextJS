@@ -10,7 +10,23 @@ import {
   symlink,
 } from "node:fs/promises"
 import { resolve, join } from "node:path"
-import { serveUpload, serveUploadResponse } from "../../../deploy/uploads.mjs"
+import { serveUpload, serveUploadResponse, resolveUpload } from "../../../deploy/uploads.mjs"
+
+test("direct upload responses retain HSTS in production", async () => {
+  const previous = process.env.NODE_ENV
+  try {
+    process.env.NODE_ENV = "production"
+    const result = await resolveUpload({ url: "/uploads/test.png", method: "POST" }, ".")
+    assert.equal(result.headers["Strict-Transport-Security"], "max-age=31536000")
+    assert.match(result.headers["Content-Security-Policy"], /sandbox/)
+    process.env.NODE_ENV = "development"
+    const dev = await resolveUpload({ url: "/uploads/test.png", method: "POST" }, ".")
+    assert.equal(dev.headers["Strict-Transport-Security"], undefined)
+  } finally {
+    if (previous === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previous
+  }
+})
 
 test("production uploads", async (t) => {
   const parent = resolve(".local/wordpress-migration")

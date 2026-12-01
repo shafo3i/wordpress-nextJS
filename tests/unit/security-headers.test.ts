@@ -1,8 +1,16 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi, afterEach } from "vitest"
 import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server"
 import nextConfig from "../../next.config"
+afterEach(() => vi.unstubAllEnvs())
 
 describe("baseline response headers", () => {
+  it("adds host-only HSTS in production and restricts unused device access", async () => {
+    vi.stubEnv("NODE_ENV", "production")
+    const response = await unstable_getResponseFromNextConfig({ url: "https://publication.test/", nextConfig })
+    expect(response.headers.get("strict-transport-security")).toBe("max-age=31536000")
+    expect(response.headers.get("permissions-policy")).toBe("camera=(), microphone=(), geolocation=()")
+    expect(nextConfig.poweredByHeader).toBe(false)
+  })
   it.each(["/", "/en", "/cms-admin", "/admincp/posts", "/studio", "/api/auth/get-session", "/missing-page"])(
     "protects %s while permitting same-origin previews and outgoing popups",
     async (path) => {
