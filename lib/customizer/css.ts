@@ -126,6 +126,42 @@ function staticRules(mods: Mods): Rule[] {
 
   return [
     {
+      selectors: ["[data-single-article] .wp-plugin-related-posts"],
+      declarations: [
+        "border-style: solid !important;",
+        "border-width: var(--theme-related-top, 1px) var(--theme-related-right, 1px) var(--theme-related-bottom, 1px) var(--theme-related-left, 1px) !important;",
+        "border-color: var(--theme-related-border, var(--theme-border)) !important;",
+        "border-radius: var(--theme-related-radius) !important;",
+        "background-color: var(--theme-related-bg, var(--theme-surface)) !important;",
+      ],
+    },
+    ...(mods.singleRelatedBorder === false ? [{
+      selectors: ["[data-single-article] .wp-plugin-related-posts"],
+      declarations: ["border-width: 0 !important;"],
+    }] : []),
+    {
+      selectors: ["[data-single-article] .wp-plugin-related-posts .wp-related-card"],
+      declarations: [
+        "border-style: solid !important;",
+        "border-width: var(--theme-related-card-top, 1px) var(--theme-related-card-right, 1px) var(--theme-related-card-bottom, 1px) var(--theme-related-card-left, 1px) !important;",
+        "border-color: var(--theme-related-card-border, var(--theme-border)) !important;",
+        "border-radius: var(--theme-related-card-radius) !important;",
+        "background-color: var(--theme-related-card-bg, var(--theme-surface)) !important;",
+      ],
+    },
+    ...(mods.singleRelatedCardBorder === false ? [{
+      selectors: ["[data-single-article] .wp-plugin-related-posts .wp-related-card"],
+      declarations: ["border-width: 0 !important;"],
+    }] : []),
+    {
+      selectors: ["[data-single-article] .wp-related-card", "[data-single-article] .wp-related-title"],
+      declarations: ["color: var(--theme-related-link, var(--theme-heading)) !important;", `text-decoration: ${mods.singleRelatedUnderline === false ? "none" : "underline"} !important;`],
+    },
+    {
+      selectors: ["[data-single-article] .wp-related-card:hover", "[data-single-article] .wp-related-card:hover .wp-related-title", "[data-single-article] .wp-related-card:focus-visible .wp-related-title"],
+      declarations: ["color: var(--theme-related-hover, var(--theme-link-hover)) !important;", "box-shadow: none !important;"],
+    },
+    {
       selectors: ["html"],
       declarations: ["font-size: var(--theme-base-font-size, 16px);"],
     },

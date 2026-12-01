@@ -33,13 +33,13 @@ export function init() {
       const cardsHtml = relatedStories
         .map(
           (story) => `
-    <a href="${escapeMediaHtml(localizePath(`/posts/${encodeURIComponent(story.slug)}`, locale, context?.theme?.defaultLocale))}" class="block p-3 bg-theme-surface border border-theme-border rounded-lg hover:border-theme-primary hover:shadow-sm transition-all group">
+    <a href="${escapeMediaHtml(localizePath(`/posts/${encodeURIComponent(story.slug)}`, locale, context?.theme?.defaultLocale))}" class="wp-related-card block p-3 bg-theme-surface border border-theme-border rounded-lg hover:border-theme-primary hover:shadow-sm transition-all group">
       ${config.showThumbnail !== false && safeMediaUrl(story.imageUrl || "") ? `<img src="${escapeMediaHtml(story.imageUrl)}" alt="" loading="lazy" class="mb-2 h-20 w-24 object-cover" />` : ""}
       ${config.showDate !== false ? `<time class="text-theme-muted">${escapeMediaHtml(new Date(story.date).toLocaleDateString(locale))}</time>` : ""}
       <span class="text-[10px] text-theme-link font-bold uppercase tracking-wider block mb-1">${escapeMediaHtml(
         story.categories?.[0] || ""
       )}</span>
-      <p class="font-bold text-theme-heading group-hover:text-theme-link-hover transition-colors line-clamp-2 leading-snug">${escapeMediaHtml(
+      <p class="wp-related-title font-bold text-theme-heading group-hover:text-theme-link-hover transition-colors line-clamp-2 leading-snug">${escapeMediaHtml(
         story.title
       )}</p>
     </a>`

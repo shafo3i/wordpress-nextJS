@@ -42,6 +42,25 @@ export type ThemeModule = {
 };
 
 export type ThemeMods = {
+  singleRelatedBorder?: boolean;
+  singleRelatedTop?: number;
+  singleRelatedRight?: number;
+  singleRelatedBottom?: number;
+  singleRelatedLeft?: number;
+  singleRelatedBorderColor?: string;
+  singleRelatedRadius?: number;
+  singleRelatedBackground?: string;
+  singleRelatedCardBorder?: boolean;
+  singleRelatedCardTop?: number;
+  singleRelatedCardRight?: number;
+  singleRelatedCardBottom?: number;
+  singleRelatedCardLeft?: number;
+  singleRelatedCardBorderColor?: string;
+  singleRelatedCardRadius?: number;
+  singleRelatedCardBackground?: string;
+  singleRelatedLinkColor?: string;
+  singleRelatedHoverColor?: string;
+  singleRelatedUnderline?: boolean;
   footerLogoUrl?: string;
   singleContentBorder?: boolean;
   singleImageBorder?: boolean;

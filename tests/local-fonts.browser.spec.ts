@@ -29,7 +29,7 @@ for (const locale of ["en", "ar"] as const)
           contentType: "text/html",
           body: '<div id="fixture"></div>',
         })
-      if (!/^\/fonts\/[a-z_]+\/(?:font\.css|[a-f0-9]+\.woff2)$/.test(pathname))
+      if (!/^\/fonts\/[a-z_]+\/(?:font\.css|[A-Za-z0-9-]+\.woff2)$/.test(pathname))
         return route.abort()
       await route.fulfill({
         contentType: pathname.endsWith(".css") ? "text/css" : "font/woff2",
@@ -83,13 +83,14 @@ for (const locale of ["en", "ar"] as const)
               id: string
               label: string
               local?: boolean
+              stylesheetId?: string
               script: string
             }[]
           }
         }
       ).FontFixture
       for (const font of catalog.filter((font) => font.local)) {
-        const href = `/fonts/${font.id}/font.css`
+        const href = `/fonts/${font.stylesheetId ?? font.id}/font.css`
         if (!document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
           await new Promise<void>((resolve, reject) => {
             const link = document.createElement("link")

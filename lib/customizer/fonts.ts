@@ -17,6 +17,8 @@ export interface FontDef {
 }
 
 export const FONTS: FontDef[] = [
+  { id: "noto_sans", label: "Noto Sans", note: "Variable sans", kind: "sans", stack: "'Noto Sans', sans-serif", local: true, heading: true, body: true, script: "latin" },
+  { id: "noto_sans_arabic", label: "Noto Sans Arabic", note: "Variable Arabic sans", kind: "sans", stack: "'Noto Sans Arabic', Tahoma, sans-serif", local: true, heading: true, body: true, script: "arabic" },
   { id: "effra", label: "Effra", note: "Regular", kind: "sans", stack: "'Effra', sans-serif", local: true, heading: true, body: true, script: "latin" },
   { id: "effra_arabic", label: "Effra", note: "Regular", kind: "sans", stack: "'Effra', Tahoma, sans-serif", local: true, stylesheetId: "effra", heading: true, body: true, script: "arabic" },
   {

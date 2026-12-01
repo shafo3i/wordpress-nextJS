@@ -41,5 +41,17 @@ for (const locale of ["en", "ar"] as const) {
       await expect(newsletter).toHaveCount(0)
       await expect(article).toBeVisible()
     }
+    await render({ singleRelatedBorder: false, singleRelatedCardBorder: true, singleRelatedCardTop: 0, singleRelatedCardRight: 0, singleRelatedCardBottom: 3, singleRelatedCardLeft: 0, singleRelatedCardRadius: 0, singleRelatedLinkColor: "#123456", singleRelatedHoverColor: "#654321", singleRelatedUnderline: false })
+    const related = page.locator(".wp-plugin-related-posts"), card = related.locator(".wp-related-card"), title = card.locator(".wp-related-title")
+    await expect(related).toHaveCSS("border-top-width", "0px")
+    await expect(card).toHaveCSS("border-top-width", "0px")
+    await expect(card).toHaveCSS("border-bottom-width", "3px")
+    await expect(card).toHaveCSS("border-radius", "0px")
+    await expect(title).toHaveCSS("color", "rgb(18, 52, 86)")
+    await expect(title).toHaveCSS("text-decoration-line", "none")
+    await card.hover()
+    await expect(title).toHaveCSS("color", "rgb(101, 67, 33)")
+    await render({ singleRelatedCardBorder: false })
+    await expect(card).toHaveCSS("border-bottom-width", "0px")
   })
 }

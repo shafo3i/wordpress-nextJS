@@ -1,4 +1,28 @@
-import type { CustomizerSection } from "../types";
+import type { CustomizerSection, SettingGroup } from "../types";
+
+
+const relatedGroups: SettingGroup[] = ["", "Card"].map((part) => {
+  const prefix = `singleRelated${part}`;
+  const variable = `--theme-related${part ? "-card" : ""}`;
+  return {
+    id: part ? "relatedCards" : "related", title: "",
+    settings: [
+      { id: `${prefix}Border`, type: "toggle", label: "", default: true },
+      ...["Top", "Right", "Bottom", "Left"].map((edge) => ({
+        id: `${prefix}${edge}`, type: "range" as const, label: "", default: 1,
+        min: 0, max: 12, step: 1, unit: "px", cssVar: `${variable}-${edge.toLowerCase()}`, cssUnit: "px",
+      })),
+      { id: `${prefix}BorderColor`, type: "color", label: "", fallback: "borderColor", cssVar: `${variable}-border` },
+      { id: `${prefix}Radius`, type: "range", label: "", default: part ? 8 : 12, min: 0, max: 40, step: 1, unit: "px", cssVar: `${variable}-radius`, cssUnit: "px" },
+      { id: `${prefix}Background`, type: "color", label: "", fallback: "surfaceColor", cssVar: `${variable}-bg` },
+      ...(part ? [
+        { id: "singleRelatedLinkColor", type: "color" as const, label: "", fallback: "headingColor", cssVar: "--theme-related-link" },
+        { id: "singleRelatedHoverColor", type: "color" as const, label: "", fallback: "linkHoverColor", cssVar: "--theme-related-hover" },
+        { id: "singleRelatedUnderline", type: "toggle" as const, label: "", default: true },
+      ] : []),
+    ],
+  };
+});
 
 export const singleSection: CustomizerSection = {
   id: "single",
@@ -8,6 +32,7 @@ export const singleSection: CustomizerSection = {
   priority: 70,
   previewPage: "single",
   groups: [
+    ...relatedGroups,
     {
       id: "layout",
       title: "Article Page Layout Architecture",
