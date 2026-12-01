@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import { StudioDesignControls } from "./studio-design-controls"
 import type { StudioElementSettings } from "@/lib/studio/types"
 
@@ -33,9 +34,7 @@ export function StudioStyleControls({
         <summary className="cursor-pointer font-semibold">
           {dict?.["admin.studio.design.element_surface"]}
         </summary>
-        <p className="text-xs text-slate-500">
-          {dict?.["admin.studio.design.element_surface_help"]}
-        </p>
+        <StudioControlHelp dict={dict}>{dict?.["admin.studio.design.element_surface_help"]}</StudioControlHelp>
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="block font-semibold text-slate-700">

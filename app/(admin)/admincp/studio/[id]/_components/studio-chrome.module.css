@@ -2,8 +2,24 @@
 .catalog,
 .structure,
 .toolbar {
+  /* Editor-only tokens: never attach this scope to the preview canvas. */
+  --studio-surface: #ffffff;
+  --studio-surface-soft: #f6f7f9;
   --studio-line: #d5d8dc;
-  --studio-muted: #69727d;
+  --studio-line-soft: #e6e8ec;
+  --studio-line-hover: #8993a1;
+  --studio-text: #25282d;
+  --studio-muted: #606a78;
+  --studio-accent: #2271b1;
+  --studio-space-1: 4px;
+  --studio-space-2: 8px;
+  --studio-space-3: 12px;
+  --studio-space-4: 16px;
+  --studio-space-5: 24px;
+  --studio-radius: 4px;
+  --studio-control-height: 36px;
+  --studio-motion-fast: 50ms;
+  --studio-motion-medium: 150ms;
   font-family: Arial, "Segoe UI", sans-serif;
   font-size: 12px;
   line-height: 1.5;
@@ -12,14 +28,14 @@
 .panel,
 .catalog {
   min-height: 0;
-  color: #25282d;
+  color: var(--studio-text);
   border-inline-end-color: var(--studio-line);
 }
 
 .panel > div:first-child,
 .catalog > div:first-child {
   min-height: 46px;
-  background: #fff;
+  background: var(--studio-surface);
   border-bottom-color: var(--studio-line);
 }
 
@@ -47,26 +63,26 @@
 .catalog button:focus-visible,
 .toolbar button:focus-visible,
 .structure button:focus-visible {
-  outline: 2px solid #2271b1;
+  outline: 2px solid var(--studio-accent);
   outline-offset: 2px;
 }
 
 .catalog button[draggable="true"] {
   min-height: 86px;
   padding: 16px 10px;
-  border-color: #e6e8ea;
-  border-radius: 3px;
+  border-color: var(--studio-line-soft);
+  border-radius: var(--studio-radius);
   color: #3f444b;
   box-shadow: none;
   transition:
-    background-color 150ms,
-    border-color 150ms;
+    background-color var(--studio-motion-medium) ease-out,
+    border-color var(--studio-motion-fast) ease-out;
 }
 
 .catalog button[draggable="true"]:hover {
-  background: #f6f7f8;
-  border-color: #a4abb3;
-  color: #2271b1;
+  background: var(--studio-surface-soft);
+  border-color: var(--studio-line-hover);
+  color: var(--studio-accent);
   box-shadow: none;
 }
 
@@ -76,7 +92,7 @@
 }
 
 .controls {
-  padding: 16px;
+  padding: var(--studio-space-4);
   scrollbar-width: thin;
   scrollbar-color: #c3c8ce transparent;
 }
@@ -93,11 +109,13 @@
   ),
 .controls select,
 .controls textarea {
-  border-color: #c9cdd2;
-  border-radius: 3px;
+  border: 1px solid var(--studio-line);
+  border-radius: var(--studio-radius);
   font-family: inherit;
   font-size: 12px;
   box-shadow: none;
+  width: 100%;
+  min-width: 0;
 }
 
 .controls
@@ -105,18 +123,19 @@
     [type="color"]
   ),
 .controls select {
-  min-height: 32px;
+  min-height: var(--studio-control-height);
+  padding: var(--studio-space-2) var(--studio-space-3);
 }
 
 .controls input:focus-visible,
 .controls select:focus-visible,
 .controls textarea:focus-visible {
-  outline: 2px solid #2271b1;
+  outline: 2px solid var(--studio-accent);
   outline-offset: 1px;
 }
 
 .controls details {
-  border-color: #e6e8ea;
+  border-color: var(--studio-line-soft);
   border-radius: 0;
   box-shadow: none;
 }
@@ -124,14 +143,14 @@
 .controls summary {
   min-height: 42px;
   padding-block: 12px;
-  color: #25282d;
+  color: var(--studio-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .controls summary:hover {
-  color: #2271b1;
+  color: var(--studio-accent);
 }
 
 .toolbar {
@@ -141,17 +160,195 @@
 
 .structure {
   border-color: var(--studio-line);
-  border-radius: 4px;
+  border-radius: var(--studio-radius);
   box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
 }
 
 .structure > div:first-child {
-  background: #fff;
+  background: var(--studio-surface);
   border-bottom-color: var(--studio-line);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .catalog button[draggable="true"] {
     transition: none;
+  }
+}
+
+/* Shared field rhythm applies only inside the inspector, not its rendered content. */
+.controls label:has(> input:not([type="checkbox"]):not([type="radio"])),
+.controls label:has(> select),
+.controls label:has(> textarea) {
+  display: block;
+}
+
+.controls label > span:first-child {
+  display: block;
+  font-weight: 500;
+}
+
+.controls label > input:not([type="checkbox"]):not([type="radio"]),
+.controls label > select,
+.controls label > textarea {
+  margin-block-start: var(--studio-space-2);
+}
+
+.controls textarea {
+  padding: var(--studio-space-3);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.controls input[type="checkbox"],
+.controls input[type="radio"],
+.controls input[type="range"] {
+  accent-color: var(--studio-accent);
+}
+
+.controls input:disabled,
+.controls select:disabled,
+.controls textarea:disabled {
+  color: var(--studio-muted);
+  background: var(--studio-surface-soft);
+  cursor: not-allowed;
+}
+
+.controls fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.controls label {
+  margin-block-end: var(--studio-space-3);
+}
+
+.controls label:has(> input[type="checkbox"]),
+.controls label:has(> input[type="radio"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-space-2);
+  margin-block-end: var(--studio-space-2);
+}
+
+.controls > div + div {
+  margin-block-start: var(--studio-space-4);
+}
+
+.controls details > summary {
+  border-block-end: 1px solid var(--studio-line-soft);
+}
+
+.controls details[open] > summary {
+  margin-block-end: var(--studio-space-3);
+}
+
+.help > summary,
+.controls .help > summary {
+  min-height: 0;
+  width: fit-content;
+  padding-block: var(--studio-space-1, 4px);
+  border: 0;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--studio-muted, #606a78);
+  cursor: pointer;
+}
+
+.help > div {
+  padding-block: var(--studio-space-2, 8px);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--studio-muted, #606a78);
+}
+
+.mediaPicker {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 150px;
+  margin-block-end: 8px;
+  overflow: hidden;
+  border: 1px solid var(--studio-line, #d5d8dc);
+  border-radius: var(--studio-radius, 4px);
+  background: var(--studio-surface-soft, #f6f7f9);
+  color: var(--studio-muted, #606a78);
+  cursor: pointer;
+}
+
+.mediaPicker img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+}
+
+.mediaPicker > span {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 8px;
+  color: #fff;
+  background: #25282de6;
+  font-size: 12px;
+}
+
+.mediaRemove {
+  color: #b32d2e;
+  font-size: 12px;
+  margin-block-end: 12px;
+}
+
+.controls .switchRow {
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.switchRow input {
+  appearance: none;
+  width: 30px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid var(--studio-line, #d5d8dc);
+  border-radius: 12px;
+  background: #e6e8ec;
+  cursor: pointer;
+  position: relative;
+}
+
+.switchRow input::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.switchRow input:checked {
+  background: var(--studio-accent, #2271b1);
+}
+
+.switchRow input:checked::after {
+  inset-inline-start: 14px;
+}
+
+@media (forced-colors: active) {
+  .switchRow input {
+    appearance: auto;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .controls input:not(:disabled):hover,
+  .controls select:not(:disabled):hover,
+  .controls textarea:not(:disabled):hover {
+    border-color: var(--studio-line-hover);
   }
 }

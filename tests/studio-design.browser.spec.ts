@@ -10,6 +10,31 @@ declare global {
   }
 }
 const renderWarnings = new WeakMap<Page, string[]>()
+test("title hover styles apply across news layouts in both languages", async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1500, height: 1000 })
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    for (const mode of ["compact", "list", "wire", "broadsheet", "dual", "headline"]) {
+      await page.evaluate(({ mode, rtl }) => window.StudioDesignFixture.render(mode, rtl, 1000), { mode, rtl })
+      await page.locator("#inspector details").first().evaluate((el: HTMLDetailsElement) => el.open = true)
+      const control = page.getByRole("combobox", { name: dict["admin.studio.design.titleHoverStyle"], exact: true })
+      const title = page.locator("#preview [data-studio-title]").first()
+      await page.getByLabel(dict["admin.studio.design.hoverColor"], { exact: true }).fill("#123456")
+      for (const value of ["underline", "none", "color", "underline-color"]) {
+        await control.selectOption(value)
+        await title.hover()
+        await expect(title).toHaveCSS("text-decoration-line", value.includes("underline") ? "underline" : "none")
+        if (value.includes("color")) await expect(title).toHaveCSS("color", "rgb(18, 52, 86)")
+      }
+      await page.evaluate(({ mode, rtl }) => window.StudioDesignFixture.render(mode, rtl, 1000, false), { mode, rtl })
+      await expect(page.locator("#preview [data-s-title-hover]")).toHaveAttribute("data-s-title-hover", "underline-color")
+      await page.locator("#inspector details").first().evaluate((el: HTMLDetailsElement) => el.open = true)
+      await control.selectOption("")
+      await expect(page.locator("#preview [data-s-title-hover]")).toHaveCount(0)
+    }
+  }
+})
 
 test("Button content, states and element styles survive saving in English and Arabic", async ({
   page,
@@ -403,6 +428,16 @@ test.beforeEach(async ({ page }) => {
       {
         name: "next-link-fixture",
         setup(build) {
+          build.onResolve(
+            { filter: /^@\/components\/admin\/media-select-modal$/ },
+            () => ({ path: "media-picker", namespace: "media-picker" })
+          )
+          build.onLoad({ filter: /.*/, namespace: "media-picker" }, () => ({
+            contents:
+              'import React from "react"; export function MediaSelectModal({onSelect,mediaType}) { return React.createElement("button", {onClick:()=>onSelect({url:mediaType === "video" ? "/uploads/fixture.mp4" : "https://fixture-images.test/picked.svg",mimeType:mediaType === "video" ? "video/mp4" : "image/svg+xml",altText:"Library alt"})}, "Fixture select"); }',
+            loader: "js",
+            resolveDir: process.cwd(),
+          }))
           build.onResolve({ filter: /^next\/(link|image)$/ }, (args) => ({
             path: args.path,
             namespace: "link",
@@ -704,5 +739,253 @@ test("compact post separators work independently of card outlines in both direct
     )
     await dividers.selectOption("false")
     await expect(rows.first()).toHaveCSS("border-bottom-width", "0px")
+  }
+})
+
+test("unlinked corner reset preserves other corners and spacing can return to inheritance", async ({
+  page,
+}) => {
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("spacing", rtl, 440),
+      rtl
+    )
+    await page
+      .getByText(dict["admin.studio.design.appearance"], { exact: true })
+      .click()
+    await page
+      .getByLabel(dict["admin.studio.design.linked"], { exact: true })
+      .uncheck()
+    const radius = page.getByRole("group", {
+      name: dict["admin.studio.design.cardRadius"],
+      exact: true,
+    })
+    const left = radius.getByLabel(dict["admin.studio.design.topLeft"], {
+      exact: true,
+    })
+    const right = radius.getByLabel(dict["admin.studio.design.topRight"], {
+      exact: true,
+    })
+    await left.fill("14")
+    await right.fill("9")
+    await left.fill("")
+    await expect(right).toHaveValue("9")
+    await expect(page.locator("#preview article").first()).toHaveCSS(
+      "border-top-right-radius",
+      "9px"
+    )
+    await expect(page.locator("#preview article").first()).toHaveCSS(
+      "border-top-left-radius",
+      "0px"
+    )
+    const padding = page.getByLabel(
+      `${dict["admin.studio.advanced.padding"]} ${dict["admin.studio.control.top"]}`,
+      { exact: true }
+    )
+    const margin = page.getByLabel(
+      `${dict["admin.studio.advanced.margin"]} ${dict["admin.studio.control.left"]}`,
+      { exact: true }
+    )
+    await padding.fill("24")
+    await margin.fill("-8")
+    await expect(page.locator("#preview")).toHaveCSS("padding-top", "24px")
+    await expect(page.locator("#preview")).toHaveCSS("margin-left", "-8px")
+    await padding.fill("0")
+    await expect(padding).toHaveValue("0")
+    await padding.fill("")
+    await margin.fill("")
+    await expect(padding).toHaveValue("")
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("spacing", rtl, 440, false),
+      rtl
+    )
+    await expect(
+      page.getByLabel(
+        `${dict["admin.studio.advanced.padding"]} ${dict["admin.studio.control.top"]}`,
+        { exact: true }
+      )
+    ).toHaveValue("")
+  }
+})
+
+test("Studio field tokens provide consistent controls without leaking into the canvas", async ({
+  page,
+}) => {
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("button-chrome", rtl, 500),
+      rtl
+    )
+    const text = page.getByLabel(dict["admin.studio.button.buttonText"], {
+      exact: true,
+    })
+    await expect(text).toHaveCSS("min-height", "36px")
+    await expect(text).toHaveCSS("border-radius", "4px")
+    await expect(text).toHaveCSS("padding-left", "12px")
+    await expect(text).toHaveCSS("padding-right", "12px")
+    await text.focus()
+    await expect(text).toHaveCSS("outline-style", "solid")
+    await expect(text).toHaveCSS("outline-width", "2px")
+    await text.fill("Preview label")
+    const canvas = page.locator("#preview")
+    expect(
+      await canvas.evaluate((node) =>
+        getComputedStyle(node).getPropertyValue("--studio-space-4").trim()
+      )
+    ).toBe("")
+    await page.screenshot({
+      path: `test-results/studio-fields-${rtl ? "ar" : "en"}.png`,
+      fullPage: true,
+    })
+  }
+})
+
+test("inspector guidance stays collapsed until requested in both languages", async ({
+  page,
+}) => {
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("button-chrome", rtl, 500),
+      rtl
+    )
+    const guidance = page.getByText(dict["admin.studio.button.link_help"], {
+      exact: true,
+    })
+    await expect(guidance).toBeHidden()
+    const help = page.locator("#inspector details").filter({ has: guidance })
+    await help.locator("summary").click()
+    await expect(guidance).toBeVisible()
+    await help.locator("summary").click()
+    await expect(guidance).toBeHidden()
+  }
+})
+
+test("Image picker uses media metadata and persists natural height and fit in both languages", async ({
+  page,
+}) => {
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    const t = (key: string) =>
+      dict[`admin.studio.image.${key}` as keyof typeof dict]
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("image-controls", rtl, 440),
+      rtl
+    )
+    await expect(page.locator("#preview img")).toHaveCount(0)
+    await page.getByRole("button", { name: t("select"), exact: true }).click()
+    await page
+      .getByRole("button", { name: "Fixture select", exact: true })
+      .click()
+    await expect(page.getByLabel(t("alt"), { exact: true })).toHaveValue(
+      "Library alt"
+    )
+    const image = page.locator("#preview img")
+    await expect(image).toHaveAttribute(
+      "src",
+      "https://fixture-images.test/picked.svg"
+    )
+    await expect(image).toHaveAttribute("alt", "Library alt")
+    await page
+      .getByLabel(dict["admin.studio.field.height"], { exact: true })
+      .fill("240")
+    await page.getByLabel(t("fit"), { exact: true }).selectOption("contain")
+    await expect(image).toHaveCSS("height", "240px")
+    await expect(image).toHaveCSS("object-fit", "contain")
+    await page
+      .getByLabel(dict["admin.studio.field.height"], { exact: true })
+      .fill("")
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render("image-controls", rtl, 440, false),
+      rtl
+    )
+    await expect(page.getByLabel(t("fit"), { exact: true })).toHaveValue(
+      "contain"
+    )
+    await expect(
+      page.getByLabel(dict["admin.studio.field.height"], { exact: true })
+    ).toHaveValue("")
+    await page.getByRole("button", { name: t("remove"), exact: true }).click()
+    await expect(page.locator("#preview img")).toHaveCount(0)
+  }
+})
+
+test("Video and YouTube elements use supported players and preserve their options", async ({
+  page,
+}) => {
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.abort()
+  )
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    const t = (key: string) =>
+      dict[`admin.studio.video.${key}` as keyof typeof dict]
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("video-controls", rtl, 500),
+      rtl
+    )
+    await page.getByRole("button", { name: t("select"), exact: true }).click()
+    await page
+      .getByRole("button", { name: "Fixture select", exact: true })
+      .click()
+    const video = page.locator("#preview video")
+    await expect(video).toHaveAttribute("src", "/uploads/fixture.mp4")
+    await expect(video).toHaveAttribute("preload", "none")
+    await expect(page.locator("#preview iframe")).toHaveCount(0)
+    await page.getByRole("button", { name: t("poster"), exact: true }).click()
+    await page
+      .getByRole("button", { name: "Fixture select", exact: true })
+      .click()
+    await expect(video).toHaveAttribute(
+      "poster",
+      "https://fixture-images.test/picked.svg"
+    )
+    await page.getByLabel(t("ratio"), { exact: true }).selectOption("4/3")
+    await expect(video.locator("..")).toHaveCSS("aspect-ratio", "4 / 3")
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render("video-controls", rtl, 500, false),
+      rtl
+    )
+    await expect(page.getByLabel(t("ratio"), { exact: true })).toHaveValue(
+      "4/3"
+    )
+    await page.evaluate(
+      (rtl) => window.StudioDesignFixture.render("youtube-controls", rtl, 500),
+      rtl
+    )
+    await page
+      .getByLabel(dict["admin.studio.field.video_url"], { exact: true })
+      .fill("https://youtu.be/4vOhXPaGsH0")
+    await page.getByLabel(t("videoStart"), { exact: true }).fill("12")
+    await page.getByLabel(t("videoEnd"), { exact: true }).fill("35")
+    await page
+      .getByRole("switch", { name: t("videoLoop"), exact: true })
+      .check()
+    await page
+      .getByRole("switch", { name: t("videoControls"), exact: true })
+      .uncheck()
+    const iframe = page.locator("#preview iframe")
+    await expect(iframe).toHaveAttribute(
+      "sandbox",
+      "allow-scripts allow-same-origin allow-presentation"
+    )
+    const url = new URL((await iframe.getAttribute("src"))!)
+    expect(url.hostname).toBe("www.youtube-nocookie.com")
+    expect(url.searchParams.get("start")).toBe("12")
+    expect(url.searchParams.get("end")).toBe("35")
+    expect(url.searchParams.get("loop")).toBe("1")
+    expect(url.searchParams.get("controls")).toBe("0")
+    await page.evaluate(
+      (rtl) =>
+        window.StudioDesignFixture.render("youtube-controls", rtl, 500, false),
+      rtl
+    )
+    await expect(
+      page.getByRole("switch", { name: t("videoLoop"), exact: true })
+    ).toBeChecked()
   }
 })

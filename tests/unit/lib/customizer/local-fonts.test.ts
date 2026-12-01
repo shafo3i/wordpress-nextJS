@@ -35,9 +35,15 @@ describe("self-hosted font catalog", () => {
         const file = resolve(cssPath, "..", name)
         expect(readFileSync(file).subarray(0, 4).toString()).toBe("wOF2")
       }
-      expect(existsSync(resolve(cssPath, "..", "OFL.txt"))).toBe(true)
+      const licenceFile = font.id.startsWith("effra") ? "README.txt" : "OFL.txt"
+      expect(existsSync(resolve(cssPath, "..", licenceFile))).toBe(true)
     }
   )
+  it("shares Effra assets across Latin and Arabic selectors", () => {
+    expect(getLocalFontStylesheets(["effra", "effra_arabic"])).toEqual(["/fonts/effra/font.css"])
+    expect(FONTS.filter(font => font.id.startsWith("effra")).map(font => font.script)).toEqual(["latin", "arabic"])
+    expect(readFileSync("public/fonts/effra/font.css", "utf8")).toContain("font-weight: 400")
+  })
   it("renders theme typography without external font stylesheets", () => {
     const html = renderToStaticMarkup(
       createElement(ThemeDynamicStyles, {

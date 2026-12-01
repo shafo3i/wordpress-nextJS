@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import type { StudioInspectorProps } from "./studio-panel-types"
 
 export function StudioVisibilityControls({
@@ -14,9 +15,7 @@ export function StudioVisibilityControls({
       <label className="block font-semibold text-slate-700">
         {dict?.["admin.studio.advanced.responsive"]}
       </label>
-      <p className="text-xs font-normal text-slate-500">
-        {dict?.["admin.studio.advanced.responsive_help"]}
-      </p>
+      <StudioControlHelp dict={dict}>{dict?.["admin.studio.advanced.responsive_help"]}</StudioControlHelp>
       {(
         [
           {

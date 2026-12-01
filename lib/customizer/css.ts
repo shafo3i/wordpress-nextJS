@@ -108,6 +108,8 @@ function arabicBlock(mods: Mods): string {
   --font-theme-site-title: var(--font-theme-heading);
   --font-theme-widget-title: var(--font-theme-heading);
   --font-theme-nav: var(--font-theme-body);
+  ${mods.arabicHeadingFontWeight ? `--theme-heading-weight: ${sanitizeValue(mods.arabicHeadingFontWeight)};` : ""}
+  ${mods.arabicNavFontWeight ? `--theme-nav-weight: ${sanitizeValue(mods.arabicNavFontWeight)};` : ""}
   font-family: var(--font-theme-body);
 }`;
 }
@@ -117,8 +119,8 @@ function staticRules(mods: Mods): Rule[] {
   if (mods.headingTransform && mods.headingTransform !== "none") {
     headingDeclarations.push(`text-transform: ${sanitizeValue(mods.headingTransform)};`);
   }
-  if (mods.headingFontWeight) {
-    headingDeclarations.push(`font-weight: ${sanitizeValue(String(mods.headingFontWeight))};`);
+  if (mods.headingFontWeight || mods.arabicHeadingFontWeight) {
+    headingDeclarations.push("font-weight: var(--theme-heading-weight, 700) !important;");
   }
   const card = CARD_STYLES[mods.cardStyle ?? "flat-bordered"] ?? CARD_STYLES["flat-bordered"];
 
@@ -350,7 +352,7 @@ function staticRules(mods: Mods): Rule[] {
         "color: var(--theme-widget-title-color) !important;",
         "font-family: var(--font-theme-widget-title), serif;",
         "font-size: var(--theme-widget-title-size, 0.85rem);",
-        "font-weight: var(--theme-widget-title-weight, 700);",
+        "font-weight: var(--theme-widget-title-weight, 700) !important;",
         "text-transform: var(--theme-widget-title-transform, uppercase);",
         "background-color: var(--theme-widget-title-bg, transparent);",
       ],

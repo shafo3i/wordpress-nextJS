@@ -43,8 +43,16 @@ export function effectiveStudioDesign(
       bottomRight: settings.borderRadius,
       bottomLeft: settings.borderRadius,
     }
-    design.cardRadius ??= corners
-    design.imageRadius ??= corners
+    for (const target of ["cardRadius", "imageRadius"] as const) {
+      design[target] = {
+        ...corners,
+        ...Object.fromEntries(
+          Object.entries(design[target] || {}).filter(
+            ([, value]) => value !== undefined
+          )
+        ),
+      }
+    }
   }
   design.cardBorderStyle ??= settings.borderStyle
   design.cardBorderWidth ??= settings.borderWidth
@@ -85,6 +93,7 @@ export function effectiveStudioDesign(
 export function studioDesignPresentation(design?: StudioDesign) {
   const style: Record<string, string | number> = {}
   const attributes: Record<string, string> = {}
+  if (design?.titleHoverStyle) attributes["data-s-title-hover"] = design.titleHoverStyle
   const button = design?.button
   if (button) {
     const values = {
@@ -151,9 +160,23 @@ export function studioDesignPresentation(design?: StudioDesign) {
   for (const target of ["card", "image"] as const) {
     const radius = design?.[`${target}Radius`]
     if (radius) {
-      attributes[`data-s-${target}-radius`] = ""
-      style[`--s-${target}-radius`] =
-        `${radius.topLeft}px ${radius.topRight}px ${radius.bottomRight}px ${radius.bottomLeft}px`
+      const corners = [
+        "topLeft",
+        "topRight",
+        "bottomRight",
+        "bottomLeft",
+      ] as const
+      if (corners.every((corner) => radius[corner] !== undefined)) {
+        attributes[`data-s-${target}-radius`] = ""
+        style[`--s-${target}-radius`] = corners
+          .map((corner) => `${radius[corner]}px`)
+          .join(" ")
+      }
+      for (const corner of corners) {
+        if (radius[corner] === undefined) continue
+        attributes[`data-s-${target}-radius-${corner.toLowerCase()}`] = ""
+        style[`--s-${target}-radius-${corner}`] = `${radius[corner]}px`
+      }
     }
   }
   const properties = {

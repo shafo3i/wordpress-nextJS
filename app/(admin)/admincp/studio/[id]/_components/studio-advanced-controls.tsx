@@ -4,7 +4,10 @@ export function StudioAdvancedControls({
   selectedElement,
   onUpdateSettings,
   dict,
-}: StudioInspectorProps) {
+}: Pick<
+  StudioInspectorProps,
+  "selectedElement" | "onUpdateSettings" | "dict"
+>) {
   const s = selectedElement.settings
   const isTicker =
     s.blockConfig?.type === "breaking_ticker" ||
@@ -43,17 +46,20 @@ export function StudioAdvancedControls({
                 type="number"
                 min={0}
                 aria-label={`${dict?.["admin.studio.advanced.padding"] || ""} ${side.label}`}
-                value={
-                  s[side.key] ??
-                  (isTicker
+                value={s[side.key] ?? ""}
+                placeholder={String(
+                  isTicker
                     ? side.key === "paddingLeft" || side.key === "paddingRight"
                       ? 20
                       : 12
-                    : 0)
-                }
+                    : 0
+                )}
                 onChange={(e) =>
                   onUpdateSettings(selectedElement.id, {
-                    [side.key]: Math.max(0, Number(e.target.value)),
+                    [side.key]:
+                      e.target.value === ""
+                        ? undefined
+                        : Math.max(0, Number(e.target.value)),
                   })
                 }
                 className="w-full rounded border border-slate-300 px-1.5 py-1 text-center"
@@ -94,10 +100,14 @@ export function StudioAdvancedControls({
               <input
                 type="number"
                 aria-label={`${dict?.["admin.studio.advanced.margin"] || ""} ${side.label}`}
-                value={s[side.key] ?? 0}
+                value={s[side.key] ?? ""}
+                placeholder="0"
                 onChange={(e) =>
                   onUpdateSettings(selectedElement.id, {
-                    [side.key]: Number(e.target.value),
+                    [side.key]:
+                      e.target.value === ""
+                        ? undefined
+                        : Number(e.target.value),
                   })
                 }
                 className="w-full rounded border border-slate-300 px-1.5 py-1 text-center"

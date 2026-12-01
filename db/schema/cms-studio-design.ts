@@ -37,10 +37,10 @@ const responsiveTypography = z.object({
   mobile: typography.optional(),
 })
 const corners = z.object({
-  topLeft: z.number().min(0).max(200),
-  topRight: z.number().min(0).max(200),
-  bottomRight: z.number().min(0).max(200),
-  bottomLeft: z.number().min(0).max(200),
+  topLeft: z.number().finite().min(0).max(200).optional(),
+  topRight: z.number().finite().min(0).max(200).optional(),
+  bottomRight: z.number().finite().min(0).max(200).optional(),
+  bottomLeft: z.number().finite().min(0).max(200).optional(),
 })
 const borderWidth = z.number().finite().min(0).max(20).optional()
 const border = z.object({
@@ -62,6 +62,7 @@ const buttonState = z.object({
 })
 const buttonPadding = z.number().finite().min(0).max(120).optional()
 export const studioDesignSchema = z.object({
+  titleHoverStyle: z.enum(["none", "underline", "color", "underline-color"]).optional(),
   button: z
     .object({
       background: studioColorSchema.optional(),

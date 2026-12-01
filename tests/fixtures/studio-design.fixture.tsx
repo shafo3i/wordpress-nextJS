@@ -1,3 +1,9 @@
+import { StudioVideoControls } from "../../app/(admin)/admincp/studio/[id]/_components/studio-video-controls"
+import { StudioMediaWidgets } from "../../components/site/studio/studio-media-widgets"
+import { StudioImageControls } from "../../app/(admin)/admincp/studio/[id]/_components/studio-image-controls"
+import chrome from "../../app/(admin)/admincp/studio/[id]/_components/studio-chrome.module.css"
+import { StudioAdvancedControls } from "../../app/(admin)/admincp/studio/[id]/_components/studio-advanced-controls"
+import { buildElementInlineStyles } from "../../components/site/studio/studio-styles"
 import { StudioButtonContentControls } from "../../app/(admin)/admincp/studio/[id]/_components/studio-button-controls"
 import { StudioContentWidgets } from "../../components/site/studio/studio-content-widgets"
 import { effectiveStudioDesign } from "../../lib/studio/design"
@@ -69,23 +75,21 @@ function Fixture({
   count: number
   previewDevice?: "desktop" | "tablet" | "mobile"
 }) {
+  const elementType =
+    mode === "video-controls"
+      ? "video"
+      : mode === "youtube-controls"
+        ? "youtube"
+        : mode === "image-controls"
+          ? "image"
+          : mode.startsWith("button")
+            ? "button"
+            : mode === "broadsheet"
+              ? "block_broadsheet_3col"
+              : "block_recent_posts"
   const [element, setElement] = useState(() => ({
-    ...createStudioElement(
-      mode.startsWith("button")
-        ? "button"
-        : mode === "broadsheet"
-          ? "block_broadsheet_3col"
-          : "block_recent_posts"
-    ),
-    settings:
-      saved ||
-      createStudioElement(
-        mode.startsWith("button")
-          ? "button"
-          : mode === "broadsheet"
-            ? "block_broadsheet_3col"
-            : "block_recent_posts"
-      ).settings,
+    ...createStudioElement(elementType),
+    settings: saved || createStudioElement(elementType).settings,
   }))
   const theme = {
     ...DEFAULT_THEME,
@@ -122,9 +126,41 @@ function Fixture({
       dir={theme.direction}
       style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: 8 }}
     >
-      <aside style={{ width: 260, flexShrink: 0 }}>
+      <aside
+        id="inspector"
+        className={
+          mode === "button-chrome" ||
+          mode === "image-controls" ||
+          mode === "video-controls" ||
+          mode === "youtube-controls"
+            ? `${chrome.panel} ${chrome.controls}`
+            : undefined
+        }
+        style={{ width: 300, flexShrink: 0 }}
+      >
+        {(mode === "video-controls" || mode === "youtube-controls") && (
+          <StudioVideoControls
+            selectedElement={element}
+            onUpdateSettings={updateSettings}
+            dict={theme.dict}
+          />
+        )}
+        {mode === "image-controls" && (
+          <StudioImageControls
+            selectedElement={element}
+            onUpdateSettings={updateSettings}
+            dict={theme.dict}
+          />
+        )}
         {mode.startsWith("button") && (
           <StudioButtonContentControls
+            selectedElement={element}
+            onUpdateSettings={updateSettings}
+            dict={theme.dict}
+          />
+        )}
+        {mode === "spacing" && (
+          <StudioAdvancedControls
             selectedElement={element}
             onUpdateSettings={updateSettings}
             dict={theme.dict}
@@ -136,10 +172,26 @@ function Fixture({
           onUpdateSettings={updateSettings}
         />
       </aside>
-      <div id="preview" style={{ width, minWidth: 0, flexShrink: 0 }}>
+      <div
+        id="preview"
+        style={{
+          width,
+          minWidth: 0,
+          flexShrink: 0,
+          ...(mode === "spacing" ? buildElementInlineStyles(element) : {}),
+        }}
+      >
         <StudioDesignViewport device={previewDevice}>
           <StudioDesignSurface design={effectiveStudioDesign(element.settings)}>
-            {mode.startsWith("button") ? (
+            {mode === "video-controls" || mode === "youtube-controls" ? (
+              <StudioMediaWidgets
+                element={element}
+                posts={posts}
+                theme={theme}
+                dict={theme.dict}
+                isEditor
+              />
+            ) : mode.startsWith("button") || mode === "image-controls" ? (
               <StudioContentWidgets
                 element={element}
                 posts={posts}

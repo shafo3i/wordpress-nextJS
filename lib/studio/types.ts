@@ -93,6 +93,13 @@ export interface StudioElementSettings {
   buttonAriaLabel?: string
   buttonVariant?: "primary" | "secondary" | "outline" | "dark"
   buttonSize?: "sm" | "md" | "lg"
+  videoPoster?: string
+  videoStart?: number
+  videoEnd?: number
+  videoMuted?: boolean
+  videoLoop?: boolean
+  videoControls?: boolean
+  videoCaptions?: boolean
   videoUrl?: string
   aspectRatio?: "16/9" | "4/3" | "1/1"
   dividerStyle?: "solid" | "dashed" | "dotted" | "double"

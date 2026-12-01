@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import { useState } from "react"
 import type { StudioDesign } from "@/db/schema/cms-studio-design"
 import type { StudioInspectorProps } from "./studio-panel-types"
@@ -35,7 +36,7 @@ export function StudioButtonContentControls({
           />
         </label>
       ))}
-      <p className="text-xs text-slate-500">{t("link_help")}</p>
+      <StudioControlHelp dict={dict}>{t("link_help")}</StudioControlHelp>
       <label className="flex items-center gap-2">
         <input
           type="checkbox"

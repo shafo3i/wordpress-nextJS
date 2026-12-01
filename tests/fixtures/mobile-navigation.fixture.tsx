@@ -1,3 +1,4 @@
+import { StudioDesignSurface } from "../../components/site/studio/studio-design"
 import { createRoot } from "react-dom/client"
 import { SiteHeader } from "../../components/site/header/site-header"
 import { DEFAULT_THEME } from "../../components/site/utils"
@@ -45,6 +46,7 @@ export function render(
       ? "News and reports from the newsroom"
       : "أخبار وتقارير من غرفة الأخبار"
   root.render(
+    <>
     <SiteHeader
       key={`${locale}:${layout}:${showTopBar}`}
       theme={{
@@ -87,5 +89,13 @@ export function render(
         ],
       }}
     />
+    <section dir={locale === "ar" ? "rtl" : "ltr"}>
+      <h3 className="theme-widget-title" data-weight-widget>Fixture widget heading</h3>
+      <h2 data-weight-heading style={{ fontWeight: 900 }}>Fixture heading</h2>
+      <StudioDesignSurface design={{ typography: { heading: { desktop: { weight: "800" } } } }}>
+        <h2 data-weight-override>Fixture explicit typography</h2>
+      </StudioDesignSurface>
+    </section>
+    </>
   )
 }

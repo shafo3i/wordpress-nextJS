@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import { useState } from "react"
 import { MediaSelectModal } from "@/components/admin/media-select-modal"
 import { studioPlayerSource } from "@/lib/studio/media-player"
@@ -45,9 +46,7 @@ export function StudioPlayerControls({
       {invalid && (
         <p role="alert">{dict?.["admin.studio.media.invalid_source"]}</p>
       )}
-      <p className="text-xs text-slate-500">
-        {dict?.["admin.studio.media.help"]}
-      </p>
+      <StudioControlHelp dict={dict}>{dict?.["admin.studio.media.help"]}</StudioControlHelp>
       <button
         type="button"
         onClick={() => setOpen(true)}

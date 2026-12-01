@@ -13,6 +13,14 @@ import {
 } from "@/lib/studio/content"
 
 describe("Studio design persistence", () => {
+  it("persists only supported title hover styles and preserves layout defaults", () => {
+    for (const titleHoverStyle of ["none", "underline", "color", "underline-color"]) {
+      const design = studioDesignSchema.parse({ titleHoverStyle })
+      expect(studioDesignPresentation(design).attributes["data-s-title-hover"]).toBe(titleHoverStyle)
+    }
+    expect(studioDesignSchema.safeParse({ titleHoverStyle: "url(javascript:alert(1))" }).success).toBe(false)
+    expect(studioDesignPresentation({}).attributes).not.toHaveProperty("data-s-title-hover")
+  })
   it("validates and persists button surface states, spacing and typography", () => {
     const input = {
       button: {
@@ -217,5 +225,28 @@ describe("Studio design persistence", () => {
       studioContentRequestKey(getStudioContentRequest(popular, "en"))
     ).not.toBe(studioContentRequestKey(getStudioContentRequest(popular, "ar")))
     expect(popular.title).toBe("")
+  })
+})
+
+describe("independent radius inheritance", () => {
+  it("accepts a single explicit corner without forcing other corners to zero", () => {
+    const design = studioDesignSchema.parse({ cardRadius: { topLeft: 0 } })
+    const result = studioDesignPresentation(design)
+    expect(result.style).toMatchObject({ "--s-card-radius-topLeft": "0px" })
+    expect(result.style).not.toHaveProperty("--s-card-radius")
+    expect(result.attributes).toHaveProperty("data-s-card-radius-topleft")
+    expect(result.attributes).not.toHaveProperty("data-s-card-radius-topright")
+  })
+  it("inherits missing corners from a legacy radius while preserving an explicit zero", () => {
+    const result = effectiveStudioDesign({
+      borderRadius: 12,
+      design: { imageRadius: { topLeft: 0 } },
+    })
+    expect(result.imageRadius).toEqual({
+      topLeft: 0,
+      topRight: 12,
+      bottomRight: 12,
+      bottomLeft: 12,
+    })
   })
 })

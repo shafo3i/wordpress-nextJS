@@ -337,3 +337,60 @@ for (const locale of ["en", "ar"] as const)
       )
     ).toBe(true)
   })
+
+
+test("menu and heading weights are independent in Arabic and English on desktop and mobile", async ({
+  page,
+}) => {
+  await page.setContent('<div id="fixture"></div>')
+  for (const file of files) {
+    if (file.path.endsWith(".css"))
+      await page.addStyleTag({ content: file.text })
+    else await page.addScriptTag({ content: file.text })
+  }
+  for (const locale of ["en", "ar"] as const) {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.evaluate(
+        (locale) =>
+          (
+            window as unknown as {
+              MobileNavigationFixture: { render: (...args: unknown[]) => void }
+            }
+          ).MobileNavigationFixture.render(
+            locale,
+            "classic",
+            false,
+            "solid",
+            false,
+            false,
+            {
+              headingFontWeight: "300",
+              navFontWeight: "500",
+              arabicHeadingFontWeight: "600",
+              arabicNavFontWeight: "400",
+            }
+          ),
+        locale
+      )
+      const nav = page.locator("[data-site-navigation]")
+      if (width < 768) await nav.getByRole("button").first().click()
+      await expect(nav.locator("[data-mobile-open] a").first()).toHaveCSS(
+        "font-weight",
+        locale === "ar" ? "400" : "500"
+      )
+      await expect(page.locator("[data-weight-heading]")).toHaveCSS(
+        "font-weight",
+        locale === "ar" ? "600" : "300"
+      )
+      await expect(page.locator("[data-weight-override]")).toHaveCSS(
+        "font-weight",
+        "800"
+      )
+      await expect(page.locator("[data-weight-widget]")).toHaveCSS(
+        "font-weight",
+        "700"
+      )
+    }
+  }
+})

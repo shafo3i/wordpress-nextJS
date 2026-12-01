@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import { useState } from "react"
 import { StudioPlayerControls } from "./studio-player-controls"
 import {
@@ -190,9 +191,7 @@ export function StudioEditorialControls({
           {["multimedia", "video_player"].includes(blockConfig.type) ? <StudioPlayerControls block={blockConfig} onChange={updateBlockField} dict={dict} /> : <>
           {/* Filter by Category & Featured Posts Toggle */}
           <div className="space-y-2">
-            <p className="text-xs text-slate-500">
-              {t("admin.studio.content.translation_help")}
-            </p>
+            <StudioControlHelp dict={dict}>{t("admin.studio.content.translation_help")}</StudioControlHelp>
             <div className="space-y-1.5">
               <label
                 htmlFor={`studio-language-${selectedElement.id}`}
@@ -321,7 +320,7 @@ export function StudioEditorialControls({
             <input type="checkbox" checked={blockConfig.showCategoryLink !== false} onChange={e => updateBlockField({ showCategoryLink: e.target.checked })} />
             <span>{t("admin.studio.content.show_category_link")}</span>
           </label>
-          <p className="text-[11px] text-slate-500">{t("admin.studio.content.category_link_help")}</p>
+          <StudioControlHelp dict={dict}>{t("admin.studio.content.category_link_help")}</StudioControlHelp>
           <div className="space-y-1.5">
             <label className="block font-semibold text-slate-700">
               {t("admin.theme_settings.link_text")}

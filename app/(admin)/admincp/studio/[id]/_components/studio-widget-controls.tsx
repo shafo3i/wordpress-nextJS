@@ -1,3 +1,5 @@
+import { StudioVideoControls } from "./studio-video-controls"
+import { StudioImageControls } from "./studio-image-controls"
 import {
   AlignCenter,
   AlignJustify,
@@ -109,44 +111,12 @@ export function StudioWidgetControls({
           </div>
         </>
       )}
-      {/* IMAGE CONTROLS */}
       {selectedElement.widgetType === "image" && (
-        <>
-          <div className="space-y-1.5">
-            <label className="block font-semibold text-slate-700">
-              {dict?.["admin.studio.field.image_url"]}
-            </label>
-            <input
-              type="text"
-              value={s.imageUrl || ""}
-              onChange={(e) =>
-                onUpdateSettings(selectedElement.id, {
-                  imageUrl: e.target.value,
-                })
-              }
-              className="w-full rounded border border-slate-300 px-2.5 py-1.5"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block font-semibold text-slate-700">
-              {dict?.["admin.studio.field.height"]} ({s.imageHeight || 360}
-              {dict?.["admin.studio.control.px"]})
-            </label>
-            <input
-              type="range"
-              min={120}
-              max={800}
-              step={20}
-              value={s.imageHeight || 360}
-              onChange={(e) =>
-                onUpdateSettings(selectedElement.id, {
-                  imageHeight: Number(e.target.value),
-                })
-              }
-              className="w-full"
-            />
-          </div>
-        </>
+        <StudioImageControls
+          selectedElement={selectedElement}
+          onUpdateSettings={onUpdateSettings}
+          dict={dict}
+        />
       )}
       {selectedElement.widgetType === "button" && (
         <StudioButtonContentControls
@@ -191,22 +161,13 @@ export function StudioWidgetControls({
           </div>
         </>
       )}
-      {/* YOUTUBE / VIDEO CONTROLS */}
       {(selectedElement.widgetType === "youtube" ||
         selectedElement.widgetType === "video") && (
-        <div className="space-y-1.5">
-          <label className="block font-semibold text-slate-700">
-            {dict?.["admin.studio.field.video_url"]}
-          </label>
-          <input
-            type="text"
-            value={s.videoUrl || ""}
-            onChange={(e) =>
-              onUpdateSettings(selectedElement.id, { videoUrl: e.target.value })
-            }
-            className="w-full rounded border border-slate-300 px-2.5 py-1.5"
-          />
-        </div>
+        <StudioVideoControls
+          selectedElement={selectedElement}
+          onUpdateSettings={onUpdateSettings}
+          dict={dict}
+        />
       )}
       {/* GOOGLE MAPS CONTROLS */}
       {selectedElement.widgetType === "google_maps" && (

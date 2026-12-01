@@ -198,6 +198,13 @@ export const studioSettingsSchema: z.ZodType<StudioElementSettings> = z.object({
     .union([z.literal("sm"), z.literal("md"), z.literal("lg")])
     .optional(),
   videoUrl: mediaSchema.optional(),
+  videoPoster: mediaSchema.optional(),
+  videoStart: z.number().finite().int().min(0).max(604800).optional(),
+  videoEnd: z.number().finite().int().min(0).max(604800).optional(),
+  videoMuted: z.boolean().optional(),
+  videoLoop: z.boolean().optional(),
+  videoControls: z.boolean().optional(),
+  videoCaptions: z.boolean().optional(),
   aspectRatio: z
     .union([z.literal("16/9"), z.literal("4/3"), z.literal("1/1")])
     .optional(),

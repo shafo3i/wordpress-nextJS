@@ -105,7 +105,7 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
   const titleStyle = (fallbackWeight: string): CssVars => ({
     color: "var(--theme-header-text)",
     textTransform: mods.headingTransform || "none",
-    fontWeight: mods.headingFontWeight || fallbackWeight,
+    fontWeight: mods.headingFontWeight || mods.arabicHeadingFontWeight ? "var(--theme-heading-weight, 700)" : fallbackWeight,
   })
   const taglineStyle: CssVars = { color: "var(--theme-muted)" }
   const stickyClass = stickyNavigation ? "sticky z-40" : ""

@@ -169,7 +169,10 @@ export type ThemeMods = {
   widgetTitleTransform?: string;
   navFontFamily?: string;
   navFontSize?: number; // rem
-  headingFontWeight?: "400" | "600" | "700" | "800" | "900";
+  headingFontWeight?: "300" | "400" | "500" | "600" | "700" | "800" | "900";
+  navFontWeight?: "300" | "400" | "500" | "600" | "700" | "800" | "900";
+  arabicHeadingFontWeight?: "" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
+  arabicNavFontWeight?: "" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
   headingTransform?: "none" | "uppercase" | "capitalize";
   /** @deprecated Derived from `headingFontFamily`; only read from old stored data. */
   headingFont?: "serif" | "sans";

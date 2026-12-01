@@ -9,6 +9,7 @@ export interface FontDef {
   stack: string;
   /** Bundled WOFF2 family; omitted for system fonts. */
   local?: boolean;
+  stylesheetId?: string;
   heading: boolean;
   body: boolean;
   /** Writing system the font is designed for. Latin fonts are used for LTR, Arabic fonts for RTL. */
@@ -16,6 +17,8 @@ export interface FontDef {
 }
 
 export const FONTS: FontDef[] = [
+  { id: "effra", label: "Effra", note: "Regular", kind: "sans", stack: "'Effra', sans-serif", local: true, heading: true, body: true, script: "latin" },
+  { id: "effra_arabic", label: "Effra", note: "Regular", kind: "sans", stack: "'Effra', Tahoma, sans-serif", local: true, stylesheetId: "effra", heading: true, body: true, script: "arabic" },
   {
     id: "playfair",
     label: "Playfair Display",
@@ -155,7 +158,7 @@ export const BASE_FONT_STYLESHEETS = ["/fonts/inter/font.css", "/fonts/geist_mon
 
 /** Resolve known font ids only; never turn arbitrary settings into asset paths. */
 export function getLocalFontStylesheets(ids: Array<string | undefined>): string[] {
-  return Array.from(new Set(ids.filter((id): id is string => Boolean(getFont(id)?.local))))
+  return Array.from(new Set(ids.filter((id): id is string => Boolean(getFont(id)?.local)).map(id => getFont(id)?.stylesheetId ?? id)))
     .map(id => "/fonts/" + id + "/font.css");
 }
 export function getFont(id?: string): FontDef | undefined {

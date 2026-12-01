@@ -7,7 +7,6 @@ import { StudioWidgetControls } from "./studio-widget-controls"
 import { StudioEditorialControls } from "./studio-editorial-controls"
 import { StudioGlobalWidgetControls } from "./studio-global-widget-controls"
 import { StudioStyleControls } from "./studio-style-controls"
-import { StudioVisibilityControls } from "./studio-visibility-controls"
 import { StudioAdvancedControls } from "./studio-advanced-controls"
 import { getStudioWidgetDefinition } from "@/lib/studio/widget-registry"
 
@@ -41,13 +40,22 @@ export function StudioElementInspector(props: StudioInspectorProps) {
       <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2.5">
         <button
           type="button"
+          aria-label={dict?.["admin.studio.elements"]}
+          title={dict?.["admin.studio.elements"]}
           onClick={() => onSetPanelMode("elements")}
           className="flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="size-3.5" />
-          <span>{dict?.["admin.studio.elements"]}</span>
         </button>
 
+        <h2
+          className="min-w-0 flex-1 truncate px-2 text-center font-semibold"
+          title={definition ? dict?.[definition.labelKey] : undefined}
+        >
+          {definition
+            ? dict?.[definition.labelKey]
+            : dict?.["admin.studio.elements"]}
+        </h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -114,7 +122,6 @@ export function StudioElementInspector(props: StudioInspectorProps) {
       >
         {inspectorTab === "content" && (
           <div className="space-y-4">
-            <StudioVisibilityControls {...props} />
             {ContentControls && <ContentControls {...props} />}
           </div>
         )}

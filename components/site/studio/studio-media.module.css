@@ -1,0 +1,14 @@
+.frame {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: #090b10;
+}
+
+.frame > iframe,
+.frame > div {
+  display: block;
+  width: 100%;
+  aspect-ratio: inherit;
+  border: 0;
+}

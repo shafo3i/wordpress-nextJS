@@ -1,3 +1,5 @@
+import ar from "@/templates/language/ar.json"
+import { studioElementVideoSource } from "@/lib/studio/media-player"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, it } from "vitest"
@@ -81,5 +83,62 @@ it("renders native file players and canonical provider embeds without raw HTML",
     )
     expect(html).toContain(tag)
     expect(html).not.toContain("autoplay")
+  }
+})
+
+it("uses trusted providers for element embeds and keeps direct video files out of iframes", () => {
+  expect(
+    studioElementVideoSource("video", { videoUrl: "/uploads/clip.mp4" })
+  ).toBe("/uploads/clip.mp4")
+  expect(
+    studioElementVideoSource("youtube", { videoUrl: "/uploads/clip.mp4" })
+  ).toBeNull()
+  for (const videoUrl of [
+    "javascript:alert(1)",
+    "https://evil.test/embed/abcd",
+    "https://youtube.com.evil.test/watch?v=4vOhXPaGsH0",
+  ]) {
+    expect(studioElementVideoSource("youtube", { videoUrl })).toBeNull()
+    expect(studioElementVideoSource("video", { videoUrl })).toBeNull()
+  }
+  const source = studioElementVideoSource("youtube", {
+    videoUrl: "https://youtu.be/4vOhXPaGsH0",
+    videoStart: 10,
+    videoEnd: 30,
+    videoLoop: true,
+    videoMuted: true,
+    videoControls: false,
+    videoCaptions: true,
+  })!
+  const url = new URL(source)
+  expect(url.hostname).toBe("www.youtube-nocookie.com")
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({
+    start: "10",
+    end: "30",
+    loop: "1",
+    playlist: "4vOhXPaGsH0",
+    mute: "1",
+    controls: "0",
+    cc_load_policy: "1",
+  })
+})
+
+it("bounds element playback options at the save boundary", () => {
+  expect(studioSettingsSchema.safeParse({ videoStart: -1 }).success).toBe(false)
+  expect(studioSettingsSchema.safeParse({ videoEnd: Infinity }).success).toBe(
+    false
+  )
+  expect(
+    studioSettingsSchema.safeParse({ videoControls: "false" }).success
+  ).toBe(false)
+})
+
+
+it("keeps new Arabic media labels readable rather than question-mark placeholders", () => {
+  for (const [key, value] of Object.entries(ar)) {
+    if (key.startsWith("admin.studio.video.") || key.startsWith("admin.studio.image.")) {
+      expect(value).toMatch(/[\u0600-\u06ff]/)
+      expect(value).not.toMatch(/\?{2,}/)
+    }
   }
 })

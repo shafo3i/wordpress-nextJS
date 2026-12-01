@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import { useState } from "react"
 import { StudioBorderControls } from "./studio-border-controls"
 import { StudioButtonStyleControls } from "./studio-button-controls"
@@ -147,7 +148,7 @@ export function StudioDesignControls({
             ))}
           </select>
         </label>
-        <p className="text-xs text-slate-500">{t("responsive_help")}</p>
+        <StudioControlHelp dict={dict}>{t("responsive_help")}</StudioControlHelp>
         <div className="grid grid-cols-2 gap-2">
           {number(
             "size",
@@ -215,6 +216,12 @@ export function StudioDesignControls({
           )}
         </div>
         {color("color", typography.color, (color) => updateType({ color }))}
+        {scope === "title" && select(
+          "titleHoverStyle",
+          design.titleHoverStyle,
+          ["none", "underline", "color", "underline-color"],
+          value => update({ titleHoverStyle: (value || undefined) as StudioDesign["titleHoverStyle"] })
+        )}
         {selectedElement.widgetType !== "button" &&
           color("hoverColor", typography.hoverColor, (hoverColor) =>
             updateType({ hoverColor })
@@ -309,24 +316,27 @@ export function StudioDesignControls({
                     corner,
                     design[target]?.[corner],
                     (value) => {
-                      if (value === undefined)
-                        return update({ [target]: undefined })
-                      const corners = {
-                        topLeft: 0,
-                        topRight: 0,
-                        bottomRight: 0,
-                        bottomLeft: 0,
-                        ...design[target],
+                      if (linked) {
+                        update({
+                          [target]:
+                            value === undefined
+                              ? undefined
+                              : {
+                                  topLeft: value,
+                                  topRight: value,
+                                  bottomRight: value,
+                                  bottomLeft: value,
+                                },
+                        })
+                        return
                       }
+                      const corners = { ...design[target], [corner]: value }
                       update({
-                        [target]: linked
-                          ? {
-                              topLeft: value,
-                              topRight: value,
-                              bottomRight: value,
-                              bottomLeft: value,
-                            }
-                          : { ...corners, [corner]: value },
+                        [target]: Object.values(corners).some(
+                          (entry) => entry !== undefined
+                        )
+                          ? corners
+                          : undefined,
                       })
                     },
                     0,

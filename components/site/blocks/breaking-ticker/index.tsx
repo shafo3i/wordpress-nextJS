@@ -119,6 +119,7 @@ export function BreakingTickerBlock({
                         </span>
                       )}
                       <Link
+                        data-studio-title
                         href={getPostUrl(post.slug, theme)}
                         tabIndex={duplicate || repeat > 0 ? -1 : undefined}
                         className={styles.link}

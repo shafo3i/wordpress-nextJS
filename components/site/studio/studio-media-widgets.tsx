@@ -1,19 +1,13 @@
+import { studioElementVideoSource } from "@/lib/studio/media-player"
+import { videoEmbedUrl, safeMediaUrl } from "@/lib/post-media"
+import { featuredVideoThumbnail } from "@/lib/featured-video"
+import { LocalVideoPlayer } from "@/components/site/video-player"
+import mediaStyles from "./studio-media.module.css"
 import { getSafeStudioUrl } from "@/lib/studio/urls"
 
 import { Star } from "lucide-react"
 
 import type { StudioWidgetProps } from "./studio-widget-types"
-
-function toYoutubeEmbedUrl(value?: string): string {
-  const url = getSafeStudioUrl(value, true)
-  if (!url) return ""
-  if (url.includes("youtube.com/embed/")) return url
-  const match = url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/)
-  if (match && match[1]) {
-    return `https://www.youtube.com/embed/${match[1]}`
-  }
-  return url
-}
 
 export function StudioMediaWidgets({
   element: el,
@@ -33,29 +27,41 @@ export function StudioMediaWidgets({
   switch (el.widgetType) {
     case "youtube":
     case "video": {
-      const embedUrl = toYoutubeEmbedUrl(s.videoUrl)
-      if (!embedUrl) return null
-      const ratioClass =
-        s.aspectRatio === "4/3"
-          ? "aspect-4/3"
-          : s.aspectRatio === "1/1"
-            ? "aspect-square"
-            : "aspect-video"
+      const source = studioElementVideoSource(el.widgetType, s)
+      if (!source) return null
+      const title = dict?.["admin.studio.el.video"] || ""
       return (
         <div
+          className={mediaStyles.frame}
           style={{
+            aspectRatio: s.aspectRatio || "16/9",
             borderRadius:
               s.borderRadius !== undefined ? `${s.borderRadius}px` : "8px",
           }}
-          className={`w-full overflow-hidden bg-slate-950 ${ratioClass}`}
         >
-          <iframe
-            src={embedUrl}
-            title={dict?.["admin.studio.el.video"]}
-            className="pointer-events-auto h-full w-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
+          {videoEmbedUrl(source) ? (
+            <iframe
+              src={source}
+              title={title}
+              loading="lazy"
+              allow="fullscreen; picture-in-picture; encrypted-media"
+              allowFullScreen
+              sandbox="allow-scripts allow-same-origin allow-presentation"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : (
+            <LocalVideoPlayer
+              key={source}
+              url={source}
+              poster={
+                safeMediaUrl(s.videoPoster || "") ||
+                featuredVideoThumbnail(source) ||
+                undefined
+              }
+              title={title}
+              dict={dict || {}}
+            />
+          )}
         </div>
       )
     }

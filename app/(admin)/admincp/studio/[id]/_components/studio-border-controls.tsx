@@ -1,3 +1,4 @@
+import { StudioControlHelp } from "./studio-control-help"
 import { useState } from "react"
 import type { StudioDesign } from "@/db/schema/cms-studio-design"
 
@@ -60,7 +61,7 @@ export function StudioBorderControls({
           ))}
         </select>
       </label>
-      <p className="text-xs text-slate-500">{t("help")}</p>
+      <StudioControlHelp dict={dict}>{t("help")}</StudioControlHelp>
       <label className="block space-y-1">
         <span>{t("style")}</span>
         <select

@@ -98,7 +98,7 @@
   min-height: var(--theme-nav-height, 56px);
   padding: 0 var(--theme-nav-item-spacing, 16px);
   border-bottom: 3px solid transparent;
-  font-weight: 700;
+  font-weight: var(--theme-nav-weight, 700);
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
@@ -204,7 +204,7 @@
   background: transparent;
   border: 0;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--theme-nav-weight, 700);
   cursor: pointer;
 }
 .menuToggle:focus-visible {
@@ -305,7 +305,7 @@
 }
 .inlineNameplate {
   font-size: clamp(14px, 1.4vw, 20px);
-  font-weight: 700;
+  font-weight: var(--theme-heading-weight, 700);
   line-height: 1.1;
   overflow-wrap: anywhere;
   min-width: 0;

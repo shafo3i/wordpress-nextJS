@@ -2,7 +2,9 @@ import { ARABIC_FONTS, BODY_FONTS, HEADING_FONTS, LATIN_FONTS } from "../fonts";
 import type { CustomizerSection, SettingOption } from "../types";
 
 const WEIGHTS: SettingOption[] = [
+  { value: "300", label: "" },
   { value: "400", label: "Regular 400" },
+  { value: "500", label: "" },
   { value: "600", label: "Semi-Bold 600" },
   { value: "700", label: "Bold 700" },
   { value: "800", label: "Extra Bold 800" },
@@ -68,7 +70,7 @@ export const typographySection: CustomizerSection = {
           default: "playfair",
           options: HEADING_FONTS.map((f) => ({ value: f.id, label: f.label, note: f.note, fontKind: f.kind })),
         },
-        { id: "headingFontWeight", type: "select", label: "Headline Weight", default: "700", options: WEIGHTS },
+        { id: "headingFontWeight", type: "select", label: "Headline Weight", default: "700", options: WEIGHTS, cssVar: "--theme-heading-weight" },
         { id: "headingTransform", type: "select", label: "Text Transform", default: "none", options: TRANSFORMS },
         {
           id: "headingScale",
@@ -143,6 +145,7 @@ export const typographySection: CustomizerSection = {
       id: "navigation",
       title: "Navigation Menu",
       settings: [
+        { id: "navFontWeight", type: "select", label: "", default: "700", options: WEIGHTS, cssVar: "--theme-nav-weight" },
         { id: "navFontFamily", type: "select", label: "Menu Font", default: "body", options: roleFonts },
         {
           id: "navFontSize",
@@ -162,6 +165,8 @@ export const typographySection: CustomizerSection = {
       id: "arabic",
       title: "Arabic / RTL Fonts",
       settings: [
+        { id: "arabicHeadingFontWeight", type: "select", label: "", default: "", options: [{ value: "", label: "" }, ...WEIGHTS] },
+        { id: "arabicNavFontWeight", type: "select", label: "", default: "", options: [{ value: "", label: "" }, ...WEIGHTS] },
         {
           id: "arabicHeadingFontFamily",
           type: "select",
