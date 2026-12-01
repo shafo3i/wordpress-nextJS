@@ -16,6 +16,7 @@ export interface WidgetManifest {
 }
 
 export interface WidgetItem {
+  appearance?: import("@/db/schema/cms-widget-appearance").WidgetAppearance;
   id: string;
   type: string;
   title: string;

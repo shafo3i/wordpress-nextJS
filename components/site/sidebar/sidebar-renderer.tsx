@@ -1,5 +1,7 @@
 "use client";
 import { sanitizeWidgetItem } from "@/lib/widgets/security";
+import { widgetAppearancePresentation } from "@/lib/widgets/appearance";
+import styles from "./widget-appearance.module.css";
 
 import React from "react";
 import type { WidgetItem } from "@/widgets/types";
@@ -36,5 +38,7 @@ export function SidebarWidgetRenderer({
   }
 
   const RenderComponent = widget.render;
-  return <RenderComponent item={item} theme={theme} posts={posts} />;
+  const appearance = widgetAppearancePresentation(item.appearance);
+  if (!Object.keys(appearance.attributes).length) return <RenderComponent item={item} theme={theme} posts={posts} />;
+  return <div className={styles.appearance} {...appearance.attributes} style={appearance.style}><RenderComponent item={item} theme={theme} posts={posts} /></div>;
 }

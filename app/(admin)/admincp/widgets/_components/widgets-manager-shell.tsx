@@ -20,6 +20,7 @@ import {
 } from "@/lib/widgets/types";
 import { getWidget } from "@/widgets/registry";
 import { saveWidgetAreaAction } from "../actions";
+import { WidgetAppearanceControls } from "./widget-appearance-controls";
 import { WidgetWireframeIcon } from "./widget-wireframes";
 import { WidgetsHeader } from "./widgets-header";
 
@@ -652,6 +653,7 @@ export function WidgetsManagerShell({
                                     );
                                   })()}
 
+                                  <WidgetAppearanceControls item={item} onChange={(updated) => updateWidget(item.id, updated)} dict={dict} />
                                   <div className="flex items-center justify-between pt-2 border-t border-[#f0f0f1]">
                                     <div className="flex items-center gap-3">
                                       <button

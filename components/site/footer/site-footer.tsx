@@ -152,9 +152,15 @@ export function SiteFooter({ theme, footerWidgets }: SiteFooterProps) {
           }}
           className="border-t pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs -mx-4 px-4 pb-6 mt-6 rounded-b"
         >
-          <p style={{ color: subFooterText }} className="opacity-90">
-            {mods.footerCopyright || theme.footerCopyright}
-          </p>
+          <div style={{ color: subFooterText }} className="space-y-1 text-center sm:text-start">
+            <p className="opacity-90">
+              {mods.footerCopyright || theme.footerCopyright}
+            </p>
+            {/* Fixed platform credit, independent of editable publication copyright. */}
+            <p>
+              <bdi dir="ltr" translate="no">Powered by <span className="font-semibold">PressForge CMS</span></bdi>
+            </p>
+          </div>
 
           <div className="flex items-center gap-4">
             {mods.showFooterSocials !== false && <SocialLinks mods={mods} />}

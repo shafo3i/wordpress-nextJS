@@ -1,4 +1,5 @@
 import { safeMediaUrl } from "@/lib/post-media"
+import { widgetAppearanceSchema } from "@/db/schema/cms-widget-appearance"
 import { sanitizePluginMarkup } from "@/lib/plugins/markup"
 import { getWidget } from "@/widgets/registry"
 import type { WidgetItem } from "@/widgets/types"
@@ -88,6 +89,7 @@ export function sanitizeWidgetItem(raw: WidgetItem): WidgetItem | null {
   }
   return {
     ...raw,
+    appearance: widgetAppearanceSchema.safeParse(raw.appearance).data,
     type: widget.manifest.id,
     pluginSlug: widget.manifest.pluginSlug,
     title: typeof raw.title === "string" ? raw.title.slice(0, 1000) : "",

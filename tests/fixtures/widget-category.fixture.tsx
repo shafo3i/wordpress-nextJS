@@ -9,6 +9,26 @@ import type { ContentItem } from "../../lib/site-content"
 import type { FrontEndThemeContext } from "../../lib/site-theme"
 import en from "../../templates/language/en.json"
 import ar from "../../templates/language/ar.json"
+import { SidebarWidgetRenderer } from "../../components/site/sidebar/sidebar-renderer"
+import { WidgetAppearanceControls } from "../../app/(admin)/admincp/widgets/_components/widget-appearance-controls"
+import { DEFAULT_THEME } from "../../components/site/utils"
+import { buildThemeCss } from "../../lib/customizer/css"
+
+export function renderAppearance(locale: "en" | "ar") {
+  const dict = locale === "ar" ? ar : en
+  function Fixture() {
+    const [item, setItem] = useState<WidgetItem>({ id: "appearance", type: "recent_posts", title: "Widget title", showThumbnail: false })
+    const theme = { ...DEFAULT_THEME, locale, dict, direction: locale === "ar" ? "rtl" as const : "ltr" as const }
+    const posts: ContentItem[] = [1, 2].map(id => ({ id: String(id), title: `Story ${id}`, slug: `story-${id}`, date: new Date("2026-01-01"), excerpt: "Summary", content: "", imageUrl: "", categories: [], tags: [], authorName: "Writer" }))
+    return <div dir={theme.direction}>
+      <style>{buildThemeCss({ footerLinkColor: "#ffffff", footerHeadingColor: "#ffffff", footerBorderColor: "#999999" })}</style>
+      <WidgetAppearanceControls item={item} dict={dict} onChange={patch => setItem(old => ({ ...old, ...patch }))} />
+      <button onClick={() => setItem(JSON.parse(JSON.stringify(item)))}>Restore saved widget</button>
+      <footer><SidebarWidgetRenderer item={item} theme={theme} posts={posts} /></footer>
+    </div>
+  }
+  createRoot(document.getElementById("fixture")!).render(<Fixture />)
+}
 
 export function render(locale: "en" | "ar") {
   const dict = locale === "ar" ? ar : en

@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { widgetAppearanceSchema } from "./cms-widget-appearance"
 import { createInsertSchema } from "drizzle-orm/zod"
 import { wpTerms, categoryIdSchema } from "./cms-taxonomy"
 import { languageCodeSchema } from "./cms-languages"
@@ -138,6 +139,7 @@ const widgetConfig = z
   })
   .pipe(z.record(z.string().max(100), z.unknown()))
 export const widgetItemSchema = z.object({
+  appearance: widgetAppearanceSchema.optional(),
   id: z
     .string()
     .min(1)

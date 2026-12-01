@@ -1,0 +1,92 @@
+.appearance {
+  --wa-default-link: var(--theme-widget-link, var(--theme-heading));
+}
+:global(footer) .appearance,
+:global([data-footer-widgets]) .appearance {
+  --wa-default-link: var(--theme-footer-link);
+}
+.appearance[data-wa-background] :global(.theme-widget) {
+  background: var(--wa-background) !important;
+}
+.appearance[data-wa-textcolor] :global(.theme-widget),
+.appearance[data-wa-textcolor] :global(.theme-widget :is(p, span, li, time)) {
+  color: var(--wa-textColor) !important;
+}
+.appearance[data-wa-titlecolor] :global(.theme-widget .theme-widget-title) {
+  color: var(--wa-titleColor) !important;
+}
+.appearance[data-wa-dividercolor] :global(.theme-widget > .theme-widget-title),
+.appearance[data-wa-dividercolor] :global(.theme-widget > :has(> .theme-widget-title)),
+.appearance[data-wa-dividercolor] :global(.theme-widget :is(li, .group)) {
+  border-color: var(--wa-dividerColor) !important;
+}
+.appearance[data-wa-linkcolor] :global(.theme-widget a) {
+  color: var(--wa-linkColor) !important;
+}
+.appearance[data-wa-hovercolor]
+  :global(.theme-widget a:is(:hover, :focus-visible)) {
+  color: var(--wa-hoverColor) !important;
+}
+.appearance[data-wa-hover] :global(.theme-widget a:is(:hover, :focus-visible)) {
+  text-decoration: none !important;
+}
+.appearance:is([data-wa-hover="none"], [data-wa-hover="underline"])
+  :global(.theme-widget a:is(:hover, :focus-visible)) {
+  color: var(--wa-linkColor, var(--wa-default-link)) !important;
+}
+.appearance:is([data-wa-hover="underline"], [data-wa-hover="underline-color"])
+  :global(.theme-widget a:is(:hover, :focus-visible)) {
+  text-decoration: underline !important;
+  text-underline-offset: 0.15em;
+}
+.appearance:is([data-wa-hover="color"], [data-wa-hover="underline-color"])
+  :global(.theme-widget a:is(:hover, :focus-visible)) {
+  color: var(
+    --wa-hoverColor,
+    var(--theme-link-hover, var(--theme-primary))
+  ) !important;
+}
+.appearance[data-wa-borderstyle] :global(.theme-widget) {
+  border-style: var(--wa-borderStyle) !important;
+}
+.appearance[data-wa-bordercolor] :global(.theme-widget) {
+  border-color: var(--wa-borderColor) !important;
+}
+.appearance[data-wa-bordertop] :global(.theme-widget) {
+  border-top-width: var(--wa-borderTop) !important;
+}
+.appearance[data-wa-borderright] :global(.theme-widget) {
+  border-right-width: var(--wa-borderRight) !important;
+}
+.appearance[data-wa-borderbottom] :global(.theme-widget) {
+  border-bottom-width: var(--wa-borderBottom) !important;
+}
+.appearance[data-wa-borderleft] :global(.theme-widget) {
+  border-left-width: var(--wa-borderLeft) !important;
+}
+.appearance[data-wa-radius] :global(.theme-widget) {
+  border-radius: var(--wa-radius) !important;
+}
+.appearance[data-wa-title-divider="false"]
+  :global(.theme-widget > .theme-widget-title),
+.appearance[data-wa-title-divider="false"]
+  :global(.theme-widget > :has(> .theme-widget-title)) {
+  border-bottom: none !important;
+}
+.appearance[data-wa-title-divider="true"]
+  :global(.theme-widget > .theme-widget-title),
+.appearance[data-wa-title-divider="true"]
+  :global(.theme-widget > :has(> .theme-widget-title)) {
+  border-bottom: 1px solid
+    var(--wa-dividerColor, var(--theme-widget-border, var(--theme-border))) !important;
+}
+.appearance[data-wa-post-dividers="false"]
+  :global(.theme-widget :is(li, .group)) {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+.appearance[data-wa-post-dividers="true"]
+  :global(.theme-widget :is(li, .group):not(:last-child)) {
+  border-bottom: 1px solid
+    var(--wa-dividerColor, var(--theme-widget-border, var(--theme-border))) !important;
+}

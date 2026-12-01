@@ -3,9 +3,10 @@ import { build } from "esbuild"
 import en from "../templates/language/en.json" with { type: "json" }
 import ar from "../templates/language/ar.json" with { type: "json" }
 let bundle: string
+let css = ""
 test.beforeAll(async () => {
   const output = await build({
-    entryPoints: ["tests/fixtures/widget-category.fixture.tsx"], bundle: true, write: false, platform: "browser", format: "iife", globalName: "WidgetCategoryFixture",
+    entryPoints: ["tests/fixtures/widget-category.fixture.tsx"], outdir: "fixture", bundle: true, write: false, platform: "browser", format: "iife", globalName: "WidgetCategoryFixture",
     plugins: [{ name: "widget-fixture", setup(builder) {
       builder.onResolve({ filter: /^\.\.\/actions$/ }, ({ importer }) => importer.endsWith("widgets-manager-shell.tsx") ? { path: "widgets/actions", namespace: "fixture" } : undefined)
       builder.onResolve({ filter: /^(next\/(link|navigation|image)|@\/app\/\(admin\)\/admincp\/widgets\/actions|@\/components\/site\/post-thumbnail)$/ }, ({ path }) => ({ path, namespace: "fixture" }))
@@ -18,7 +19,48 @@ test.beforeAll(async () => {
       }))
     } }],
   })
-  bundle = output.outputFiles[0].text
+  bundle = output.outputFiles.find(file => file.path.endsWith(".js"))!.text
+  css = output.outputFiles.find(file => file.path.endsWith(".css"))?.text || ""
+})
+for (const locale of ["en", "ar"] as const) test(`widget appearance overrides footer defaults independently in ${locale}`, async ({ page }) => {
+  const dict = locale === "ar" ? ar : en
+  const label = (key: string) => dict[`admin.widgets.appearance.${key}` as keyof typeof dict]
+  await page.route("http://widgets.test/**", route => route.fulfill({ contentType: "text/html", body: '<div id="fixture"></div>' }))
+  await page.goto("http://widgets.test/")
+  await page.addStyleTag({ content: css })
+  await page.addScriptTag({ content: bundle })
+  await page.evaluate(locale => (window as unknown as { WidgetCategoryFixture: typeof import("./fixtures/widget-category.fixture") }).WidgetCategoryFixture.renderAppearance(locale), locale)
+  await page.getByText(label("title"), { exact: true }).click()
+  await page.getByLabel(label("linkColor"), { exact: true }).fill("#123456")
+  await page.getByLabel(label("hoverColor"), { exact: true }).fill("#abcdef")
+  await page.getByLabel(label("dividerColor"), { exact: true }).fill("#345678")
+  await page.getByRole("combobox", { name: label("hoverStyle"), exact: true }).selectOption("underline-color")
+  await page.getByRole("combobox", { name: label("borderStyle"), exact: true }).selectOption("solid")
+  await page.getByLabel(label("borderTop"), { exact: true }).fill("0")
+  await page.getByLabel(label("borderBottom"), { exact: true }).fill("3")
+  await page.getByRole("combobox", { name: label("titleDivider"), exact: true }).selectOption("false")
+  await page.getByRole("combobox", { name: label("postDividers"), exact: true }).selectOption("true")
+  const widget = page.locator("footer .theme-widget")
+  const link = widget.getByRole("link").first()
+  await expect(widget).toHaveCSS("border-top-width", "0px")
+  await expect(widget).toHaveCSS("border-bottom-width", "3px")
+  await expect(widget.locator(".theme-widget-title").locator("..")).toHaveCSS("border-bottom-style", "none")
+  await expect(widget.locator(".group").first()).toHaveCSS("border-bottom-width", "1px")
+  await expect(widget.locator(".group").first()).toHaveCSS("border-bottom-color", "rgb(52, 86, 120)")
+  await expect(link).toHaveCSS("color", "rgb(18, 52, 86)")
+  await link.hover()
+  await expect(link).toHaveCSS("color", "rgb(171, 205, 239)")
+  await expect(link).toHaveCSS("text-decoration-line", "underline")
+  for (const value of ["none", "underline", "color"]) {
+    await page.getByRole("combobox", { name: label("hoverStyle"), exact: true }).selectOption(value)
+    await link.hover()
+    await expect(link).toHaveCSS("text-decoration-line", value === "underline" ? "underline" : "none")
+    await expect(link).toHaveCSS("color", value === "color" ? "rgb(171, 205, 239)" : "rgb(18, 52, 86)")
+  }
+  await page.getByRole("button", { name: "Restore saved widget" }).click()
+  await expect(widget).toHaveCSS("border-bottom-width", "3px")
+  await page.getByRole("button", { name: label("reset"), exact: true }).click()
+  await expect(page.locator("[data-wa-hover]")).toHaveCount(0)
 })
 for (const locale of ["en", "ar"] as const) {
   test(`widget categories and fourth footer label work in ${locale}`, async ({ page }) => {
