@@ -499,13 +499,15 @@ test.describe("live bilingual Studio", () => {
           name: "next-fixture",
           setup(build) {
             build.onResolve(
-              { filter: /^next\/(link|navigation)$/ },
+              { filter: /^next\/(link|navigation|image)$/ },
               (args) => ({ path: args.path, namespace: "next-fixture" })
             )
             build.onLoad(
               { filter: /.*/, namespace: "next-fixture" },
               (args) => ({
-                contents: args.path.endsWith("navigation")
+                contents: args.path.endsWith("image")
+                  ? 'import React from "react"; export default props => React.createElement("img",props);'
+                  : args.path.endsWith("navigation")
                   ? 'export const usePathname = () => "/business-desk-en";'
                   : 'import React from "react"; export default function Link(props) { return React.createElement("a",props,props.children); }',
                 loader: "js",

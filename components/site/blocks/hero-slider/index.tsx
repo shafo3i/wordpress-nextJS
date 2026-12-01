@@ -70,7 +70,7 @@ export function HeroSliderBlock({
         data-studio-card
         className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-2xl p-6 text-theme-overlay shadow-xl sm:min-h-[460px] sm:p-10"
       >
-        <PostThumbnail
+        <PostThumbnail sizes="900px"
           post={current}
           theme={theme}
           src={current.imageUrl}
@@ -153,7 +153,7 @@ export function HeroSliderBlock({
                 data-studio-image
                 className="h-11 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-theme-border/60"
               >
-                <PostThumbnail
+                <PostThumbnail sizes="80px"
                   post={item}
                   theme={theme}
                   src={item.imageUrl}

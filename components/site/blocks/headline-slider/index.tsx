@@ -49,7 +49,7 @@ export function HeadlineSliderBlock({
       {posts.map(
         (post, index) =>
           post.imageUrl && (
-            <PostThumbnail absolute post={post} theme={theme}
+            <PostThumbnail sizes="(min-width: 1536px) 1440px, 100vw" absolute post={post} theme={theme}
               key={post.id}
               className={styles.image}
               data-active={index === rotation.index}

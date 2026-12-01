@@ -29,7 +29,14 @@ export function PostThumbnail({
           : undefined
       }
     >
-      <ContentImage {...props} className={styles.image} />
+      <ContentImage
+        {...props}
+        width={props.width ?? post.imageWidth}
+        height={props.height ?? post.imageHeight}
+        srcSet={props.srcSet ?? post.imageSrcSet}
+        sizes={props.sizes ?? "480px"}
+        className={styles.image}
+      />
       {isVideoPost(post) && (
         <span
           className={styles.play}

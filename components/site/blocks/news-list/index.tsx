@@ -71,7 +71,7 @@ export function NewsListViewBlock({
             className={`${styles.article} ${thumbRight ? styles.reverse : ""}`}
           >
             <div className={styles.image} data-studio-image>
-              <PostThumbnail post={item} theme={theme}
+              <PostThumbnail sizes="320px" post={item} theme={theme}
                 src={item.imageUrl}
                 alt={item.title}
                 className="h-full w-full object-cover"

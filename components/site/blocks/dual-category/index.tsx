@@ -74,7 +74,7 @@ export function DualCategoryColumnsBlock({
             href={getPostUrl(lead.slug, theme)}
             className={`${styles.leadImage} group`}
           >
-            <PostThumbnail post={lead} theme={theme}
+            <PostThumbnail sizes="640px" post={lead} theme={theme}
               src={lead.imageUrl}
               alt={lead.title}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -134,7 +134,7 @@ export function DualCategoryColumnsBlock({
                   href={getPostUrl(item.slug, theme)}
                   className={styles.thumbnail}
                 >
-                  <PostThumbnail post={item} theme={theme}
+                  <PostThumbnail sizes="80px" post={item} theme={theme}
                     src={item.imageUrl}
                     alt={item.title}
                     className="h-full w-full object-cover"

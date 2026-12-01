@@ -16,12 +16,12 @@ describe("footer logo rendering", () => {
   it("uses the footer variant without replacing the header asset", () => {
     const theme = { ...DEFAULT_THEME, mods: { ...DEFAULT_THEME.mods, logoUrl: "/uploads/header.webp", footerLogoUrl: "/uploads/footer.webp" } }
     const html = renderToStaticMarkup(createElement(SiteFooter, { theme }))
-    expect(html).toContain('src="/uploads/footer.webp"')
-    expect(html).not.toContain('src="/uploads/header.webp"')
+    expect(html).toContain('url=%2Fuploads%2Ffooter.webp')
+    expect(html).not.toContain('url=%2Fuploads%2Fheader.webp')
     expect(theme.mods.logoUrl).toBe("/uploads/header.webp")
   })
   it("falls back to the header logo when the footer selection is removed", () => {
     const theme = { ...DEFAULT_THEME, mods: { ...DEFAULT_THEME.mods, logoUrl: "/uploads/header.webp", footerLogoUrl: "" } }
-    expect(renderToStaticMarkup(createElement(SiteFooter, { theme }))).toContain('src="/uploads/header.webp"')
+    expect(renderToStaticMarkup(createElement(SiteFooter, { theme }))).toContain('url=%2Fuploads%2Fheader.webp')
   })
 })

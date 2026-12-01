@@ -60,7 +60,7 @@ export function EditorialCollectionBlock({
                       tabIndex={-1}
                       aria-hidden="true"
                     >
-                      <PostThumbnail
+                      <PostThumbnail sizes={index === 0 ? "800px" : "320px"}
                         post={post}
                         theme={theme}
                         src={post.imageUrl}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ContentImage } from "@/components/site/content-image";
 import { ArrowUp } from "lucide-react";
 import type { FrontEndThemeContext } from "@/lib/site-theme";
 import type { WidgetItem } from "@/widgets/types";
@@ -75,7 +76,7 @@ export function SiteFooter({ theme, footerWidgets }: SiteFooterProps) {
           className="flex flex-col md:flex-row items-center justify-between gap-6 border-b pb-8"
         >
           <div>
-            {(mods.footerLogoUrl || mods.logoUrl) ? <Link href={localizePath("/", theme.locale, theme.defaultLocale)}><img src={mods.footerLogoUrl || mods.logoUrl} alt={theme.siteTitle} style={{ width: `${mods.logoWidth || 180}px`, maxWidth: "100%", maxHeight: "96px", objectFit: "contain" }} /></Link> : <span
+            {(mods.footerLogoUrl || mods.logoUrl) ? <Link href={localizePath("/", theme.locale, theme.defaultLocale)}><ContentImage src={mods.footerLogoUrl || mods.logoUrl!} width={mods.logoWidth || 180} height={mods.logoWidth || 180} sizes={`${mods.logoWidth || 180}px`} alt={theme.siteTitle} style={{ width: `${mods.logoWidth || 180}px`, height: "auto", maxWidth: "100%", maxHeight: "96px", objectFit: "contain" }} /></Link> : <span
               style={{ color: footerHeadingColor }}
               className="text-2xl font-black tracking-tight font-serif"
             >

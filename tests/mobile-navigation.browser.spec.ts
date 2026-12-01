@@ -172,12 +172,14 @@ test.beforeAll(async () => {
         name: "next-header-fixture",
         setup(builder) {
           builder.onResolve(
-            { filter: /^next\/(link|navigation)$/ },
+            { filter: /^next\/(link|navigation|image)$/ },
             (args) => ({ path: args.path, namespace: "fixture" })
           )
           builder.onLoad({ filter: /.*/, namespace: "fixture" }, (args) => ({
             contents:
-              args.path === "next/link"
+              args.path === "next/image"
+                ? `import {createElement} from 'react';export default function Image(props){return createElement('img',props)}`
+                : args.path === "next/link"
                 ? `import {createElement} from 'react';export default function Link(props){return createElement('a',props,props.children)}`
                 : `export function usePathname(){return '/en'}`,
             loader: "js",

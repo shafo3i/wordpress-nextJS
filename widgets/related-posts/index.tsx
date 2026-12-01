@@ -108,7 +108,7 @@ function RelatedPostsContent({ item, theme, posts = [] }: WidgetRenderProps) {
             className="flex items-center gap-2.5 p-2 rounded-lg border border-theme-border bg-theme-surface hover:border-[var(--theme-primary)] transition-colors group"
           >
             {showThumbnail && p.imageUrl && (
-              <PostThumbnail post={p} theme={theme}
+              <PostThumbnail sizes="48px" post={p} theme={theme}
                 src={p.imageUrl}
                 alt={p.title}
                 className="size-12 rounded object-cover flex-shrink-0"

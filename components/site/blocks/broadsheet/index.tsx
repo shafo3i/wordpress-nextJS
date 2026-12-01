@@ -119,7 +119,7 @@ export function Broadsheet3ColBlock({
             {col1Item && (
               <div className="space-y-2">
                 <div data-studio-image className={styles.image}>
-                  <PostThumbnail post={col1Item} theme={theme}
+                  <PostThumbnail sizes="360px" post={col1Item} theme={theme}
                     src={col1Item.imageUrl}
                     alt={col1Item.title}
                     className="h-full w-full object-cover"
@@ -202,7 +202,7 @@ export function Broadsheet3ColBlock({
           )}
 
           <div data-studio-image className={styles.featureImage}>
-            <PostThumbnail post={centerFeature} theme={theme}
+            <PostThumbnail sizes="800px" post={centerFeature} theme={theme}
               src={centerFeature.imageUrl}
               alt={centerFeature.title}
               className="h-full w-full object-cover"

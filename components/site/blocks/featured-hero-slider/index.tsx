@@ -65,7 +65,7 @@ export function FeaturedHeroSliderBlock({
               aria-hidden={index !== rotation.index}
               inert={index !== rotation.index}
             >
-              <PostThumbnail
+              <PostThumbnail sizes="900px"
                 post={post}
                 theme={theme}
                 src={post.imageUrl}
@@ -140,7 +140,7 @@ export function FeaturedHeroSliderBlock({
               aria-pressed={index === rotation.index}
               onClick={() => rotation.select(index)}
             >
-              <PostThumbnail
+              <PostThumbnail sizes="76px"
                 post={post}
                 theme={theme}
                 src={post.imageUrl}

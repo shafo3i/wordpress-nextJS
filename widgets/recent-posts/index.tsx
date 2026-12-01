@@ -213,7 +213,7 @@ function RecentPostsContent({
             >
               {item.showThumbnail !== false && post.imageUrl && (
                 <div className="mb-2 aspect-[16/9] w-full overflow-hidden rounded bg-[var(--theme-surface)]">
-                  <PostThumbnail
+                  <PostThumbnail sizes="320px"
                     post={post}
                     theme={theme}
                     src={post.imageUrl}
@@ -249,7 +249,7 @@ function RecentPostsContent({
           {displayPosts.map((post) => (
             <div key={post.id} className="group flex items-start gap-2.5">
               {item.showThumbnail !== false && post.imageUrl && (
-                <PostThumbnail
+                <PostThumbnail sizes="48px"
                   post={post}
                   theme={theme}
                   src={post.imageUrl}

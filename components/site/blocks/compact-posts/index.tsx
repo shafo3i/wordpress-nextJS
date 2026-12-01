@@ -53,6 +53,7 @@ export function CompactPostsBlock({
                   aria-hidden="true"
                 >
                   <PostThumbnail
+                    sizes={`${design?.thumbnailWidth ?? 80}px`}
                     post={post}
                     theme={theme}
                     src={post.imageUrl}

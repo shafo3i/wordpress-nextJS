@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ContentImage } from "@/components/site/content-image"
 import { usePathname } from "next/navigation"
 import { getActiveNavigationId } from "./navigation"
 import styles from "./header.module.css"
@@ -112,8 +113,12 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
 
   const renderLogo = (fallbackWidth: number, className = "", decorative = false, onError?: () => void, compact = false) =>
     mods.logoUrl ? (
-      <img
+      <ContentImage
         src={mods.logoUrl}
+        width={mods.logoWidth || fallbackWidth}
+        height={mods.logoWidth || fallbackWidth}
+        sizes={`${mods.logoWidth || fallbackWidth}px`}
+        loading="eager"
         alt={decorative ? "" : theme.siteTitle}
         onError={onError}
         style={compact ? {

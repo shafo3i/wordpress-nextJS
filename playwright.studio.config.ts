@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test"
 export default defineConfig({
   testDir: "./tests",
   testMatch: [
+    "image-delivery.browser.spec.ts",
     "error-pages.browser.spec.ts",
     "podcast-menu.browser.spec.ts",
     "podcast-public.browser.spec.ts",

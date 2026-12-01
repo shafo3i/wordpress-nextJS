@@ -23,6 +23,10 @@ export function ContentImage({
 }: Props) {
   if (!safeMediaUrl(src)) return null
   const local = isOptimizableUpload(src)
+  // Native auto sizing follows container/Studio widths without resize listeners.
+  // Keep an explicit fallback for browsers that do not support lazy auto sizes.
+  const responsiveSizes =
+    loading === "lazy" && !sizes.startsWith("auto") ? `auto, ${sizes}` : sizes
   if (!local)
     return (
       <img
@@ -32,7 +36,7 @@ export function ContentImage({
         width={width}
         height={height}
         srcSet={srcSet}
-        sizes={sizes}
+        sizes={responsiveSizes}
         loading={loading}
       />
     )
@@ -43,7 +47,7 @@ export function ContentImage({
       alt={alt}
       width={width || 1200}
       height={height || 675}
-      sizes={sizes}
+      sizes={responsiveSizes}
       loading={loading}
     />
   )
