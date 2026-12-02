@@ -19,6 +19,7 @@ export interface MediaItem {
   height?: number;
   altText: string;
   caption: string;
+  credit?: string;
   description: string;
   uploadedAt: string;
   authorName: string;
@@ -127,14 +128,14 @@ export async function getMediaLibraryItems(params: {
       .where(
         and(
           inArray(wpPostmeta.postId, postIds),
-          sql`${wpPostmeta.metaKey} IN ('_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_image_alt')`
+          sql`${wpPostmeta.metaKey} IN ('_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_image_alt', '_pressforge_image_credit')`
         )
       );
 
     for (const m of metas) {
       const key = m.postId.toString();
       if (!metaMap.has(key)) metaMap.set(key, {});
-      if (m.metaKey && m.metaValue && m.metaValue.length <= 100000) {
+      if (m.metaKey && m.metaValue !== null && m.metaValue.length <= 100000) {
         metaMap.get(key)![m.metaKey] = m.metaValue;
       }
     }
@@ -196,6 +197,7 @@ export async function updateMediaItem(
     title?: string;
     altText?: string;
     caption?: string;
+    credit?: string;
     description?: string;
   }
 ) {

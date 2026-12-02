@@ -72,7 +72,9 @@ export const singleSection: CustomizerSection = {
         { id: "singleContentRadius", type: "range", label: "", default: 16, min: 0, max: 32, step: 1, unit: "px", cssVar: "--theme-single-content-radius", cssUnit: "px" },
         { id: "singleContentShadow", type: "toggle", label: "", default: true },
         { id: "singleImageBorder", type: "toggle", label: "", default: true },
-        { id: "singleImageRadius", type: "range", label: "", default: 16, min: 0, max: 32, step: 1, unit: "px", cssVar: "--theme-single-image-radius", cssUnit: "px" },
+        { id: "singleImageRadius", type: "range", label: "", default: 0, min: 0, max: 32, step: 1, unit: "px", cssVar: "--theme-single-image-radius", cssUnit: "px" },
+        { id: "singleImageCaptionBackground", type: "color", label: "", default: "#ffffff", cssVar: "--theme-single-image-caption-bg" },
+        { id: "singleImageCaptionColor", type: "color", label: "", default: "#334155", cssVar: "--theme-single-image-caption-color" },
         { id: "singleDividerBorders", type: "toggle", label: "", default: true },
       ],
     },
@@ -89,6 +91,9 @@ export const singleSection: CustomizerSection = {
       id: "elements",
       title: "Display Elements",
       settings: [
+        { id: "singleShowImageCredit", type: "toggle", label: "", default: true },
+        { id: "singleShowImageCaption", type: "toggle", label: "", default: true },
+        { id: "singleShowTags", type: "toggle", label: "", default: true },
         { id: "singleShowViews", type: "toggle", label: "", default: true },
         {
           id: "singleShowFeaturedImage",

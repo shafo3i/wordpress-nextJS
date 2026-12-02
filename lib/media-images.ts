@@ -2,6 +2,9 @@ import { safeMediaUrl } from "./post-media"
 
 export type ImageAsset = {
   url: string
+  credit?: string
+  caption?: string
+  altText?: string
   width?: number
   height?: number
   srcSet?: string
@@ -68,7 +71,7 @@ export function resolveAttachmentImage(
     : guid
   const remoteFile = file?.startsWith("https://") ? safeMediaUrl(file) : undefined
   const url = remoteFile || uploadPath(file) || safeMediaUrl(imported) || ""
-  let metadata: { width?: unknown; height?: unknown; sizes?: unknown } = {}
+  let metadata: { width?: unknown; height?: unknown; sizes?: unknown; image_meta?: { credit?: unknown; copyright?: unknown } } = {}
   try {
     const parsed: unknown = JSON.parse(rawMetadata || "{}")
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
@@ -112,5 +115,7 @@ export function resolveAttachmentImage(
           .map(([w, path]) => `${path} ${w}w`)
           .join(", ")
       : undefined
-  return { url, width, height, srcSet }
+  const rawCredit = metadata.image_meta?.credit || metadata.image_meta?.copyright
+  const credit = typeof rawCredit === "string" ? rawCredit.slice(0, 1000) : undefined
+  return { url, width, height, srcSet, ...(credit ? { credit } : {}) }
 }

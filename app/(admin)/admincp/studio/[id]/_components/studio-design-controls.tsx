@@ -82,6 +82,7 @@ export function StudioDesignControls({
       <span>{t(key)}</span>
       <select
         className={inputClass}
+        aria-label={t(key)}
         value={value || ""}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -348,6 +349,13 @@ export function StudioDesignControls({
           ))}
           {color("cardBackground", design.cardBackground, (cardBackground) =>
             update({ cardBackground })
+          )}
+          {!!selectedElement.settings.blockConfig && (
+            <>
+              {select("imageAspectRatio", design.imageAspectRatio, ["original", "16/9", "4/3", "1/1"], (value) => update({ imageAspectRatio: (value || undefined) as StudioDesign["imageAspectRatio"] }))}
+              {select("imageFit", design.imageFit, ["cover", "contain"], (value) => update({ imageFit: (value || undefined) as StudioDesign["imageFit"] }))}
+              {select("imagePosition", design.imagePosition, ["top", "center", "bottom"], (value) => update({ imagePosition: (value || undefined) as StudioDesign["imagePosition"] }))}
+            </>
           )}
           {(["cardBorders", "postDividers", "sectionTitleBorder"] as const).map(
             (key) => (

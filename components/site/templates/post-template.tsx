@@ -7,7 +7,7 @@ import { ContentImage } from "@/components/site/content-image"
 
 import { ArticleShare } from "@/components/site/article-share"
 import { PostViews } from "@/components/site/post-views"
-import { Clock } from "lucide-react"
+import { Clock, Tag } from "lucide-react"
 import type { ContentItem } from "@/lib/site-content"
 import type { FrontEndThemeContext } from "@/lib/site-theme"
 import { ThemeDynamicStyles } from "@/components/site/theme-dynamic-styles"
@@ -212,10 +212,11 @@ export function PostTemplate({
 
         {/* Featured Image */}
         {showFeaturedImage && !useFeaturedVideo && article.imageUrl && (
-          <div
+          <figure
             data-article-image=""
-            className="mb-8 overflow-hidden rounded-2xl border border-theme-border shadow-sm"
+            className="mb-8 overflow-hidden border border-theme-border"
           >
+            <div className="relative">
             <ContentImage
               src={article.imageUrl}
               srcSet={article.imageSrcSet}
@@ -223,18 +224,23 @@ export function PostTemplate({
               width={article.imageWidth}
               height={article.imageHeight}
               style={{
-                aspectRatio:
-                  article.imageWidth && article.imageHeight
-                    ? `${article.imageWidth} / ${article.imageHeight}`
-                    : "16 / 9",
+                width: "100%",
+                height: "auto",
               }}
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              alt={article.title}
-              className="max-h-[520px] w-full object-cover"
+              alt={article.imageAlt || article.title}
+              className="block w-full"
             />
-          </div>
+            {mods.singleShowImageCredit !== false && article.imageCredit && (
+              <span data-image-credit="" className="absolute bottom-0 start-0 max-w-full px-2 py-1 text-xs break-words">{article.imageCredit}</span>
+            )}
+            </div>
+            {mods.singleShowImageCaption !== false && article.imageCaption && (
+              <figcaption data-image-caption="" className="px-3 py-2 text-start text-xs leading-relaxed">{article.imageCaption}</figcaption>
+            )}
+          </figure>
         )}
 
         {showFeaturedImage && useFeaturedVideo && article.featuredVideoUrl && (
@@ -314,6 +320,14 @@ export function PostTemplate({
             >
               <div dangerouslySetInnerHTML={{ __html: article.content }} />
             </article>
+          </div>
+        )}
+        {mods.singleShowTags !== false && article.tags.length > 0 && (
+          <div data-article-tags="" className="mt-6 mb-8 flex flex-wrap items-center gap-2 text-sm">
+            <span className="inline-flex items-center gap-1 font-semibold"><Tag className="size-4" aria-hidden="true" />{theme.dict?.["site.article_tags"] || ""}</span>
+            {[...new Set(article.tags.map(tag => tag.trim()).filter(Boolean))].map(tag => (
+              <span data-tag="" key={tag} className="rounded bg-theme-surface px-2 py-1 text-theme-heading">{tag}</span>
+            ))}
           </div>
         )}
         {newsletter && mods.singleShowNewsletter !== false && (

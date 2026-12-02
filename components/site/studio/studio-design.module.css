@@ -1411,3 +1411,27 @@
 @media (max-width: 767px) {
  .design:is([data-s-title-hover="color"], [data-s-title-hover="underline-color"]) { --s-title-interaction-color: var(--s-title-hovercolor-mobile, var(--s-title-hovercolor-tablet, var(--s-title-hovercolor-desktop, var(--theme-link-hover, currentColor)))); }
 }
+.design[data-s-imageaspectratio] :global([data-post-thumbnail]),
+.design[data-s-imageaspectratio] :global([data-studio-image]:not(img)),
+.design[data-s-imageaspectratio] :global(a:has(> [data-post-thumbnail])) {
+  aspect-ratio: var(--s-imageaspectratio) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.design[data-s-imageaspectratio]:not([data-s-imageaspectratio="original"]) :global([data-post-thumbnail] > img) {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: var(--s-imageaspectratio) !important;
+}
+.design[data-s-imageaspectratio="original"] :global([data-post-thumbnail] > img) {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+}
+.design[data-s-imagefit] :global([data-post-thumbnail] > img) {
+  object-fit: var(--s-imagefit) !important;
+}
+.design[data-s-imageposition] :global([data-post-thumbnail] > img) {
+  object-position: var(--s-imageposition) !important;
+}

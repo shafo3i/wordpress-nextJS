@@ -65,6 +65,7 @@ describe("attachment mutation boundaries", () => {
         caption: "Caption",
         description: "Description",
         altText: "Alt",
+        credit: "Photo Agency",
       },
       { transaction } as unknown as DB
     )
@@ -80,6 +81,7 @@ describe("attachment mutation boundaries", () => {
         metaKey: "_wp_attachment_image_alt",
         metaValue: "Alt",
       },
+      { postId: BigInt(42), metaKey: "_pressforge_image_credit", metaValue: "Photo Agency" },
     ])
   })
 })

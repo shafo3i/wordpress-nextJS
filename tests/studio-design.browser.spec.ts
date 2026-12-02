@@ -10,6 +10,35 @@ declare global {
   }
 }
 const renderWarnings = new WeakMap<Page, string[]>()
+
+test("news image controls change ratio, fit and position and survive saving", async ({ page }) => {
+  test.setTimeout(60000)
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    for (const mode of ["compact", "list", "broadsheet", "dual", "newsroom", "collection"]) {
+      await page.evaluate(async ({mode, rtl}) => {
+        window.StudioDesignFixture.render(mode, rtl, 900)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }, {mode, rtl})
+      await expect(page.locator("#inspector details").first()).toBeAttached()
+      await page.locator("#inspector details").evaluateAll(nodes => nodes.forEach(node => (node as HTMLDetailsElement).open = true))
+      const ratio = page.getByLabel(dict["admin.studio.design.imageAspectRatio"], { exact: true })
+      await ratio.selectOption("4/3")
+      await page.getByLabel(dict["admin.studio.design.imageFit"], { exact: true }).selectOption("contain")
+      await page.getByLabel(dict["admin.studio.design.imagePosition"], { exact: true }).selectOption("top")
+      const image = page.locator("#preview [data-post-thumbnail] > img").first()
+      await expect(image).toHaveCSS("object-fit", "contain")
+      await expect(image).toHaveCSS("object-position", "50% 0%")
+      await expect(image).toHaveCSS("aspect-ratio", "4 / 3")
+      const box = await image.boundingBox()
+      expect(box!.width / box!.height).toBeCloseTo(4 / 3, 1)
+      await ratio.selectOption("original")
+      await expect(image).toHaveCSS("aspect-ratio", "auto")
+      await page.evaluate(({mode, rtl}) => window.StudioDesignFixture.render(mode, rtl, 900, false), {mode, rtl})
+      await expect(page.locator("#preview [data-s-imageaspectratio]")).toHaveAttribute("data-s-imageaspectratio", "original")
+    }
+  }
+})
 test("title hover styles apply across news layouts in both languages", async ({ page }) => {
   test.setTimeout(60000)
   await page.setViewportSize({ width: 1500, height: 1000 })

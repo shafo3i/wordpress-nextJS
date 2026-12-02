@@ -42,6 +42,9 @@ export type ThemeModule = {
 };
 
 export type ThemeMods = {
+  singleShowImageCredit?: boolean;
+  singleShowImageCaption?: boolean;
+  singleShowTags?: boolean;
   singleRelatedBorder?: boolean;
   singleRelatedTop?: number;
   singleRelatedRight?: number;
@@ -67,6 +70,8 @@ export type ThemeMods = {
   singleDividerBorders?: boolean;
   singleContentRadius?: number;
   singleImageRadius?: number;
+  singleImageCaptionBackground?: string;
+  singleImageCaptionColor?: string;
   singleContentShadow?: boolean;
   singleShowNewsletter?: boolean;
   singleNewsletterBorder?: boolean;

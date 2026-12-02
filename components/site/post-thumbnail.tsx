@@ -22,6 +22,7 @@ export function PostThumbnail({
   return (
     <span
       {...attributes}
+      data-post-thumbnail=""
       className={`${styles.frame} ${className || ""}`}
       style={
         absolute || className?.split(" ").includes("absolute")

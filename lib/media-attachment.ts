@@ -53,6 +53,7 @@ export function mapMediaAttachment(
     height: asset.height,
     altText: meta._wp_attachment_image_alt || "",
     caption: row.caption || "",
+    credit: meta._pressforge_image_credit ?? asset.credit ?? "",
     description: row.description || "",
     uploadedAt: row.postDate.toISOString(),
     authorName: row.authorName || "",

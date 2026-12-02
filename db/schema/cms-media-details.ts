@@ -8,6 +8,7 @@ export const mediaDetailsPatchSchema = z
   .object({
     title: z.string().max(2000).optional(),
     altText: z.string().max(4000).optional(),
+    credit: z.string().trim().max(1000).optional(),
     caption: z.string().max(20000).optional(),
     description: z.string().max(100000).optional(),
   })

@@ -42,7 +42,7 @@ export async function uploadMediaAction(formData: FormData): Promise<{ success: 
     return { success: false, error: await failure(error) };
   }
 }
-export async function updateMediaAction(id: number, data: { title?: string; altText?: string; caption?: string; description?: string }): Promise<{ success: boolean; item?: MediaItem; error?: string }> {
+export async function updateMediaAction(id: number, data: { title?: string; altText?: string; caption?: string; credit?: string; description?: string }): Promise<{ success: boolean; item?: MediaItem; error?: string }> {
   await verifyPostEditor();
   try {
     mediaItemIdSchema.parse(id); await updateMediaItem(id, mediaDetailsPatchSchema.parse(data));

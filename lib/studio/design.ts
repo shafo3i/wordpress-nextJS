@@ -93,6 +93,12 @@ export function effectiveStudioDesign(
 export function studioDesignPresentation(design?: StudioDesign) {
   const style: Record<string, string | number> = {}
   const attributes: Record<string, string> = {}
+  for (const key of ["imageAspectRatio", "imageFit", "imagePosition"] as const) {
+    const value = design?.[key]
+    if (value === undefined) continue
+    attributes[`data-s-${key.toLowerCase()}`] = value
+    style[`--s-${key.toLowerCase()}`] = value === "original" ? "auto" : value
+  }
   if (design?.titleHoverStyle) attributes["data-s-title-hover"] = design.titleHoverStyle
   const button = design?.button
   if (button) {

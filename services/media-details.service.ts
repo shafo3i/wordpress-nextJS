@@ -36,11 +36,11 @@ export async function getMediaItemDetails(id: number, database: DB = db) {
   const metas = await database
     .select({ key: wpPostmeta.metaKey, value: sql<string>`left(${wpPostmeta.metaValue}, 100001)` })
     .from(wpPostmeta)
-    .where(and(eq(wpPostmeta.postId, BigInt(id)), inArray(wpPostmeta.metaKey, ["_wp_attached_file", "_wp_attachment_metadata", "_wp_attachment_image_alt"])))
+    .where(and(eq(wpPostmeta.postId, BigInt(id)), inArray(wpPostmeta.metaKey, ["_wp_attached_file", "_wp_attachment_metadata", "_wp_attachment_image_alt", "_pressforge_image_credit"])))
   const item = mapMediaAttachment(
     row,
     Object.fromEntries(
-      metas.filter((m) => m.key && m.value && m.value.length <= 100000).map((m) => [m.key!, m.value!])
+      metas.filter((m) => m.key && m.value !== null && m.value.length <= 100000).map((m) => [m.key!, m.value!])
     ),
     true
   )
@@ -97,10 +97,11 @@ export async function updateMediaDetails(
         postModifiedGmt: new Date(),
       })
       .where(eq(wpPosts.id, row.id))
-    if (data.altText !== undefined) {
+    for (const [metaKey, value] of [["_wp_attachment_image_alt", data.altText], ["_pressforge_image_credit", data.credit]] as const) {
+      if (value === undefined) continue
       const condition = and(
           eq(wpPostmeta.postId, row.id),
-          eq(wpPostmeta.metaKey, "_wp_attachment_image_alt")
+          eq(wpPostmeta.metaKey, metaKey)
         ),
         [existing] = await tx
           .select({ id: wpPostmeta.metaId })
@@ -110,15 +111,15 @@ export async function updateMediaDetails(
       if (existing)
         await tx
           .update(wpPostmeta)
-          .set({ metaValue: data.altText })
+          .set({ metaValue: value })
           .where(condition)
       else
         await tx
           .insert(wpPostmeta)
           .values({
             postId: row.id,
-            metaKey: "_wp_attachment_image_alt",
-            metaValue: data.altText,
+            metaKey,
+            metaValue: value,
           })
     }
   })

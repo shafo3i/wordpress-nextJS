@@ -48,7 +48,7 @@ export function CategoryCard({
             borderRadius: settings.archiveImageRadius,
           }}
         >
-          <PostThumbnail post={post} theme={theme}
+          <PostThumbnail post={post} theme={theme} style={{ objectFit: "contain" }}
             src={post.imageUrl}
             srcSet={post.imageSrcSet}
             sizes={list ? `${settings.archiveImageWidth}px` : `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${Math.ceil(100/settings.archiveColumns)}vw`}
@@ -56,7 +56,7 @@ export function CategoryCard({
             height={post.imageHeight}
             decoding="async"
             alt=""
-            className="h-full w-full object-cover"
+            className="h-full w-full"
             loading={featured ? "eager" : "lazy"}
             onError={(event) => {
               event.currentTarget.style.opacity = "0"

@@ -182,7 +182,11 @@ function staticRules(mods: Mods): Rule[] {
     },
     {
       selectors: ["[data-single-article] [data-article-image]", "[data-single-article] [data-article-video]"],
-      declarations: ["border-radius: var(--theme-single-image-radius, 16px) !important;"],
+      declarations: ["border-radius: var(--theme-single-image-radius, 0px) !important;", "box-shadow: none !important;"],
+    },
+    {
+      selectors: ["[data-single-article] [data-image-caption]", "[data-single-article] [data-image-credit]"],
+      declarations: ["background-color: var(--theme-single-image-caption-bg, #ffffff);", "color: var(--theme-single-image-caption-color, #334155);"],
     },
     {
       selectors: ['[data-single-article] [data-newsletter-source="article_footer"]'],

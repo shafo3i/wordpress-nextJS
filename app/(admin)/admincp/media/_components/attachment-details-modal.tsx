@@ -30,6 +30,7 @@ export function AttachmentDetailsModal(props: AttachmentDetailsModalProps) {
 function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, direction }: AttachmentDetailsModalProps & { item: MediaItem }) {
   const [altText, setAltText] = useState(item.altText || "");
   const [title, setTitle] = useState(item.title || "");
+  const [credit, setCredit] = useState(item.credit || "");
   const [caption, setCaption] = useState(item.caption || "");
   const [description, setDescription] = useState(item.description || "");
   const [copied, setCopied] = useState(false);
@@ -50,6 +51,7 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
         altText,
         title,
         caption,
+        credit,
         description,
       });
 
@@ -60,6 +62,7 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
           altText,
           title,
           caption,
+          credit,
           description,
         });
         setTimeout(() => setIsSaved(false), 2000);
@@ -249,6 +252,14 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-[#1d2327] mb-1" htmlFor="media-credit">
+                  {dict["admin.media.credit"] || ""}
+                </label>
+                <input id="media-credit" type="text" value={credit} maxLength={1000}
+                  onChange={(event) => setCredit(event.target.value)} onBlur={handleSaveField}
+                  className="w-full px-2.5 py-1.5 border border-[#8c8f94] rounded text-xs focus:border-[#2271b1] outline-none" />
+              </div>
               {/* File URL Copy Field */}
               <div>
                 <label className="block text-xs font-semibold text-[#1d2327] mb-1">

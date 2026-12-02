@@ -16,6 +16,13 @@ const row = {
   authorName: "Editor",
 }
 describe("attachment details", () => {
+  it("lets an explicitly empty credit override imported credits and bounds edits", () => {
+    const meta = { _wp_attachment_metadata: JSON.stringify({ image_meta: { credit: "Imported Agency" } }) }
+    expect(mapMediaAttachment(row, meta).credit).toBe("Imported Agency")
+    expect(mapMediaAttachment(row, { ...meta, _pressforge_image_credit: "" }).credit).toBe("")
+    expect(mapMediaAttachment(row, { ...meta, _pressforge_image_credit: "New Agency" }).credit).toBe("New Agency")
+    expect(mediaDetailsPatchSchema.safeParse({ credit: "x".repeat(1001) }).success).toBe(false)
+  })
   it("resolves imported files, thumbnails, dimensions and actual metadata", () => {
     const metadata = {
       width: 1536,

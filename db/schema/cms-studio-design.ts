@@ -62,6 +62,9 @@ const buttonState = z.object({
 })
 const buttonPadding = z.number().finite().min(0).max(120).optional()
 export const studioDesignSchema = z.object({
+  imageAspectRatio: z.enum(["original", "16/9", "4/3", "1/1"]).optional(),
+  imageFit: z.enum(["cover", "contain"]).optional(),
+  imagePosition: z.enum(["top", "center", "bottom"]).optional(),
   titleHoverStyle: z.enum(["none", "underline", "color", "underline-color"]).optional(),
   button: z
     .object({

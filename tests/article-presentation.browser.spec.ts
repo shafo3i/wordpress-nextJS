@@ -5,8 +5,11 @@ let bundle: string
 let css: string
 test.beforeAll(async () => {
   const result = await build({ entryPoints: ["tests/fixtures/article-presentation.fixture.tsx"], bundle: true, write: false, outdir: "tests/.article-bundle", platform: "browser", format: "iife", globalName: "ArticleFixture", plugins: [{ name: "article-fixture", setup(builder) {
+    builder.onResolve({ filter: /^next\/link$/ }, () => ({ path: "link", namespace: "fixture" }))
+    builder.onLoad({ filter: /^link$/, namespace: "fixture" }, () => ({ loader: "js", resolveDir: process.cwd(), contents: "import {createElement} from 'react';export default props=>createElement('a',props)" }))
+    builder.onResolve({ filter: /^\.\/content-image$/ }, () => ({ path: "content-image", namespace: "fixture" }))
     builder.onResolve({ filter: /^@\/components\/site\/(header\/site-header|footer\/site-footer|sidebar\/sidebar-renderer|post-views|article-share|content-image)$/ }, ({ path }) => ({ path, namespace: "fixture" }))
-    builder.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({ loader: "js", resolveDir: process.cwd(), contents: path.endsWith("content-image") ? "import {createElement} from 'react';export const ContentImage=({src,alt})=>createElement('img',{src,alt})" : "export const SiteHeader=()=>null;export const SiteFooter=()=>null;export const SidebarWidgetRenderer=()=>null;export const PostViews=()=>null;export const ArticleShare=()=>null;" }))
+    builder.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({ loader: "js", resolveDir: process.cwd(), contents: path.endsWith("content-image") ? "import {createElement} from 'react';export const ContentImage=props=>createElement('img',props)" : "export const SiteHeader=()=>null;export const SiteFooter=()=>null;export const SidebarWidgetRenderer=()=>null;export const PostViews=()=>null;export const ArticleShare=()=>null;" }))
   } }] })
   bundle = result.outputFiles.find(file => file.path.endsWith(".js"))!.text
   css = result.outputFiles.find(file => file.path.endsWith(".css"))?.text || ""
@@ -27,6 +30,14 @@ for (const locale of ["en", "ar"] as const) {
       await expect(article).toHaveCSS("box-shadow", "none")
       await expect(page.locator("[data-article-image]")).toHaveCSS("border-top-width", "0px")
       await expect(page.locator("[data-article-image]")).toHaveCSS("border-radius", "0px")
+      await expect(page.locator("[data-article-image]")).toHaveCSS("box-shadow", "none")
+      await expect(page.locator("figcaption")).toHaveCSS("background-color", "rgb(255, 255, 255)")
+      await expect(page.locator("[data-article-image] img")).toHaveCSS("max-height", "none")
+      await expect(page.locator("[data-article-image] img")).toHaveAttribute("style", /height: auto/)
+      await expect(page.locator("[data-image-credit]")).toHaveText("Photo Agency")
+      await expect(page.locator("figcaption")).toHaveText("Photo caption")
+      await expect(page.locator("[data-article-tags] [data-tag]")).toHaveCount(2)
+      await expect(page.locator("[data-article-tags] script")).toHaveCount(0)
       await expect(newsletter).toHaveCSS("border-top-width", "0px")
       await expect(newsletter).toHaveCSS("border-radius", "0px")
       await expect(newsletter).toHaveCSS("box-shadow", "none")
@@ -53,5 +64,20 @@ for (const locale of ["en", "ar"] as const) {
     await expect(title).toHaveCSS("color", "rgb(101, 67, 33)")
     await render({ singleRelatedCardBorder: false })
     await expect(card).toHaveCSS("border-bottom-width", "0px")
+    await render({ singleImageRadius: 12, singleImageCaptionBackground: "#123456", singleImageCaptionColor: "#ffffff" })
+    await expect(page.locator("[data-article-image]")).toHaveCSS("border-radius", "12px")
+    await expect(page.locator("figcaption")).toHaveCSS("background-color", "rgb(18, 52, 86)")
+    await expect(page.locator("[data-image-credit]")).toHaveCSS("color", "rgb(255, 255, 255)")
+    await render({ singleShowImageCredit: false, singleShowImageCaption: false, singleShowTags: false })
+    await expect(page.locator("[data-image-credit]")).toHaveCount(0)
+    await expect(page.locator("figcaption")).toHaveCount(0)
+    await expect(page.locator("[data-article-tags]")).toHaveCount(0)
   })
 }
+test("category image preserves the complete image inside its frame", async ({ page }) => {
+  await page.setContent('<div id="fixture" style="width:400px"></div>')
+  await page.addStyleTag({ content: css })
+  await page.addScriptTag({ content: bundle })
+  await page.evaluate(() => (window as unknown as { ArticleFixture: { renderCategory: () => void } }).ArticleFixture.renderCategory())
+  await expect(page.locator("article img")).toHaveCSS("object-fit", "contain")
+})

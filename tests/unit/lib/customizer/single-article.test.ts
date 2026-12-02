@@ -6,6 +6,14 @@ import { buildThemeCss } from "@/lib/customizer/css"
 import en from "@/templates/language/en.json"
 import ar from "@/templates/language/ar.json"
 describe("single article presentation controls", () => {
+  it("defaults to sharp image corners and validates caption colours", () => {
+    const settings = singleSection.groups.flatMap(group => group.settings)
+    expect(settings.find(setting => setting.id === "singleImageRadius")?.default).toBe(0)
+    expect(sanitizeMods("pressforge-broadsheet", { singleImageCaptionBackground: "#ffffff", singleImageCaptionColor: "red;display:none" })).toEqual({ singleImageCaptionBackground: "#ffffff" })
+    for (const id of ["singleImageCaptionBackground", "singleImageCaptionColor"]) {
+      for (const dict of [en, ar]) expect(localizeSetting(settings.find(setting => setting.id === id)!, dict).label).not.toBe("")
+    }
+  })
   it("supports independent related-news frames, edges and safe colours", () => {
     expect(sanitizeMods("pressforge-broadsheet", {
       singleRelatedBorder: false, singleRelatedCardBorder: true,

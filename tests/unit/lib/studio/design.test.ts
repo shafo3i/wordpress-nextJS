@@ -7,6 +7,17 @@ import {
   studioDesignForDevice,
 } from "@/lib/studio/design"
 import { createStudioElement } from "@/lib/studio/tree-helpers"
+
+it("validates news image sizing and retains it through Studio document saves", () => {
+  const design = { imageAspectRatio: "4/3", imageFit: "contain", imagePosition: "top" } as const
+  const element = createStudioElement("block_recent_posts")
+  element.settings.design = design
+  const document = studioDocumentSchema.parse({ version: "1.0", pageTemplate: "studio_canvas", elements: [element] })
+  expect(document.elements[0].settings.design).toMatchObject(design)
+  expect(studioDesignPresentation(design).style).toMatchObject({ "--s-imageaspectratio": "4/3", "--s-imagefit": "contain", "--s-imageposition": "top" })
+  expect(studioDesignSchema.safeParse({ imageFit: "url(javascript:alert(1))" }).success).toBe(false)
+  expect(studioDesignPresentation({}).attributes).not.toHaveProperty("data-s-imageaspectratio")
+})
 import {
   getStudioContentRequest,
   studioContentRequestKey,

@@ -30,7 +30,11 @@ export async function getPostImageAssets(
     if (!ids.length) continue
     const [attachments, metas] = await Promise.all([
       db
-        .select({ id: wpPosts.id, guid: wpPosts.guid })
+        .select({
+          id: wpPosts.id,
+          guid: wpPosts.guid,
+          caption: wpPosts.postExcerpt,
+        })
         .from(wpPosts)
         .where(
           and(
@@ -51,6 +55,8 @@ export async function getPostImageAssets(
             inArray(wpPostmeta.metaKey, [
               "_wp_attached_file",
               "_wp_attachment_metadata",
+              "_pressforge_image_credit",
+              "_wp_attachment_image_alt",
             ])
           )
         )
@@ -61,13 +67,27 @@ export async function getPostImageAssets(
         const values = metas.filter((meta) => meta.id === attachment.id)
         return [
           attachment.id.toString(),
-          resolveAttachmentImage(
-            attachment.guid,
-            values.find((meta) => meta.key === "_wp_attached_file")?.value ||
-              undefined,
-            values.find((meta) => meta.key === "_wp_attachment_metadata")
-              ?.value || undefined
-          ),
+          {
+            ...resolveAttachmentImage(
+              attachment.guid,
+              values.find((meta) => meta.key === "_wp_attached_file")?.value ||
+                undefined,
+              values.find((meta) => meta.key === "_wp_attachment_metadata")
+                ?.value || undefined
+            ),
+            caption: attachment.caption || "",
+            altText:
+              values.find((meta) => meta.key === "_wp_attachment_image_alt")
+                ?.value || "",
+            ...(values.some((meta) => meta.key === "_pressforge_image_credit")
+              ? {
+                  credit:
+                    values.find(
+                      (meta) => meta.key === "_pressforge_image_credit"
+                    )?.value || "",
+                }
+              : {}),
+          },
         ]
       })
     )

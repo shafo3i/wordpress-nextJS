@@ -43,6 +43,9 @@ export type ContentItem = {
   hasFeaturedImage?: boolean
   hasVideo?: boolean
   imageUrl: string
+  imageCredit?: string
+  imageCaption?: string
+  imageAlt?: string
   imageWidth?: number
   imageHeight?: number
   imageSrcSet?: string
@@ -365,6 +368,9 @@ export async function getPublishedContent(
       imageWidth: attachedImage?.width,
       imageHeight: attachedImage?.height,
       imageSrcSet: attachedImage?.srcSet,
+      imageCredit: attachedImage?.credit,
+      imageCaption: contentPlainText(attachedImage?.caption || ""),
+      imageAlt: attachedImage?.altText,
       seo: seoMap.get(idStr),
       authorName: item.authorName || "",
       categories: cats,
@@ -723,6 +729,9 @@ export async function getPublishedPostsByCategory(
       imageWidth: asset?.width,
       imageHeight: asset?.height,
       imageSrcSet: asset?.srcSet,
+      imageCredit: asset?.credit,
+      imageCaption: contentPlainText(asset?.caption || ""),
+      imageAlt: asset?.altText,
       template: templateMap.get(item.id.toString()) || "default",
       locale: item.locale || undefined,
       direction: (item.direction as "ltr" | "rtl") || undefined,

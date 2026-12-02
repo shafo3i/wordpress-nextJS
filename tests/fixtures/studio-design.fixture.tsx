@@ -9,6 +9,8 @@ import { StudioContentWidgets } from "../../components/site/studio/studio-conten
 import { effectiveStudioDesign } from "../../lib/studio/design"
 import { Broadsheet3ColBlock } from "../../components/site/blocks/broadsheet"
 import { DualCategoryColumnsBlock } from "../../components/site/blocks/dual-category"
+import { NewsroomBlock } from "../../components/site/blocks/newsroom"
+import { EditorialCollectionBlock } from "../../components/site/blocks/editorial-collection"
 import { createRoot } from "react-dom/client"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -199,6 +201,10 @@ function Fixture({
                 dict={theme.dict}
                 isEditor={mode !== "button-public"}
               />
+            ) : mode === "newsroom" ? (
+              <NewsroomBlock posts={posts} block={element.settings.blockConfig!} theme={theme} />
+            ) : mode === "collection" ? (
+              <EditorialCollectionBlock posts={posts} block={element.settings.blockConfig!} theme={theme} />
             ) : mode === "broadsheet" ? (
               <Broadsheet3ColBlock
                 posts={posts}

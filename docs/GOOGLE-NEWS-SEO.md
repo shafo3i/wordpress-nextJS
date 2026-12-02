@@ -29,6 +29,8 @@ Request-level React caching deduplicates selected metadata, language, theme, log
 
 ## Responsive media and upload safety
 
+Single articles display the featured attachment's saved caption and photo credit, and assigned article tags below the content. Credits can be edited in Media → Attachment details; imported WordPress image credit/copyright metadata is used until an explicit credit is saved. An explicitly empty credit suppresses that fallback. Captions and credits render as text, not injected HTML; duplicate tag labels are collapsed. Customizer → Single Article → Display Elements has independent visibility toggles for credits, captions and tags. Credit overrides use existing attachment postmeta, so no table migration is required.
+
 Registered image dimensions and uncropped derivatives are read from attachment metadata where available. Imported attachment paths resolve to the persistent uploads directory. Arbitrary external image URLs entered by editors retain their original host.
 
 Editorial sliders, cards, archives and article images use a shared image component. Trusted local uploads use Next.js responsive image optimization; external images remain browser requests rather than arbitrary server-side fetches. The optimizer is restricted to the uploads namespace. Hero images reserve layout space and receive appropriate loading priority.
