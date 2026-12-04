@@ -59,6 +59,7 @@ export async function POST(request: Request) {
     let area = "unknown"
     const details: Record<string, string | number> = {}
     if (["report", "enforce"].includes(report.disposition)) details.disposition = report.disposition
+    if (directive === "trusted-types" && ["dompurify", "nextjs", "nextjs#bundler"].includes(report["script-sample"])) details.policy = report["script-sample"]
     if (directive === "require-trusted-types-for") {
       // Only retain known API names, never the HTML/script following the separator.
       const sink = typeof report["script-sample"] === "string" ? report["script-sample"].split("|", 1)[0].trim() : ""
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
           try {
             const resource = new URL(value, document)
             return resource.origin === document.origin &&
-              /^\/(?:_next\/static\/|cdn-cgi\/scripts\/)[A-Za-z0-9_./-]+\.m?js$/.test(resource.pathname) &&
+              /^\/(?:_next\/static\/|cdn-cgi\/scripts\/|tinymce\/)[A-Za-z0-9_./-]+\.m?js$/.test(resource.pathname) &&
               resource.pathname.length <= 512
               ? resource.pathname : undefined
           } catch { return undefined }

@@ -18,6 +18,14 @@ function insideMedia(element: Element): boolean {
   return false
 }
 
+function mediaFragment(markup: string): DocumentFragment {
+  return DOMPurify.sanitize(markup, {
+    RETURN_DOM_FRAGMENT: true,
+    ADD_TAGS: ['iframe'],
+    ADD_ATTR: ['allowfullscreen', 'referrerpolicy', 'playsinline', 'sandbox', 'allow', 'loading'],
+  })
+}
+
 /** Sanitize article HTML and upgrade standalone video links, including imported posts. */
 export function renderPostMedia(content: string): string {
   const fragment = DOMPurify.sanitize(content.replace(/\[embed\]([^<\[]+)\[\/embed\]/gi, '<p>$1</p>'), {
@@ -34,14 +42,12 @@ export function renderPostMedia(content: string): string {
     const value = children[0]?.getAttribute('href') || node.textContent?.trim() || ''
     if (children[0] && node.textContent?.trim() !== children[0].textContent?.trim()) continue
     const markup = videoMarkup(value)
-    if (markup) node.innerHTML = markup
+    if (markup) node.replaceChildren(mediaFragment(markup))
   }
   for (const iframe of elements(fragment).filter(node => node.localName === 'iframe')) {
     const markup = videoMarkup(iframe.getAttribute('src') || '')
     if (!videoEmbedUrl(iframe.getAttribute('src') || '') || !markup) { iframe.remove(); continue }
-    const host = iframe.ownerDocument.createElement('div')
-    host.innerHTML = markup
-    iframe.replaceWith(host.firstElementChild!)
+    iframe.replaceWith(mediaFragment(markup))
   }
   for (const media of elements(fragment).filter(node => node.localName === 'video' || node.localName === 'audio')) {
     for (const source of [media, ...elements(media).filter(node => node.localName === 'source')]) {

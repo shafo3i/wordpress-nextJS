@@ -7,7 +7,7 @@ export function createCspNonce(): string {
 
 /** Separate diagnostics: never weaken the enforced nonce policy during migration. */
 export function buildTrustedTypesReportPolicy(basePolicy = ""): string {
-  return [basePolicy, "require-trusted-types-for 'script'", "trusted-types nextjs nextjs#bundler dompurify", ...(basePolicy ? [] : ["report-uri /api/security/csp-report"])].filter(Boolean).join("; ")
+  return [basePolicy, "require-trusted-types-for 'script'", "trusted-types nextjs nextjs#bundler dompurify pressforge-article pressforge-studio pressforge-svg", ...(basePolicy ? [] : ["report-uri /api/security/csp-report"])].filter(Boolean).join("; ")
 }
 
 /** Nonce policy shared by production enforcement and development diagnostics. */

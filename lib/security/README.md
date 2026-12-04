@@ -33,9 +33,21 @@ The bounded, rate-limited report endpoint now accepts Trusted Types reports. Log
 Before enforcement:
 
 1. Exercise real client navigation, article/page HTML, Studio HTML/SVG, TinyMCE editing/pasting, previews and enabled analytics. Collect sink and policy-name reports.
-2. Adapt string HTML insertions to audited sanitizing named policies and verify framework/editor compatibility. Do not add a pass-through default policy to silence reports.
+2. Finish adapting remaining string HTML insertions and verify framework/editor compatibility. Article/page HTML and Studio HTML/SVG now use named sanitizing policies; see below. Do not add a pass-through default policy to silence reports.
 3. Test those workflows under enforcement and prove unsafe strings are rejected while legitimate content works; only then move Trusted Types into the enforced policy.
 
 Lighthouse will still report missing **enforced** Trusted Types during this migration. Diagnostics are not completion. Browser fixtures test header separation and reporting, not every real CMS workflow.
+
+### Application HTML boundaries (4 December 2026)
+
+`lib/security/trusted-html.ts` provides `pressforge-article`, `pressforge-studio` and `pressforge-svg` policies. Each createHTML callback runs the existing context-specific sanitizer before returning TrustedHTML. The server and browsers without Trusted Types still receive sanitized strings. Policies are reused across client renders/hot reloads; there is no default policy or unsanitized conversion function. Article/page templates and Studio HTML/SVG rendering use these boundaries. Theme CSS now uses a style text child instead of HTML insertion.
+
+Media conversion replaces nodes with sanitized DOM fragments rather than assigning generated strings to innerHTML. Tests enforce Trusted Types in an isolated browser fixture, verify direct strings are rejected, verify sanitized Arabic/English HTML and SVG render, verify React receives TrustedHTML, and verify approved video embeds still work. This does **not** establish that the entire Next.js/TinyMCE application is ready for global enforcement. Framework script loading, JSON-LD/analytics and TinyMCE/editor internals remain to be verified/adapted.
+
+### TinyMCE compatibility finding (4 December 2026)
+
+The actual self-hosted TinyMCE 8.9.3 assets reproduce the deployed reports: raw DOMParser/innerHTML sinks and a `dompurify` policy-name collision when the application sanitizer has already registered that name. The browser regression verifies the editor loads, preserves legitimate formatting and strips an injected event handler while these reports remain diagnostic. This is not a comprehensive editor XSS audit.
+
+Adding `data-tt-policy-suffix` to the TinyMCE script did not resolve the collision in reproduction: the bundled library creates further sanitizer instances during later parsing. Do not deploy that unverified workaround, enable a global pass-through policy, or enable Trusted Types globally on this evidence. TinyMCE's parser/UI integration and application HTML sinks still require a compatible implementation before enforcement. The policy allowlist and enforced CSP have not been relaxed.
 
 Editable styles still use style `unsafe-inline`; narrowing that policy and external media origins requires separate compatibility work. HSTS preload registration and deployed verification remain operational tasks.

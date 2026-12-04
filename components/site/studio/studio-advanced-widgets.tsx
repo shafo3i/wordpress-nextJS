@@ -1,8 +1,8 @@
 import { getSafeStudioUrl } from "@/lib/studio/urls"
 import {
-  sanitizeStudioMarkup,
   sanitizeStudioWidgetConfig,
 } from "@/lib/studio/sanitize"
+import { trustedStudioHtml, trustedStudioSvg } from "@/lib/security/trusted-html"
 
 import { Anchor, ArrowRight, Star } from "lucide-react"
 
@@ -183,7 +183,7 @@ export function StudioAdvancedWidgets({
           }`}
           style={{ color: s.textColor || undefined }}
           dangerouslySetInnerHTML={{
-            __html: sanitizeStudioMarkup(s.svgCode, true),
+            __html: trustedStudioSvg(s.svgCode),
           }}
         />
       )
@@ -200,7 +200,7 @@ export function StudioAdvancedWidgets({
         <div
           className="prose dark:prose-invert w-full max-w-none"
           dangerouslySetInnerHTML={{
-            __html: sanitizeStudioMarkup(s.htmlCode),
+            __html: trustedStudioHtml(s.htmlCode),
           }}
         />
       )

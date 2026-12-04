@@ -18,6 +18,12 @@ const report = {
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(enforceRateLimit).mockResolvedValue({ success: true, remaining: 1, retryAfter: 0 }) })
 
 describe("CSP diagnostic report boundary", () => {
+  it("identifies the known sanitizer policy and same-origin TinyMCE file without query strings", async () => {
+    const input = { "csp-report": { ...report["csp-report"], "effective-directive": "trusted-types", "blocked-uri": "trusted-types-policy", "script-sample": "dompurify", "source-file": "https://site.test/tinymce/tinymce.min.js?token=secret" } }
+    expect((await POST(request(JSON.stringify(input)))).status).toBe(204)
+    expect(log).toHaveBeenCalledWith("CSP violation", expect.objectContaining({ policy: "dompurify", sourceFile: "/tinymce/tinymce.min.js" }))
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret")
+  })
   it("accepts Trusted Types reports without logging HTML samples", async () => {
     const input = { "csp-report": { ...report["csp-report"], "effective-directive": "require-trusted-types-for", "blocked-uri": "trusted-types-sink", "script-sample": "Element innerHTML|private article text" } }
     expect((await POST(request(JSON.stringify(input)))).status).toBe(204)

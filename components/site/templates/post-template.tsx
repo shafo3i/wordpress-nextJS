@@ -2,7 +2,7 @@
 import { NewsletterBlock } from "@/components/site/blocks/newsletter"
 import type { NewsletterPresentation } from "@/lib/newsletter/presentation"
 import { FeaturedVideoPlayer } from "@/components/site/featured-video-player"
-import { renderPostMedia } from "@/lib/post-content-media"
+import { trustedArticleHtml } from "@/lib/security/trusted-html"
 import { ContentImage } from "@/components/site/content-image"
 
 import { ArticleShare } from "@/components/site/article-share"
@@ -54,10 +54,8 @@ export function PostTemplate({
   const useFeaturedVideo =
     !!sourceArticle.featuredVideoUrl &&
     !(sourceArticle.hasFeaturedImage ?? Boolean(sourceArticle.imageUrl))
-  const article = {
-    ...sourceArticle,
-    content: renderPostMedia(sourceArticle.content),
-  }
+  const article = sourceArticle
+  const contentHtml = trustedArticleHtml(article.content)
   const mods = theme.mods || {}
 
   const singleLayout = mods.singleLayout || "sidebar-right"
@@ -70,8 +68,8 @@ export function PostTemplate({
 
   const wordCount =
     readingWordCount ??
-    (article.content
-      ? article.content
+    (contentHtml
+      ? String(contentHtml)
           .replace(/<[^>]*>/g, "")
           .split(/\s+/)
           .filter(Boolean).length
@@ -261,14 +259,14 @@ export function PostTemplate({
           (hasSidebar ? (
             <div className="grid gap-8 lg:grid-cols-12">
               <article className="prose theme-card prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8 max-w-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 sm:p-8 lg:col-span-8">
-                <div dangerouslySetInnerHTML={{ __html: article.content }} />
+                <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </article>
               <div className="lg:col-span-4">{renderSidebar()}</div>
             </div>
           ) : (
             <div className="w-full">
               <article className="prose theme-card prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8 w-full max-w-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 sm:p-8">
-                <div dangerouslySetInnerHTML={{ __html: article.content }} />
+                <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </article>
             </div>
           ))}
@@ -280,13 +278,13 @@ export function PostTemplate({
                 {renderSidebar()}
               </div>
               <article className="prose theme-card prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8 order-1 max-w-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 sm:p-8 lg:order-2 lg:col-span-8">
-                <div dangerouslySetInnerHTML={{ __html: article.content }} />
+                <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </article>
             </div>
           ) : (
             <div className="w-full">
               <article className="prose theme-card prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8 w-full max-w-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 sm:p-8">
-                <div dangerouslySetInnerHTML={{ __html: article.content }} />
+                <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </article>
             </div>
           ))}
@@ -302,7 +300,7 @@ export function PostTemplate({
                     : "w-full"
               } prose prose-headings:font-bold prose-p:text-[1.1rem] prose-p:leading-8 max-w-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 shadow-sm sm:p-10`}
             >
-              <div dangerouslySetInnerHTML={{ __html: article.content }} />
+              <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
             </article>
           </div>
         )}
@@ -318,7 +316,7 @@ export function PostTemplate({
                     : "w-full"
               } prose prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8 max-w-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 shadow-sm sm:p-8`}
             >
-              <div dangerouslySetInnerHTML={{ __html: article.content }} />
+              <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
             </article>
           </div>
         )}

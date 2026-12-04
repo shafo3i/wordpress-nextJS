@@ -21,7 +21,7 @@ export function ThemeDynamicStyles({ mods, themeSlug }: { mods: ThemeMods; theme
   return (
     <>
       {fontStylesheets.map(href => <link key={href} rel="stylesheet" href={href} precedence="fonts" />)}
-      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <style>{css}</style>
     </>
   );
 }

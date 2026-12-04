@@ -1,4 +1,5 @@
 "use client";
+import { trustedArticleHtml } from "@/lib/security/trusted-html";
 
 import type { ContentItem } from "@/lib/site-content";
 import type { FrontEndThemeContext } from "@/lib/site-theme";
@@ -38,6 +39,7 @@ export function PageTemplate({
   const isDark = isDarkTheme(theme);
   const isSerif = isSerifHeading(theme);
   const template = page.template || "default";
+  const contentHtml = trustedArticleHtml(page.content);
   const isRtl = theme.direction === "rtl";
   const pageBadge = t("site.page", theme, "Page");
   const editorialBadge = t("site.editorial_page", theme, "Editorial Page");
@@ -110,7 +112,7 @@ export function PageTemplate({
             className={`prose max-w-none ${isDark ? "prose-invert" : "prose-slate"
               } prose-headings:font-bold prose-p:text-[1.1rem] prose-p:leading-8`}
           >
-            <div dangerouslySetInnerHTML={{ __html: page.content }} />
+            <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
           </div>
         </main>
       ) : template === "with-sidebar" ? (
@@ -132,7 +134,7 @@ export function PageTemplate({
                 className={`mt-8 prose max-w-none ${isDark ? "prose-invert" : "prose-slate"
                   } prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8`}
               >
-                <div dangerouslySetInnerHTML={{ __html: page.content }} />
+                <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </div>
             </article>
 
@@ -168,7 +170,7 @@ export function PageTemplate({
               className={`mt-8 prose max-w-none ${isDark ? "prose-invert" : "prose-slate"
                 } prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8`}
             >
-              <div dangerouslySetInnerHTML={{ __html: page.content }} />
+              <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
             </div>
           </article>
         </main>
@@ -190,7 +192,7 @@ export function PageTemplate({
               className={`mt-8 prose max-w-none ${isDark ? "prose-invert" : "prose-slate"
                 } prose-headings:font-bold prose-p:text-[1.05rem] prose-p:leading-8`}
             >
-              <div dangerouslySetInnerHTML={{ __html: page.content }} />
+              <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
             </div>
           </article>
         </main>
