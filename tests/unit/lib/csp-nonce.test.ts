@@ -8,11 +8,14 @@ describe("report-only nonce CSP", () => {
     vi.stubEnv("NODE_ENV", "production")
     const response = await proxy(new NextRequest("https://site.test/admincp/posts"))
     expect(response.headers.get("content-security-policy")).toContain("'strict-dynamic'")
-    expect(response.headers.has("content-security-policy-report-only")).toBe(false)
+    expect(response.headers.get("content-security-policy-report-only")).toContain("require-trusted-types-for 'script'")
+    expect(response.headers.get("content-security-policy")).not.toContain("require-trusted-types-for")
+    expect(response.headers.has("content-security-policy-report-only")).toBe(true)
     expect(response.headers.get("content-security-policy")).not.toContain("unsafe-eval")
     vi.stubEnv("NODE_ENV", "development")
     const dev = await proxy(new NextRequest("http://localhost:3000/admincp/posts"))
     expect(dev.headers.get("content-security-policy-report-only")).toContain("unsafe-eval")
+    expect(dev.headers.get("content-security-policy-report-only")!.match(/report-uri/g)).toHaveLength(1)
     expect(dev.headers.has("content-security-policy")).toBe(false)
   })
   it("generates unpredictable 128-bit nonces and rejects malformed policy input", () => {
@@ -66,7 +69,7 @@ describe("report-only nonce CSP", () => {
       expect(policy).toContain(`'nonce-${nonce}'`)
       expect(
         first.headers.get("x-middleware-request-content-security-policy")
-      ).toBe(policy)
+      ).toBe(policy.split("; require-trusted-types-for", 1)[0])
       expect(first.headers.has("content-security-policy")).toBe(false)
       expect(first.headers.get("cache-control")).toContain("no-store")
       expect(

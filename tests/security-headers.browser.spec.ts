@@ -3,7 +3,34 @@ import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import nextConfig from "../next.config"
 import { build } from "esbuild"
-import { buildCsp, createCspNonce } from "../lib/security/csp"
+import { buildCsp, buildTrustedTypesReportPolicy, createCspNonce } from "../lib/security/csp"
+
+test("Trusted Types diagnostics identify HTML sinks without disabling enforced CSP", async ({ page }) => {
+  const reports: Record<string, unknown>[] = []
+  const server = createServer((request, response) => {
+    if (request.url === "/api/security/csp-report") {
+      let body = ""
+      request.on("data", chunk => { body += chunk })
+      request.on("end", () => { reports.push(JSON.parse(body)["csp-report"]); response.writeHead(204).end() })
+      return
+    }
+    const nonce = createCspNonce()
+    response.writeHead(200, { "Content-Type": "text/html", "Content-Security-Policy": buildCsp(nonce), "Content-Security-Policy-Report-Only": buildTrustedTypesReportPolicy() })
+    response.end(`<!doctype html><div id="article"></div><script nonce="${nonce}">document.getElementById('article').innerHTML='<p>Article remains usable</p>';</script><script>window.unapprovedScriptRan=true</script>`)
+  })
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve))
+  try {
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`)
+    await expect(page.getByText("Article remains usable")).toBeVisible()
+    expect(await page.evaluate(() => Boolean((window as unknown as { unapprovedScriptRan: boolean }).unapprovedScriptRan))).toBe(false)
+    await expect.poll(() => reports.some(report => report["effective-directive"] === "require-trusted-types-for" && report.disposition === "report")).toBe(true)
+    await expect.poll(() => reports.some(report => report["effective-directive"] === "script-src-elem" && report.disposition === "enforce")).toBe(true)
+  } finally {
+    await page.goto("about:blank")
+    server.closeAllConnections()
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+  }
+})
 
 for (const enforce of [false, true]) test(`nonce CSP ${enforce ? "blocks" : "reports"} unapproved scripts while trusted scripts and previews work`, async ({ page }) => {
   const rules = await nextConfig.headers!()

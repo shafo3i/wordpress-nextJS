@@ -2,7 +2,7 @@
 
 Related rollout: [Sensitive endpoint rate-limiting plan](RATE-LIMITING-SECURITY-PLAN.md). After the remaining module reviews, implement shared quotas for sensitive operations and verify them before the final site-wide security review. Existing partial rate limits are not complete coverage.
 
-Status updated 1 December 2026: production nonce CSP enforcement, host-only HSTS and baseline headers implemented. Trusted Types, stricter style CSP and deployed integration verification remain. Earlier sections record historical findings, not the current header configuration. This is not a whole-site security clearance.
+Status updated 3 December 2026: production nonce CSP enforcement and baseline headers implemented. HSTS now includes `includeSubDomains; preload` following the owner's HTTPS-only confirmation; browser preload registration is not automatic. Trusted Types now has a separate report-only migration policy and privacy-safe sink diagnostics, **not enforcement**. Trusted Types integration/enforcement, stricter style CSP and deployed workflow verification remain. See [current header status](../lib/security/README.md). Earlier sections record historical findings, not the current header configuration. This is not a whole-site security clearance.
 
 ## Why this is needed
 

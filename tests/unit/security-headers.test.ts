@@ -4,10 +4,10 @@ import nextConfig from "../../next.config"
 afterEach(() => vi.unstubAllEnvs())
 
 describe("baseline response headers", () => {
-  it("adds host-only HSTS in production and restricts unused device access", async () => {
+  it("requires HTTPS for the hostname and its descendants in production", async () => {
     vi.stubEnv("NODE_ENV", "production")
     const response = await unstable_getResponseFromNextConfig({ url: "https://publication.test/", nextConfig })
-    expect(response.headers.get("strict-transport-security")).toBe("max-age=31536000")
+    expect(response.headers.get("strict-transport-security")).toBe("max-age=31536000; includeSubDomains; preload")
     expect(response.headers.get("permissions-policy")).toBe("camera=(), microphone=(), geolocation=()")
     expect(nextConfig.poweredByHeader).toBe(false)
   })

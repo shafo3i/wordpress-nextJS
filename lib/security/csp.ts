@@ -5,6 +5,11 @@ export function createCspNonce(): string {
   return randomBytes(16).toString("base64")
 }
 
+/** Separate diagnostics: never weaken the enforced nonce policy during migration. */
+export function buildTrustedTypesReportPolicy(basePolicy = ""): string {
+  return [basePolicy, "require-trusted-types-for 'script'", "trusted-types nextjs nextjs#bundler dompurify", ...(basePolicy ? [] : ["report-uri /api/security/csp-report"])].filter(Boolean).join("; ")
+}
+
 /** Nonce policy shared by production enforcement and development diagnostics. */
 export function buildCsp(nonce: string, development = false): string {
   if (!/^[A-Za-z0-9+/]{22}==$/.test(nonce))

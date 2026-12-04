@@ -7,6 +7,7 @@ const directives = new Set([
   "style-src", "style-src-elem", "style-src-attr", "img-src", "font-src",
   "media-src", "connect-src", "frame-src", "worker-src", "object-src",
   "base-uri", "form-action", "frame-ancestors",
+  "trusted-types", "require-trusted-types-for",
 ])
 
 async function readReport(request: Request) {
@@ -53,9 +54,16 @@ export async function POST(request: Request) {
     const directive = report?.["effective-directive"]
     const blocked = report?.["blocked-uri"]
     if (!directives.has(directive) || typeof blocked !== "string" || blocked.length > 4096) return response(400)
-    let source = ["inline", "eval"].includes(blocked) ? blocked : "other"
+    const keywords = ["inline", "eval", "trusted-types-sink", "trusted-types-policy"]
+    let source = keywords.includes(blocked) ? blocked : "other"
     let area = "unknown"
     const details: Record<string, string | number> = {}
+    if (["report", "enforce"].includes(report.disposition)) details.disposition = report.disposition
+    if (directive === "require-trusted-types-for") {
+      // Only retain known API names, never the HTML/script following the separator.
+      const sink = typeof report["script-sample"] === "string" ? report["script-sample"].split("|", 1)[0].trim() : ""
+      if (["Element innerHTML", "Element outerHTML", "Element insertAdjacentHTML", "DOMParser parseFromString", "Range createContextualFragment", "HTMLScriptElement src", "HTMLScriptElement text", "HTMLScriptElement textContent", "Document write"].includes(sink)) details.sink = sink
+    }
     try {
       const document = new URL(report["document-uri"])
       if (["http:", "https:"].includes(document.protocol)) {
@@ -86,7 +94,7 @@ export async function POST(request: Request) {
       }
     } catch { /* Invalid URLs remain fixed unknown/other categories. */ }
     // Special CSP keywords are not relative resource paths.
-    if (["inline", "eval"].includes(blocked)) source = blocked
+    if (keywords.includes(blocked)) source = blocked
     for (const [key, field] of [["line", "line-number"], ["column", "column-number"]]) {
       const value = report[field]
       if (Number.isSafeInteger(value) && value > 0 && value <= 10_000_000) details[key] = value

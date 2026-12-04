@@ -18,6 +18,12 @@ const report = {
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(enforceRateLimit).mockResolvedValue({ success: true, remaining: 1, retryAfter: 0 }) })
 
 describe("CSP diagnostic report boundary", () => {
+  it("accepts Trusted Types reports without logging HTML samples", async () => {
+    const input = { "csp-report": { ...report["csp-report"], "effective-directive": "require-trusted-types-for", "blocked-uri": "trusted-types-sink", "script-sample": "Element innerHTML|private article text" } }
+    expect((await POST(request(JSON.stringify(input)))).status).toBe(204)
+    expect(log).toHaveBeenCalledWith("CSP violation", expect.objectContaining({ directive: "require-trusted-types-for", source: "trusted-types-sink", sink: "Element innerHTML" }))
+    expect(JSON.stringify(log.mock.calls)).not.toContain("private article text")
+  })
   it("logs page paths but never query strings, external URLs, samples or tokens", async () => {
     const response = await POST(request(JSON.stringify(report)))
     expect(response.status).toBe(204)

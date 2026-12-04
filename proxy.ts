@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { buildCsp, createCspNonce, isCspPagePath } from "@/lib/security/csp"
+import { buildCsp, buildTrustedTypesReportPolicy, createCspNonce, isCspPagePath } from "@/lib/security/csp"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -39,6 +39,10 @@ export async function proxy(request: NextRequest) {
     const response = NextResponse.next({ request: { headers } })
     if (policy) {
       response.headers.set(process.env.NODE_ENV === "production" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only", policy)
+      const diagnosticPolicy = process.env.NODE_ENV === "production"
+        ? buildTrustedTypesReportPolicy()
+        : buildTrustedTypesReportPolicy(policy)
+      response.headers.set("Content-Security-Policy-Report-Only", diagnosticPolicy)
       // A nonce-bearing document and its policy must never be shared between visitors.
       response.headers.set("Cache-Control", "private, no-store, max-age=0")
     }
