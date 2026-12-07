@@ -2,9 +2,9 @@ name: Check, publish and deploy to Coolify
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
 
 permissions:
@@ -47,6 +47,8 @@ jobs:
         run: pnpm test:uploads
       - name: Manual migration safety tests (no deployed database access)
         run: pnpm test:migrations
+      - name: Staging and production workflow isolation tests
+        run: node --test tests/node/deploy/workflow.test.mjs
       - name: Production dependency security audit
         run: pnpm audit --prod --audit-level=high
       - name: Install browser
@@ -61,7 +63,7 @@ jobs:
 
   image:
     needs: checks
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -74,11 +76,16 @@ jobs:
       - name: Validate public build URL and image name
         id: release
         env:
-          PUBLIC_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+          PUBLIC_URL: ${{ github.ref == 'refs/heads/staging' && vars.STAGING_NEXT_PUBLIC_APP_URL || github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_APP_URL || '' }}
         shell: bash
         run: |
-          node -e 'const u=new URL(process.env.PUBLIC_URL);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)throw new Error("Set the Actions variable NEXT_PUBLIC_APP_URL to your public application URL");'
+          node -e 'if(!process.env.PUBLIC_URL)throw new Error("Set STAGING_NEXT_PUBLIC_APP_URL for staging or NEXT_PUBLIC_APP_URL for main in Actions variables");const u=new URL(process.env.PUBLIC_URL);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)throw new Error("Configure a valid public application URL for this branch");'
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_NAME" = staging ]; then
+            echo "tag=staging" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -94,30 +101,37 @@ jobs:
           platforms: linux/amd64
           push: true
           build-args: |
-            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
+            NEXT_PUBLIC_APP_URL=${{ github.ref == 'refs/heads/staging' && vars.STAGING_NEXT_PUBLIC_APP_URL || github.ref == 'refs/heads/main' && vars.NEXT_PUBLIC_APP_URL || '' }}
           tags: |
-            ${{ steps.release.outputs.image }}:latest
+            ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}
             ${{ steps.release.outputs.image }}:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ github.ref_name }}
+          cache-to: type=gha,scope=${{ github.ref_name }},mode=max
+
+      - name: Verify published image includes the manual migration tool
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}:sha-${{ github.sha }}
+        run: docker run --rm --entrypoint node "$IMAGE" --input-type=module -e "import {access} from 'node:fs/promises';await access('/app/deploy/migrate.mjs');await access('/app/deploy/migrations/20261207220000_current_schema/migration.sql');"
 
   deploy:
     needs: image
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Trigger Coolify only after checks and registry push succeed
         env:
-          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
+          COOLIFY_WEBHOOK: ${{ github.ref == 'refs/heads/staging' && secrets.STAGING_COOLIFY_WEBHOOK || github.ref == 'refs/heads/main' && secrets.COOLIFY_WEBHOOK || '' }}
+          COOLIFY_TOKEN: ${{ github.ref == 'refs/heads/staging' && secrets.STAGING_COOLIFY_TOKEN || github.ref == 'refs/heads/main' && secrets.COOLIFY_TOKEN || '' }}
         shell: bash
         run: |
-          test -n "$COOLIFY_WEBHOOK" || { echo "Missing COOLIFY_WEBHOOK secret"; exit 1; }
-          test -n "$COOLIFY_TOKEN" || { echo "Missing COOLIFY_TOKEN secret"; exit 1; }
+          test -n "$COOLIFY_WEBHOOK" || { echo "Missing deployment webhook for $DEPLOY_BRANCH. Staging requires STAGING_COOLIFY_WEBHOOK; main requires COOLIFY_WEBHOOK."; exit 1; }
+          test -n "$COOLIFY_TOKEN" || { echo "Missing deployment token for $DEPLOY_BRANCH. Staging requires STAGING_COOLIFY_TOKEN; main requires COOLIFY_TOKEN."; exit 1; }
+          case "$COOLIFY_WEBHOOK" in https://*) ;; *) echo "Configure an HTTPS Coolify webhook; deployment was not requested."; exit 1 ;; esac
           curl --proto '=https' --tlsv1.2 --fail --silent --show-error \
             --connect-timeout 10 --max-time 60 --output /dev/null \
             --request POST "$COOLIFY_WEBHOOK" \

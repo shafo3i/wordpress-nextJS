@@ -83,6 +83,21 @@ The accompanying snapshot supports future generation with `pnpm exec drizzle-kit
 
 ## Image contents and build
 
+### Staging and production releases
+
+Pushes to `staging` and `main`, and PRs targeting either branch, run the same checks. PRs never publish or deploy. Successful staging pushes publish `ghcr.io/OWNER/REPOSITORY:staging`; main publishes `:latest`. Both also publish `:sha-COMMIT`. The workflow verifies the image contains the manual migration tool before requesting deployment; it never executes that tool.
+
+Configure these **GitHub repository Actions settings**:
+
+| Branch | Public URL variable | Coolify webhook secret | Coolify token secret |
+| --- | --- | --- | --- |
+| main | `NEXT_PUBLIC_APP_URL` | `COOLIFY_WEBHOOK` | `COOLIFY_TOKEN` |
+| staging | `STAGING_NEXT_PUBLIC_APP_URL` | `STAGING_COOLIFY_WEBHOOK` | `STAGING_COOLIFY_TOKEN` |
+
+Use the webhook belonging to the correct Coolify resource and an HTTPS Coolify URL. Staging does not fall back to production settings if its credentials are missing. A missing webhook prevents automatic deployment but does not prevent an otherwise successful image publish.
+
+In **Coolify staging → Environment Variables**, set `APP_IMAGE=ghcr.io/shafo3i/wordpress-nextjs:staging`. Production retains its existing `:latest` default. Changing the Git branch alone does not change the image pulled by Compose. Wait for the staging image job to succeed before redeploying. Migration commands are available only after the new image is actually deployed.
+
 The Dockerfile pins the Node major to 24 and pnpm to 10.28.0, installs from the existing frozen lockfile, and runs `next build --webpack`. No project package versions are upgraded. The runtime contains the complete production dependency tree so Sharp/jsdom filesystem and native assets remain available, plus `.next`, `public`, templates and Next configuration. It runs Next's production request handler as a non-root user through `deploy/server.mjs`.
 
 The Docker runtime handles `/uploads` before passing other requests to Next. This serves media created after startup without depending on Next's startup snapshot of public assets. It supports HEAD and byte-range requests, blocks dotfiles/quarantine paths, disallows executable/active file types such as HTML and SVG, and rejects paths or symlinks escaping the uploads volume. No changes to the upload database schema or admin workflow are required.
@@ -105,7 +120,7 @@ Check both container health statuses, `/`, `/ar`, admin sign-in, Pages/Posts/Med
 
 ## GitHub Actions builds and Coolify pulls the image
 
-The workflow is `.github/workflows/ci-cd.yml`. On pull requests it runs checks only. On pushes to `main` (or a manual run on `main`), checks must succeed before GitHub builds the existing Dockerfile, publishes the image and calls the Coolify deploy webhook. Tests use dummy credentials, not the deployed database. No database reset, seed or migration is run.
+The workflow is `.github/workflows/ci-cd.yml`. On pull requests targeting `main` or `staging` it runs checks only. Pushes and manual runs on either branch must pass checks before GitHub builds the Dockerfile, publishes that branch's image and calls its separate Coolify webhook. Tests use dummy credentials, not the deployed database. No database reset, seed or migration is run.
 
 The checks include TypeScript, the unit/security regression suite with two workers, upload-serving tests, a production dependency audit that blocks high/critical advisories, and selected isolated browser smoke tests. This is not a claim that the remaining security-plan work or every browser workflow has been audited. The image build is also a release gate. A webhook success means deployment was requested; it does not establish that the application became healthy.
 
@@ -128,7 +143,7 @@ In repository **Settings > Secrets and variables > Actions**, add:
 | Secret | `COOLIFY_WEBHOOK` | The authenticated deploy webhook for the existing Compose application, using HTTPS. |
 | Secret | `COOLIFY_TOKEN` | A Coolify API token with Deploy permission and an appropriate expiration. |
 
-`GITHUB_TOKEN` is supplied by Actions; do not create a personal access token for publishing. Image publishing gets `packages: write` only in the main-branch image job. Pull-request jobs never publish or deploy. Checkout credentials are not persisted. The workflow serializes releases so parallel runs cannot replace `latest` during the release steps. Secrets are passed through environment variables rather than interpolated into shell code; the webhook request does not follow redirects or retry POSTs automatically.
+`GITHUB_TOKEN` is supplied by Actions; do not create a personal access token for publishing. Image publishing gets `packages: write` only in the image job for maintained branches. Pull-request jobs never publish or deploy. Checkout credentials are not persisted. The workflow serializes releases per branch so parallel runs cannot replace its tag during release steps. Secrets are passed through environment variables rather than interpolated into shell code; the webhook request does not follow redirects or retry POSTs automatically.
 
 ### Switch the existing Coolify Compose resource
 
@@ -141,7 +156,7 @@ In repository **Settings > Secrets and variables > Actions**, add:
 
 Changing to a newly created Coolify resource can change the Compose project name and therefore create a different empty uploads volume. Reuse the existing resource; do not delete the old uploads volume. If a new resource is unavoidable, explicitly attach the existing volume before switching traffic.
 
-Automatic deployment uses `latest`; the commit-specific tags provide traceability and rollback images. To pin or roll back, set Coolify's `APP_IMAGE` to `ghcr.io/shafo3i/wordpress-nextjs:sha-<full-commit-sha>` and redeploy. A pinned value stays pinned across later webhook calls until you change it. The workflow does not silently rewrite Coolify environment variables or claim digest-pinned automatic releases.
+Production deployment uses `latest`; staging uses `staging`. Commit-specific tags provide traceability and rollback images. To pin or roll back, set Coolify's `APP_IMAGE` to `ghcr.io/shafo3i/wordpress-nextjs:sha-<full-commit-sha>` and redeploy. A pinned value stays pinned across later webhook calls until you change it. The workflow does not silently rewrite Coolify environment variables or claim digest-pinned automatic releases.
 
 Local validation does not publish an image or call Coolify. The final Docker build/push and live pull/health check must be confirmed in GitHub Actions/Coolify; a local Docker Engine must be running to reproduce the build locally.
 
