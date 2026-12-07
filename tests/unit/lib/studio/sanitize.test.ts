@@ -15,6 +15,11 @@ function parse(markup: string) {
 }
 
 describe("Studio HTML/SVG policy", () => {
+  it("does not reassemble template expressions when nested forms are reparsed", () => {
+    const payload = "<form><div>{</form><form>{constructor.constructor('alert(1)')()}</form>}"
+    const clean = DOMPurify.sanitize(payload, { SAFE_FOR_TEMPLATES: true })
+    expect(parse(clean).textContent).not.toContain("{{")
+  })
   it.each([
     '<img src="x" onerror="alert(1)"><script>alert(1)</script>',
     '<iframe srcdoc="<script>alert(1)</script>"></iframe><object data="javascript:alert(1)"></object>',
