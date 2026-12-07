@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { MediaItem } from "@/services/media.service";
 import { fetchMediaItemsAction, uploadMediaForPickerAction } from "@/app/(admin)/admincp/media/actions";
-import { MAX_MEDIA_UPLOAD_BYTES } from "@/lib/media-upload";
+import { MAX_MEDIA_UPLOAD_BYTES, mediaUploadLimitText } from "@/lib/media-upload";
 import { MediaUploadDestination } from "./media-upload-destination";
 
 interface MediaSelectModalProps {
@@ -226,7 +226,7 @@ export function MediaSelectModal({
                   )}
                 </button>
                 <p className="text-[11px] text-[#8c8f94]">
-                  {dict["admin.media.picker_upload_hint"]}
+                  {mediaUploadLimitText(dict["admin.media.upload_batch_limit"] || "")}
                 </p>
               </div>
             </div>

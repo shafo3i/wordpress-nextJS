@@ -1,4 +1,5 @@
 {
+  "admin.media.upload_batch_limit": "حتى {files} ملفاً وبحجم إجمالي لا يتجاوز {size} ميبيبايت لكل دفعة رفع.",
   "admin.studio.template.newspaper_home": "واجهة الصحيفة",
   "admin.studio.template.newspaper_home_desc": "واجهة بعناوين بارزة وموجزات وشريط جانبي وثلاثة أعمدة للتصنيفات.",
   "admin.studio.template.news_portal": "البوابة الإخبارية",

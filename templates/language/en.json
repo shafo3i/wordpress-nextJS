@@ -1,4 +1,5 @@
 {
+  "admin.media.upload_batch_limit": "Up to {files} files and {size} MiB total per upload batch.",
   "admin.studio.template.newspaper_home": "Newspaper",
   "admin.studio.template.newspaper_home_desc": "A headline-led front page with briefs, a sidebar and three category columns.",
   "admin.studio.template.news_portal": "News Portal",

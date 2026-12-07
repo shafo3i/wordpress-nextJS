@@ -1,5 +1,8 @@
 export const MAX_MEDIA_UPLOAD_BYTES = 32 * 1024 * 1024
 export const MAX_MEDIA_UPLOAD_FILES = 20
+export function mediaUploadLimitText(template: string): string {
+  return template.replaceAll("{size}", String(MAX_MEDIA_UPLOAD_BYTES / (1024 * 1024))).replaceAll("{files}", String(MAX_MEDIA_UPLOAD_FILES))
+}
 export const MAX_MEDIA_IMAGE_PIXELS = 40_000_000
 export class MediaUploadError extends Error {
   constructor(public readonly key: string) { super(key) }

@@ -18,6 +18,7 @@ import {
 import type { MediaItem, MediaListResult } from "@/services/media.service";
 import { AttachmentDetailsModal } from "./attachment-details-modal";
 import { MediaUploadDestination } from "@/components/admin/media-upload-destination";
+import { mediaUploadLimitText } from "@/lib/media-upload";
 import {
   fetchMediaItemsAction,
   uploadMediaAction,
@@ -263,7 +264,7 @@ function MediaLibraryPanel({ initialData, dict, direction, uploadInitiallyOpen }
           </button>
 
           <p className="text-[11px] text-[#8c8f94] pt-2">
-            {dict["admin.media.max_size"] || ""}
+            {mediaUploadLimitText(dict["admin.media.upload_batch_limit"] || "")}
           </p>
         </div>
       )}
