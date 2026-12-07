@@ -19,11 +19,13 @@ function insideMedia(element: Element): boolean {
 }
 
 function mediaFragment(markup: string): DocumentFragment {
-  return DOMPurify.sanitize(markup, {
+  const fragment = DOMPurify.sanitize(markup, {
     RETURN_DOM_FRAGMENT: true,
     ADD_TAGS: ['iframe'],
     ADD_ATTR: ['allowfullscreen', 'referrerpolicy', 'playsinline', 'sandbox', 'allow', 'loading'],
   })
+  if (!fragment) throw new Error('Media sanitization did not produce a document fragment')
+  return fragment
 }
 
 /** Sanitize article HTML and upgrade standalone video links, including imported posts. */
@@ -34,6 +36,7 @@ export function renderPostMedia(content: string): string {
     ADD_ATTR: ['allowfullscreen', 'referrerpolicy', 'playsinline'],
     FORBID_TAGS: ['object', 'embed'],
   })
+  if (!fragment) return ''
   for (const node of elements(fragment)) {
     if (node.localName !== 'p' && !node.classList.contains('wp-block-embed__wrapper')) continue
     if (insideMedia(node) || elements(node).some(child => child.localName === 'img' || mediaTags.has(child.localName))) continue

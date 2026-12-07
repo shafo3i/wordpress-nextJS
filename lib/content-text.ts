@@ -9,7 +9,7 @@ export function contentPlainText(value: string): string {
       DOMPurify.sanitize(
         text.replace(/<\/(?:p|div|li|h[1-6])\s*>|<br\s*\/?\s*>/gi, " "),
         { RETURN_DOM_FRAGMENT: true }
-      ).textContent || ""
+      )?.textContent || ""
     if (!/&(?:#\d+|#x[\da-f]+|[a-z]+);/i.test(text)) break
   }
   return text.replace(/\s+/g, " ").trim()

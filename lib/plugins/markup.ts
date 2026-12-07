@@ -42,6 +42,7 @@ export function sanitizePluginMarkup(value: string): string {
     ],
     ALLOW_DATA_ATTR: false,
   })
+  if (!fragment) return ""
   for (const element of fragment.querySelectorAll("[href], [src]")) {
     for (const attr of ["href", "src"]) {
       const raw = element.getAttribute(attr)

@@ -134,6 +134,7 @@ export function sanitizeStudioMarkup(
     ALLOW_ARIA_ATTR: true,
     RETURN_DOM_FRAGMENT: true,
   })
+  if (!fragment) return ""
 
   // These operations only remove attributes from DOMPurify's safe DOM.
   // Never concatenate or interpolate unsanitized strings into the result.

@@ -9,6 +9,7 @@ import { createStudioElement } from "@/lib/studio/tree-helpers"
 
 function parse(markup: string) {
   const fragment = DOMPurify.sanitize("", { RETURN_DOM_FRAGMENT: true })
+  if (!fragment) throw new Error("Sanitizer did not produce a test document fragment")
   const host = fragment.ownerDocument.createElement("div")
   host.innerHTML = markup
   return host

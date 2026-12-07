@@ -115,6 +115,7 @@ export function importArticleHtml(
     ALLOW_DATA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
   })
+  if (!fragment) return ""
   for (const node of fragment.querySelectorAll("*")) {
     for (const attribute of ["href", "src", "poster"])
       if (node.hasAttribute(attribute))
