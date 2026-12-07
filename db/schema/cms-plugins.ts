@@ -55,6 +55,9 @@ export const pluginConfigSchemas = {
       targetUrl: url,
       customHtml: z.string().max(20000),
       placement: z.enum(["before_content", "below_content"]),
+      libraryMode: z.boolean(),
+      beforeAdId: z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,18}$/)]),
+      afterAdId: z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,18}$/)]),
     })
     .partial()
     .strict(),

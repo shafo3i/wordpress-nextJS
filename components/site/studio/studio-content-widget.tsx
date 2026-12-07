@@ -167,6 +167,13 @@ function LiveContent(props: StudioWidgetProps) {
 }
 
 export function StudioContentWidget(props: StudioWidgetProps) {
+  const settings = props.element.settings
+  if (["plugin_ad", "ad_manager", "ad-manager"].includes(settings.widgetId || "")) {
+    const config = sanitizeStudioWidgetConfig(settings.widgetConfig || {})
+    if (props.isEditor && !config.adId && !config.imageUrl && !config.content)
+      return <p className="text-xs text-theme-muted">{props.dict?.["admin.ads.select"] || ""}</p>
+    return <SidebarWidgetRenderer item={{ id: props.element.id, type: "plugin_ad", title: settings.widgetTitle || "", content: typeof config.content === "string" ? config.content : undefined, config, locale: settings.widgetLocale }} theme={props.theme} />
+  }
   const block = props.element.settings.blockConfig
   if (block && ["multimedia", "video_player"].includes(block.type)) {
     if (!block.enabled) return null

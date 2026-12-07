@@ -187,17 +187,6 @@ export function PluginConfigForm({
                 {input("showDate", "checkbox")}
               </>
             )}
-            {slug === "ad-manager" && (
-              <>
-                {input("enabled", "checkbox")}
-                {input("sponsorName")}
-                {input("imageUrl", "url")}
-                {input("targetUrl", "url")}
-                {select("placement", ["before_content", "below_content"])}
-                {input("customHtml", "textarea")}
-                <p>{dict["admin.plugins.safe_html"]}</p>
-              </>
-            )}
             {slug === "breaking-news" && (
               <>
                 {input("enabled", "checkbox")}

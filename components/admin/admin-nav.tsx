@@ -14,6 +14,7 @@ import {
   Users,
   Wrench,
   Languages,
+  Megaphone,
 } from "lucide-react";
 
 type SubItem = {
@@ -80,6 +81,17 @@ const navItems: NavItem[] = [
     subItems: [
       { href: "/admincp/pages", label: "All Pages", key: "admin.menu.all_pages" },
       { href: "/admincp/pages/new", label: "Add New", key: "admin.menu.add_new" },
+    ],
+  },
+  {
+    href: "/admincp/ads",
+    label: "",
+    key: "admin.ads.menu",
+    icon: Megaphone,
+    subItems: [
+      { href: "/admincp/ads", label: "", key: "admin.ads.all_ads" },
+      { href: "/admincp/ads?edit=new", label: "", key: "admin.ads.add" },
+      { href: "/admincp/ads/placements", label: "", key: "admin.ads.placements" },
     ],
   },
   {
@@ -157,7 +169,7 @@ export function AdminNav({ dict = {}, userRole }: { dict?: Record<string, string
 
   return (
     <nav aria-label="Administrator navigation" className="py-2 ">
-      {navItems.filter(item => item.href !== "/admincp/podcasts" || userRole === "admin").filter(item => userRole === "editor" ? (item.href === "/admincp/posts" || item.href === "/admincp/media") : item.href !== "/admincp/users" || userRole === "admin").map((item) => {
+      {navItems.filter(item => !["/admincp/podcasts", "/admincp/ads"].includes(item.href) || userRole === "admin").filter(item => userRole === "editor" ? (item.href === "/admincp/posts" || item.href === "/admincp/media") : item.href !== "/admincp/users" || userRole === "admin").map((item) => {
         const Icon = item.icon;
         const isExact = pathname === item.href;
         const isSubActive =
