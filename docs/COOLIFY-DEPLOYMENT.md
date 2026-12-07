@@ -53,13 +53,41 @@ PgBouncer uses SCRAM authentication and transaction pooling. This initial config
 
 Retain a separate direct database URL for deliberate maintenance and migration commands. Do not run the migration or demo seed scripts automatically during builds or container startup. PgBouncer reduces connection usage; caching and query performance remain separate concerns.
 
+## Manual schema migrations from the app terminal
+
+The image includes `deploy/migrate.mjs` and reviewed SQL under `deploy/migrations/`. Neither deployment, health checks, CI nor app startup executes them. No package installation or local checkout is needed in the deployed container.
+
+1. Set **MIGRATION_DATABASE_URL** in the intended Coolify resource to that environment's **direct PostgreSQL URL on port 5432**, not PgBouncer. Mark it secret and runtime-only. The variable is optional during normal deployment; without it the manual tool refuses to connect. Staging must use a separate database from production.
+2. Publish/deploy an image containing this tooling. Older images do not have the command.
+3. Open **Terminal → app** and preview:
+
+   ```sh
+   node deploy/migrate.mjs
+   ```
+
+4. Review the displayed hostname, database and pending migrations. To apply deliberately:
+
+   ```sh
+   node deploy/migrate.mjs --apply --expect-host YOUR_DATABASE_HOST --expect-database YOUR_DATABASE_NAME
+   ```
+
+The tool never falls back to the app's `DATABASE_URL`, displays no credentials, and requires an exact host/database match before applying. It serializes manual runs using a PostgreSQL advisory lock. Drizzle applies pending DDL and records it transactionally in `drizzle.__pressforge_migrations`; repeated runs are no-ops. Changed, missing or out-of-order history is refused. Preview does not create migration metadata.
+
+**Initialisation is for empty databases only.** The packaged baseline matches the current `wp_*` schema, authentication, language and newsletter tables. It creates tables only: it does not copy production content, reset anything, seed demos, create an administrator or configure the site. An existing untracked database—including production—is refused; it needs a separate schema comparison and reviewed adoption plan, never an automatic baseline stamp. The historical root `drizzle/` folder represents an older `cms_*` schema and is not executed by this tool. Do not use `pnpm db:migrate` or `db:push` as a shortcut for existing production.
+
+Only reviewed additive DDL is accepted by the conservative guard. Destructive SQL and data-changing migrations are refused, with no force/reset option. Future migrations must be reviewed for compatibility and run explicitly against each environment after backup; additive changes can still lock tables or fail on existing data. A migration failure is not permission to wipe or reinitialise the database.
+
+For maintainers: `deploy/migrations/20261207220000_current_schema/migration.sql` was exported from `db/schema/index.ts` with the pinned Drizzle Kit. Never edit an applied migration. Add subsequent timestamped migration folders after review. Check changes using `node --test tests/node/deploy/migrate.test.mjs`; do not run migrations in image builds or entrypoints.
+
+The accompanying snapshot supports future generation with `pnpm exec drizzle-kit generate --dialect postgresql --schema ./db/schema/index.ts --out ./deploy/migrations`. Review the generated SQL before packaging it; the server guard deliberately refuses unsupported operations. `pnpm test:migrations` tests the safety controls without database access. Set `TEST_MIGRATION_DOCKER=1` to additionally test initialisation, repeat runs and rollback in a disposable local PostgreSQL container; that test never uses a configured staging/production URL.
+
 ## Image contents and build
 
 The Dockerfile pins the Node major to 24 and pnpm to 10.28.0, installs from the existing frozen lockfile, and runs `next build --webpack`. No project package versions are upgraded. The runtime contains the complete production dependency tree so Sharp/jsdom filesystem and native assets remain available, plus `.next`, `public`, templates and Next configuration. It runs Next's production request handler as a non-root user through `deploy/server.mjs`.
 
 The Docker runtime handles `/uploads` before passing other requests to Next. This serves media created after startup without depending on Next's startup snapshot of public assets. It supports HEAD and byte-range requests, blocks dotfiles/quarantine paths, disallows executable/active file types such as HTML and SVG, and rejects paths or symlinks escaping the uploads volume. No changes to the upload database schema or admin workflow are required.
 
-`scripts/` stays in Git for maintenance, but `.dockerignore` excludes it from the build context. Backups, docs, tests, `.local`, `.env`, local dependencies and migrated uploads are also excluded. The final image copies only explicit runtime paths. Build-time database/authentication placeholders are not real credentials and are not copied as runtime environment settings.
+`scripts/` stays in Git for maintenance, but `.dockerignore` excludes it from the build context. Backups, docs, tests, `.local`, `.env`, local dependencies and migrated uploads are also excluded. Only reviewed `deploy/migrations/**/migration.sql` files are exempted from the SQL exclusion and explicitly copied with the manual runner. Build-time database/authentication placeholders are not real credentials and are not copied as runtime environment settings.
 
 For a local build with Docker Engine running:
 

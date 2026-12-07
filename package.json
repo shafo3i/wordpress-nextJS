@@ -21,6 +21,8 @@
     "test:studio:browser": "playwright test --config playwright.studio.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:server": "node deploy/migrate.mjs",
+    "test:migrations": "node --test tests/node/deploy/migrate.test.mjs tests/node/deploy/migrate.integration.test.mjs",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed-studio.ts",

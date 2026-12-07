@@ -42,7 +42,6 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   blogname: "PressForge News",
   blogdescription: "The Independent News Journal",
   admin_email: "admin@pressforge.local",
-  sponsorship_contact_email: "shafei@hookbase.dev",
   siteurl: "http://localhost:3000",
   home: "http://localhost:3000",
   default_role: "subscriber",

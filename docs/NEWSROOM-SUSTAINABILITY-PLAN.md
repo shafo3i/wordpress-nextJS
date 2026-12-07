@@ -188,17 +188,28 @@ Test future implementation in the isolated staging environment before merging an
 - `/support`: reader support information, editorial independence and an email contact link.
 - `/sponsor`: website advertising/sponsorship information and email enquiries.
 - Both routes support active language prefixes, for example `/en/support` and `/en/sponsor` when English is not the default language. A default-language prefix redirects to the unprefixed route.
-- Pages use the existing site header, footer, theme colours and fonts. Their wording uses the existing database-backed translation system with English and Arabic dictionary templates.
+- These are ordinary CMS pages using the existing page renderer, header, footer, theme and SEO. Their titles, content, email links, status and slugs are edited through **Pages**, including **Studio**. English and Arabic wording is copied once into database content; public rendering no longer reads funding dictionary keys.
 - Existing article banners and Studio ad widgets are unchanged. No scheduling, audience guarantees or automated ad booking has been added.
 - No enquiry form, submission endpoint, payment collection or automatic email sending is included. The email link opens the visitor's email application.
 
 ### Contact configuration
 
-Under **Settings → General → Support & sponsorship email**, the initial test address is `shafei@hookbase.dev`. Save a different address to update both pages without changing code. An empty saved value hides the email link. Invalid email values are rejected by the existing administrator settings save boundary.
+Edit the contact email link inside each CMS page, including its translated version. The former global email setting is no longer displayed. Migration preserves the previously saved address (including an intentionally empty value), or the original test address when no setting existed.
 
 Create and test `sponsor@jubrakanews.com` before replacing the test address for production. Public email addresses can still receive spam; use mailbox filtering.
 
-Add the two page URLs through the existing menu editor when ready to expose them in navigation. Header/footer menus have not been changed automatically. These are dedicated application routes; do not create separate CMS pages with the same paths. Opening the support page does not provide a functioning donation or membership checkout.
+Select the actual pages in the existing menu editor. Existing `/support` and `/sponsor` links keep working with the migrated slugs. Pages can be renamed, unpublished or deleted normally. Fresh installations do not automatically receive organisation-specific support pages. Opening the support page does not provide a functioning donation or membership checkout.
+
+### One-time migration before deploying the route removal
+
+Run from `news` with the destination environment configured:
+
+```sh
+pnpm exec tsx scripts/migrate-funding-pages.ts
+pnpm exec tsx scripts/migrate-funding-pages.ts --apply --expect-host HOST --expect-database DATABASE
+```
+
+The first command previews changes. The second creates missing published pages for active languages in one transaction, preserving existing pages at those slugs regardless of status. It copies database translation overrides and the existing contact address, links translations, and can be rerun without overwriting editorial changes. Run separately against staging and production before deploying the removed fixed routes. No schema migration is required. Afterward, manage all wording through Pages rather than translation settings.
 
 ### Verification
 

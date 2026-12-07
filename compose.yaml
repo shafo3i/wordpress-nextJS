@@ -11,6 +11,8 @@ services:
     environment:
       DATABASE_URL: ${APP_DATABASE_URL:?Set the URL pointing to pgbouncer port 6432}
       DB_POOL_MAX: ${DB_POOL_MAX:-2}
+      # Used only by the explicit terminal command, never by app startup.
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-}
       REDIS_URL: ${REDIS_URL:?Set the private Valkey connection URL}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a private authentication secret}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set a stable private key for encrypted settings}

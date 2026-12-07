@@ -27,3 +27,5 @@ AGENTS.md
 *.tar
 *.tar.gz
 *.zip
+# Only reviewed server-side schema migrations belong in the image.
+!deploy/migrations/**/migration.sql
