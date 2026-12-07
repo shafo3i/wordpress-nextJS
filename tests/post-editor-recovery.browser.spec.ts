@@ -18,6 +18,7 @@ test.beforeAll(async () => {
       ),
     ],
     bundle: true,
+    loader: { ".css": "empty", ".module.css": "empty" },
     write: false,
     platform: "browser",
     format: "iife",
@@ -139,6 +140,37 @@ async function setup(page: Page) {
     writes: () => writes,
   }
 }
+
+for (const { existing, status } of [
+  { existing: false, status: "draft" }, { existing: true, status: "draft" }, { existing: true, status: "publish" },
+] as const) test(`Preview saves current edits privately before opening the preview (${existing ? status : "new"})`, async ({ page }) => {
+  const fixture = await setup(page)
+  await fixture.mount("en", existing, status)
+  await page.evaluate(() => {
+    window.open = () => ({ location: { set href(value: string) { document.documentElement.dataset.preview = value } }, close() {}, opener: null }) as unknown as Window
+  })
+  await page.locator("#fake-tinymce").fill("<p>Unsaved preview content</p>")
+  await page.getByRole("button", { name: en["admin.editor.preview"], exact: true }).click()
+  await expect.poll(() => fixture.writes()).toBe(1)
+  const record = [...fixture.records.values()][0] as { snapshot: { content: string; status: string } }
+  expect(record.snapshot.content).toContain("Unsaved preview content")
+  expect(record.snapshot.status).toBe(status)
+  await expect(page.locator("html")).toHaveAttribute("data-preview", `/editor-preview?document=${encodeURIComponent(existing ? "post:1" : "new:12345678-1234-4234-8234-123456789abc")}`)
+  expect(await page.evaluate(() => window.PostEditorFixture.saved())).toHaveLength(0)
+})
+
+test("Preview fails closed when recovery cannot be saved", async ({ page }) => {
+  const fixture = await setup(page)
+  await fixture.mount("en", true, "publish")
+  fixture.limitAutosave()
+  await page.evaluate(() => {
+    window.open = () => ({ location: { set href(value: string) { document.documentElement.dataset.preview = value } }, close() { document.documentElement.dataset.previewClosed = "true" }, opener: null }) as unknown as Window
+  })
+  await page.getByRole("button", { name: en["admin.editor.preview"], exact: true }).click()
+  await expect(page.locator("html")).toHaveAttribute("data-preview-closed", "true")
+  expect(await page.locator("html").getAttribute("data-preview")).toBeNull()
+  expect(fixture.writes()).toBe(0)
+})
 
 for (const locale of ["en", "ar"] as const) {
   for (const intent of ["draft", "publish", "selected-publish"] as const) {

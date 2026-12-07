@@ -18,7 +18,9 @@ type Props = {
 export function NewsroomBlock({ posts, block, theme, design }: Props) {
   if (!posts.length) return null
   const variant =
-    block.displayStyle === "newsroom_category"
+    block.displayStyle === "newsroom_newspaper" ? "newspaper"
+    : block.displayStyle === "newsroom_portal" ? "portal"
+    : block.displayStyle === "newsroom_category"
       ? "category"
       : block.displayStyle === "newsroom_strip"
         ? "strip"
@@ -30,17 +32,17 @@ export function NewsroomBlock({ posts, block, theme, design }: Props) {
   const end = sidePosts.filter((_, i) => i % 2 === 1)
   const card = (
     post: ContentItem,
-    kind: "lead" | "story" | "compact",
+    kind: "lead" | "story" | "compact" | "brief",
     eager = false
   ) => (
     <article
       key={post.id}
       className={`${styles.card} ${styles[kind]}`}
       data-studio-card
-      data-studio-divider={kind === "compact" ? "top" : undefined}
+      data-studio-divider={kind === "compact" || kind === "brief" ? "top" : undefined}
       data-newsroom-story={post.id}
     >
-      {post.imageUrl && block.imageRatio !== "none" && (
+      {kind !== "brief" && post.imageUrl && block.imageRatio !== "none" && (
         <Link
           href={getPostUrl(post.slug, theme)}
           className={styles.media}
@@ -110,7 +112,20 @@ export function NewsroomBlock({ posts, block, theme, design }: Props) {
         linkHref={block.linkHref}
         theme={theme}
       />
-      {variant === "lead" ? (
+      {variant === "newspaper" ? (
+        <div className={styles.newspaper} data-studio-items>
+          {card(lead, "lead", true)}
+          {rest.length > 0 && <div className={styles.briefs}>{rest.slice(0, 3).map(post => card(post, "brief"))}</div>}
+          {rest.length > 3 && <div className={styles.followups}>{rest.slice(3).map(post => card(post, "story"))}</div>}
+        </div>
+      ) : variant === "portal" ? (
+        <div className={styles.portal} data-studio-items>
+          <div className={styles.cover}>{card(lead, "lead", true)}
+            {rest.length > 6 && <div className={styles.followups}>{rest.slice(6).map(post => card(post, "story"))}</div>}
+          </div>
+          {rest.length > 0 && <div className={styles.headlines}>{rest.slice(0, 6).map(post => card(post, "compact"))}</div>}
+        </div>
+      ) : variant === "lead" ? (
         <div className={styles.front} data-studio-items>
           <div className={styles.centre}>
             {card(lead, "lead", true)}

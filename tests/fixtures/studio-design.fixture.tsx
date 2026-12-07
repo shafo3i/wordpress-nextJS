@@ -201,8 +201,8 @@ function Fixture({
                 dict={theme.dict}
                 isEditor={mode !== "button-public"}
               />
-            ) : mode === "newsroom" ? (
-              <NewsroomBlock posts={posts} block={element.settings.blockConfig!} theme={theme} />
+            ) : ["newsroom", "newspaper", "portal"].includes(mode) ? (
+              <NewsroomBlock posts={posts} block={{ ...element.settings.blockConfig!, ...(mode === "newspaper" ? { displayStyle: "newsroom_newspaper" as const } : mode === "portal" ? { displayStyle: "newsroom_portal" as const } : {}) }} theme={theme} design={element.settings.design} />
             ) : mode === "collection" ? (
               <EditorialCollectionBlock posts={posts} block={element.settings.blockConfig!} theme={theme} />
             ) : mode === "broadsheet" ? (

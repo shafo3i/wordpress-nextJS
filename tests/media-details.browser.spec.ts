@@ -3,6 +3,43 @@ import { build } from "esbuild"
 import en from "../templates/language/en.json" with { type: "json" }
 import ar from "../templates/language/ar.json" with { type: "json" }
 let bundle: string
+test("picker upload retains the post draft and selects the uploaded image", async ({ page }) => {
+  const errors: string[] = []
+  page.on("pageerror", error => errors.push(error.message))
+  const result = await build({
+    stdin: { resolveDir: process.cwd(), loader: "tsx", contents: `
+      import React,{useState} from 'react';import {createRoot} from 'react-dom/client';
+      import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
+      import {MediaSelectModal} from './components/admin/media-select-modal';
+      import dict from './templates/language/en.json';
+      function App(){const [open,setOpen]=useState(true),[image,setImage]=useState('');return <form onSubmit={e=>{e.preventDefault();window.submitted=true}}><input aria-label="Draft title" defaultValue="Unsaved story"/><output>{image}</output><MediaSelectModal isOpen={open} onClose={()=>setOpen(false)} onSelect={item=>setImage(String(item.id))} dict={dict}/></form>}
+      createRoot(document.getElementById('root')).render(<QueryClientProvider client={new QueryClient()}><App/></QueryClientProvider>);
+    ` }, bundle: true, write: false, platform: "browser", format: "iife",
+    plugins: [{ name: "picker-actions", setup(builder) {
+      builder.onResolve({ filter: /^@\/app\/\(admin\)\/admincp\/media\/actions$/ }, () => ({ path: "actions", namespace: "picker" }))
+      builder.onLoad({ filter: /.*/, namespace: "picker" }, () => ({ loader: "js", contents: `
+        const item={id:12,title:'Uploaded photo',filename:'photo.png',url:'/uploads/photo.png',mimeType:'image/png',uploadedAt:'2026-12-07'};
+        let uploaded=false;
+        export async function uploadMediaAction(){throw Error('Route-refreshing action must not be used')}
+        export async function uploadMediaForPickerAction(){uploaded=true;return {success:true,items:[item]}}
+        export async function fetchMediaItemsAction(){return {success:true,data:{items:uploaded?[item]:[],total:uploaded?1:0,totalPages:1}}}
+        export async function fetchMediaItemAction(){return {success:true,item}}
+        export async function updateMediaAction(){return {success:true,item}}
+      ` }))
+    } }],
+  })
+  await page.setContent('<html lang="en"><body><div id="root"></div></body></html>')
+  await page.addScriptTag({ content: result.outputFiles[0].text })
+  await page.getByRole("button", { name: en["admin.menu.add_new_media"], exact: true }).click()
+  await page.locator('input[type="file"]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from([137, 80, 78, 71]) })
+  await expect.poll(async () => ({ errors, dialog: await page.getByRole("dialog").count() })).toEqual({ errors: [], dialog: 1 })
+  await expect(page.getByRole("button", { name: en["admin.media.select"], exact: true })).toBeEnabled()
+  await page.getByRole("button", { name: en["admin.media.select"], exact: true }).click()
+  await expect(page.locator("output")).toHaveText("12")
+  await expect(page.getByLabel("Draft title")).toHaveValue("Unsaved story")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  expect(await page.evaluate(() => (window as unknown as { submitted?: boolean }).submitted)).toBeUndefined()
+})
 test.beforeAll(async () => {
   const result = await build({
     entryPoints: ["tests/fixtures/media-details.fixture.tsx"],

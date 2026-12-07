@@ -1,6 +1,6 @@
 # Security header status
 
-Updated 3 December 2026. Production nonce CSP is **enforced**. Trusted Types has a separate **report-only migration policy**, not enforcement. These headers do not replace sanitization or authorization and this is not a whole-site security clearance.
+Updated 4 December 2026. Production nonce CSP is **enforced**. Trusted Types has a separate **report-only migration policy**, not enforcement. These headers do not replace sanitization or authorization and this is not a whole-site security clearance.
 
 For each page response the proxy generates a cryptographically random 128-bit nonce, replaces caller-supplied nonce/CSP request headers, and supplies matching internal request CSP plus `x-nonce` to Next's renderer. Production sends `Content-Security-Policy`; development keeps the script policy report-only. `next.config.ts` retains the baseline security headers and the separate enforced upload sandbox.
 
@@ -14,7 +14,7 @@ Nonce-bearing documents use `Cache-Control: private, no-store, max-age=0`; do no
 - Browser checks verify matching scripts run, unapproved inline scripts are reported without being blocked, same-origin previews work, and validation does not need eval.
 - An isolated production Next.js 16.4.1 fixture using the real proxy and theme provider verified all framework/application script nonces and hydration on public, login, admin, Studio and preview paths without the CMS database. It is not a complete production CMS workflow test.
 
-## Deployment review before enforcement
+## Deployment review and remaining Trusted Types enforcement
 
 After deployment, load public pages, articles, authentication, admin and Studio; test navigation, editor saves, uploads, preview frames, videos, selected S3 media and enabled analytics. Review browser CSP messages and the bounded `/api/security/csp-report` diagnostics. Reports are untrusted diagnostics, not proof of an attack; log summaries deliberately omit script contents, URLs and tokens.
 
@@ -51,3 +51,20 @@ The actual self-hosted TinyMCE 8.9.3 assets reproduce the deployed reports: raw 
 Adding `data-tt-policy-suffix` to the TinyMCE script did not resolve the collision in reproduction: the bundled library creates further sanitizer instances during later parsing. Do not deploy that unverified workaround, enable a global pass-through policy, or enable Trusted Types globally on this evidence. TinyMCE's parser/UI integration and application HTML sinks still require a compatible implementation before enforcement. The policy allowlist and enforced CSP have not been relaxed.
 
 Editable styles still use style `unsafe-inline`; narrowing that policy and external media origins requires separate compatibility work. HSTS preload registration and deployed verification remain operational tasks.
+
+## Next-session handover (4 December 2026)
+
+Security is **not declared complete**. TinyMCE is not the only outstanding item. Keep changes scoped and work through the following order:
+
+1. **Trusted Types compatibility:** reproduce the known TinyMCE parser/UI sinks and DOMPurify policy collision. Verify the remaining Next.js script-loading, JSON-LD and enabled analytics paths. Preserve sanitization and enforced nonce CSP; do not add a pass-through default policy, global `allow-duplicates`, script `unsafe-inline` or production `unsafe-eval`. Ask before replacing/upgrading the editor or expanding architecture. Enable global Trusted Types enforcement only after representative real CMS workflows pass under enforcement.
+2. **CSP tightening:** review the inline CSS required by Studio, Customizer and TinyMCE before narrowing `style-src`. Inventory actual local/S3 images, video/audio and embed providers before restricting broad HTTPS media origins. Keep legitimate uploads, Wasabi media, approved embeds and editable styles working. These are open compatibility tasks, not grounds for claiming a demonstrated exploit.
+3. **Deployed verification:** on `https://jubrakanews.hookbase.dev`, inspect actual response headers and test Arabic/English public pages, login/logout, editor roles, saves/autosaves, private post Preview, uploads, Studio, navigation, video and enabled plugins/analytics. Distinguish enforced violations from report-only diagnostics and browser-extension messages. Local tests do not prove the deployed image or edge configuration is correct.
+4. **Final domain and HSTS:** repeat verification after switching to `https://jubrakanews.com`, including runtime URLs, redirects and HTTPS-only behavior. Headers follow the serving hostname; do not hardcode either domain. Sending `preload` does not register the domain. Before a separate preload submission, verify eligibility and HTTPS coverage for the final hostname and its descendants. No registration is recorded as completed.
+5. **Final application security recheck:** revisit previously reviewed admin modules and public output after subsequent feature changes. Verify server-side authorization and role restrictions, input validation and context-specific sanitization, sensitive-operation rate limits and failure handling, secrets exposure, and dependency findings. Record evidence and unresolved limitations rather than treating earlier module reviews as a permanent clearance.
+
+### Latest completed work and evidence
+
+- Article/page and Studio HTML/SVG boundaries use named sanitizing Trusted Types policies; isolated browser tests passed with enforcement, including rejection of raw HTML strings. Global Trusted Types remains report-only because application-wide compatibility has not been established.
+- Post Preview no longer opens a draft's public permalink. It saves the current editor snapshot through the existing authenticated autosave endpoint and renders only the signed-in editor's recovery data with the real article template. Published content is not changed by preview, views are not counted, and the preview is noindex/private/no-store. Pages preview is unchanged. See `docs/POST-RECOVERY-AND-SHARING.md`.
+- Latest local preview validation: 1,340 unit tests passed (19 skipped); the editor browser regression suite passed, followed by four focused preview scenarios covering new drafts, existing drafts, published edits and save failure. TypeScript and targeted lint passed. No production verification of this latest preview change is recorded here.
+- No new table, migration, seed, security-policy relaxation or deployment was performed for the preview fix.

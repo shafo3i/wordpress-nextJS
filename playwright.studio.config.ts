@@ -38,6 +38,7 @@ export default defineConfig({
     "settings-identity.browser.spec.ts",
     "ticker-interaction.browser.spec.ts",
     "studio-design.browser.spec.ts",
+    "studio-template-library.browser.spec.ts",
     "admin-runtime.browser.spec.ts",
     "studio-security.browser.spec.ts",
     "studio-content.browser.spec.ts",

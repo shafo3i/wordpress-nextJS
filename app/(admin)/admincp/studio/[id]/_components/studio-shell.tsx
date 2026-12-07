@@ -2,12 +2,12 @@
 import { StudioDesignViewport } from "@/components/site/studio/studio-design"
 
 import { useState } from "react"
+import { studioPagePath } from "@/lib/studio/urls"
 import { useRouter } from "next/navigation"
 import {
   AlertCircle,
   CheckCircle2,
   Folder,
-  LayoutTemplate,
   Plus,
   Sparkles,
   X,
@@ -30,6 +30,7 @@ import { SiteHeader } from "@/components/site/header/site-header"
 import { SiteFooter } from "@/components/site/footer/site-footer"
 import { StudioRenderer } from "@/components/site/studio/studio-renderer"
 import { StudioTopBar } from "./studio-top-bar"
+import { StudioTemplateLibrary } from "./studio-template-library"
 import { StudioLeftPanel } from "./studio-left-panel"
 import { StudioStructurePanel } from "./studio-structure-panel"
 import { saveStudioDocumentAction } from "../action"
@@ -153,9 +154,10 @@ export function StudioShell({
     setShowPresetPicker(false)
   }
   const handleInsertStarterTemplate = (
-    id: Parameters<typeof editor.insertTemplate>[0]
+    id: Parameters<typeof editor.insertTemplate>[0],
+    options?: Parameters<typeof editor.insertTemplate>[1]
   ) => {
-    editor.insertTemplate(id)
+    editor.insertTemplate(id, options)
     setShowTemplatesModal(false)
   }
 
@@ -199,6 +201,7 @@ export function StudioShell({
         pageId={pageId}
         pageTitle={pageTitle}
         pageSlug={initialSlug}
+        livePageUrl={studioPagePath(initialSlug, pageLocale || activeLocale, theme.defaultLocale || activeLocale, isFrontPage)}
         pageStatus={pageStatus}
         pageTemplate={pageTemplate}
         isFrontPage={isFrontPage}
@@ -432,67 +435,8 @@ export function StudioShell({
 
       {/* Starter Templates Library Modal */}
       {showTemplatesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-2xl overflow-hidden rounded-lg bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <LayoutTemplate className="size-4 text-blue-600" />
-                <h3 className="text-sm font-bold text-slate-900">
-                  {dict?.["admin.studio.templates_library"]}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowTemplatesModal(false)}
-                className="text-slate-400 hover:text-slate-700"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
-              {(
-                [
-                  { id: "category_columns", titleKey: "admin.studio.template.category_columns", descKey: "admin.studio.template.category_columns_desc" },
-                  {
-                    id: "magazine_home",
-                    titleKey: "admin.studio.template.magazine_home",
-                    descKey: "admin.studio.template.magazine_home_desc",
-                  },
-                  {
-                    id: "broadsheet_home",
-                    titleKey: "admin.studio.template.broadsheet_home",
-                    descKey: "admin.studio.template.broadsheet_home_desc",
-                  },
-                  {
-                    id: "editorial_portal",
-                    titleKey: "admin.studio.template.editorial_portal",
-                    descKey: "admin.studio.template.editorial_portal_desc",
-                  },
-                  {
-                    id: "landing_showcase",
-                    titleKey: "admin.studio.template.landing_showcase",
-                    descKey: "admin.studio.template.landing_showcase_desc",
-                  },
-                ] as const
-              ).map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => handleInsertStarterTemplate(tpl.id)}
-                  className="flex flex-col items-start rounded-lg border border-slate-200 p-4 text-start transition-all hover:border-blue-600 hover:bg-blue-50/40"
-                >
-                  <span className="text-sm font-bold text-slate-900">
-                    {dict?.[tpl.titleKey]}
-                  </span>
-                  <span className="mt-1 text-xs text-slate-500">
-                    {dict?.[tpl.descKey]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <StudioTemplateLibrary categories={categories} locale={activeLocale} dict={dict} direction={direction}
+          onClose={() => setShowTemplatesModal(false)} onInsert={handleInsertStarterTemplate} />
       )}
 
       {/* Page Settings Modal */}

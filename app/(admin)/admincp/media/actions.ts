@@ -21,6 +21,13 @@ export async function fetchMediaItemsAction(params: { type?: string; month?: str
   catch (error) { return { success: false, error: await failure(error) }; }
 }
 export async function uploadMediaAction(formData: FormData): Promise<{ success: boolean; items?: MediaItem[]; error?: string; warning?: string }> {
+  return uploadMedia(formData, true);
+}
+// The picker refreshes its query cache; route revalidation can remount an unsaved editor.
+export async function uploadMediaForPickerAction(formData: FormData): Promise<{ success: boolean; items?: MediaItem[]; error?: string; warning?: string }> {
+  return uploadMedia(formData, false);
+}
+async function uploadMedia(formData: FormData, refreshLibrary: boolean): Promise<{ success: boolean; items?: MediaItem[]; error?: string; warning?: string }> {
   const session = await verifyPostEditor();
   const uploaded: MediaItem[] = [];
   try {
@@ -35,10 +42,10 @@ export async function uploadMediaAction(formData: FormData): Promise<{ success: 
       validateMediaUpload(file.name, file.type, bytes); pending.push({ file, bytes });
     }
     for (const { file, bytes } of pending) uploaded.push(destination === "local" ? await uploadMediaFile(bytes, file.name, file.type, session.user.id) : await uploadMediaFile(bytes, file.name, file.type, session.user.id, undefined, destination));
-    revalidatePath("/admincp/media"); return { success: true, items: uploaded };
+    if (refreshLibrary) revalidatePath("/admincp/media"); return { success: true, items: uploaded };
   } catch (error) {
     unstable_rethrow(error);
-    if (uploaded.length) { revalidatePath("/admincp/media"); return { success: true, items: uploaded, warning: await message("admin.media.partial_upload") }; }
+    if (uploaded.length) { if (refreshLibrary) revalidatePath("/admincp/media"); return { success: true, items: uploaded, warning: await message("admin.media.partial_upload") }; }
     return { success: false, error: await failure(error) };
   }
 }

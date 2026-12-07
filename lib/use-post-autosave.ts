@@ -265,6 +265,32 @@ export function usePostAutosave({
     sourceModified,
     documentKey,
     version,
+    saveForPreview: async () => {
+      if (!enabled || !loaded || manualPaused.current || recoveryPending.current) return false
+      manualPaused.current = true
+      try {
+        await pendingWrite.current?.catch(() => undefined)
+        const captured = postEditorSnapshotSchema.parse(capture())
+        pendingWrite.current = mutateAsync({
+          ownerId, documentKey, baseModified: sourceModified.current,
+          expectedVersion: version.current, snapshot: captured,
+        })
+        const record = await pendingWrite.current
+        version.current = record.version
+        sourceModified.current = record.baseModified
+        lastRemote.current = JSON.stringify(captured)
+        setSavedAt(record.savedAt)
+        setDraftPostId(record.draftPostId)
+        setStatus(record.draftPostId ? "draft_saved" : "saved")
+        return true
+      } catch {
+        setStatus("unavailable")
+        return false
+      } finally {
+        pendingWrite.current = null
+        manualPaused.current = false
+      }
+    },
     restore: () => {
       if (candidate) {
         onRestore(candidate.snapshot)

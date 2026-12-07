@@ -63,6 +63,7 @@ export default async function EditPagePage({ params }: EditPageProps) {
           action={updatePageAction}
           postId={page.id}
           initialTitle={page.title}
+          initialSlug={page.slug}
           initialContent={page.content}
           initialExcerpt={page.excerpt}
           initialFeaturedImageId={page.featuredImageId}

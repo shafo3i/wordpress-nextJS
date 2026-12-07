@@ -5,6 +5,8 @@ export type BlockDisplayStyle =
   | "newsroom_lead"
   | "newsroom_category"
   | "newsroom_strip"
+  | "newsroom_newspaper"
+  | "newsroom_portal"
   | "lead_story_grid"
   | "headlines_grid"
   | "compact_posts"

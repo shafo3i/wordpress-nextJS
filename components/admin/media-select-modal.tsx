@@ -16,7 +16,7 @@ import {
   Video,
 } from "lucide-react";
 import type { MediaItem } from "@/services/media.service";
-import { fetchMediaItemsAction, uploadMediaAction } from "@/app/(admin)/admincp/media/actions";
+import { fetchMediaItemsAction, uploadMediaForPickerAction } from "@/app/(admin)/admincp/media/actions";
 import { MAX_MEDIA_UPLOAD_BYTES } from "@/lib/media-upload";
 import { MediaUploadDestination } from "./media-upload-destination";
 
@@ -88,7 +88,7 @@ export function MediaSelectModal({
         formData.append("file", files[i]);
       }
 
-      const res = await uploadMediaAction(formData);
+      const res = await uploadMediaForPickerAction(formData);
       if (res.success && res.items && res.items.length > 0) {
         if (res.warning) setUploadError(res.warning);
         const first = res.items[0];

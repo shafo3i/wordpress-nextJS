@@ -11,6 +11,30 @@ declare global {
 }
 const renderWarnings = new WeakMap<Page, string[]>()
 
+test("newspaper and portal layouts remain editable, responsive and free of duplicate stories", async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1500, height: 1000 })
+  for (const rtl of [false, true]) for (const mode of ["newspaper", "portal"]) {
+    const dict = rtl ? ar : en
+    await page.evaluate(({mode, rtl}) => window.StudioDesignFixture.render(mode, rtl, 900, true, undefined, 10), {mode, rtl})
+    const stories = page.locator("#preview [data-newsroom-story]")
+    await expect(stories).toHaveCount(10)
+    expect(new Set(await stories.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-newsroom-story")))).size).toBe(10)
+    await page.locator("#inspector details").evaluateAll(nodes => nodes.forEach(node => (node as HTMLDetailsElement).open = true))
+    await page.getByLabel(dict["admin.studio.design.titleHoverStyle"], { exact: true }).selectOption("underline")
+    const title = page.locator("#preview [data-studio-title]").first()
+    await title.hover()
+    await expect(title).toHaveCSS("text-decoration-line", "underline")
+    await page.getByLabel(dict["admin.studio.design.postDividers"], { exact: true }).selectOption("false")
+    await expect(page.locator('#preview [data-studio-divider="top"]').first()).toHaveCSS("border-top-width", "0px")
+    await page.evaluate(({mode, rtl}) => window.StudioDesignFixture.render(mode, rtl, 330, true, undefined, 2), {mode, rtl})
+    await expect(stories).toHaveCount(2)
+    const overflow = await page.locator("#preview").evaluate(node => node.scrollWidth > node.clientWidth + 1)
+    expect(overflow).toBe(false)
+    expect(renderWarnings.get(page)).toEqual([])
+  }
+})
+
 test("news image controls change ratio, fit and position and survive saving", async ({ page }) => {
   test.setTimeout(60000)
   for (const rtl of [false, true]) {

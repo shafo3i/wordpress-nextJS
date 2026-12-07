@@ -13,6 +13,7 @@ export function MetaBoxPublish({
   onTrash,
   isSaving = false,
   dict,
+  onPreview,
   previewUrl,
 }: {
   status: string;
@@ -24,6 +25,7 @@ export function MetaBoxPublish({
   onTrash?: () => void;
   isSaving?: boolean;
   dict?: Record<string, string>;
+  onPreview?: () => void;
   previewUrl?: string;
 }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -76,11 +78,8 @@ export function MetaBoxPublish({
             </button>
             <button
               className="rounded-[3px] border border-[#2271b1] bg-[#f6f7f7] px-3 py-1 text-xs font-normal text-[#2271b1] hover:border-[#0a4b78] hover:bg-[#f0f0f1] hover:text-[#0a4b78]"
-              onClick={() => {
-                if (previewUrl) {
-                  window.open(previewUrl, "_blank");
-                }
-              }}
+              onClick={onPreview || (() => { if (previewUrl) window.open(previewUrl, "_blank", "noopener") })}
+              disabled={isSaving || (!onPreview && !previewUrl)}
               type="button"
             >
               {dict?.["admin.editor.preview"] || "Preview"}

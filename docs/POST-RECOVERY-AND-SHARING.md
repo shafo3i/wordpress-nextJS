@@ -28,6 +28,12 @@ Browser copies belong to the current browser and account. Server copies require 
 
 ## Release and validation
 
+### Private post preview (4 December 2026)
+
+The Posts editor's Preview button immediately saves its current snapshot through the existing authenticated autosave endpoint, then opens `/editor-preview?document=...`. New and existing drafts use the normal draft autosave behavior; published posts receive a private recovery copy without changing the published article. A failed save closes the preview tab and retains editor content.
+
+The preview validates the document key and reads only the signed-in admin/editor's recovery record. It uses the article template, active theme, selected featured media, content filters, sidebar and footer widgets. It is dynamically rendered with the existing private/no-store CSP headers, marked noindex, and does not count article views. It does not make public permalink queries return drafts. Pages preview is unchanged.
+
 No database migration or seed is required. Deploy the code and sign in again if necessary.
 
 Tests live under tests/. Validation includes session renewal/expiry, sharing links, authorization and origin checks, failed-save recovery, Arabic and English editor recovery, account changes, and concurrent writes. PostgreSQL integration tests use connection-local temporary tables and do not modify real posts or accounts. Production webpack build, TypeScript and targeted lint checks passed.

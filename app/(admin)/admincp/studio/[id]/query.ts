@@ -11,6 +11,7 @@ import {
 } from "@/services/language.service"
 import { getAvailableWidgets, getAllWidgetAreas } from "@/lib/widgets/db"
 import { verifyAdminOrEditor } from "@/lib/authMIddleware"
+import { prepareStudioPageDocument } from "@/lib/studio/page-entry"
 
 export async function getStudioEditorData(
   id: string,
@@ -21,6 +22,7 @@ export async function getStudioEditorData(
   if (!pageResult) return null
 
   const { page } = pageResult
+  page.studioData = prepareStudioPageDocument(page.studioData, page.content)
   const [languages, defaultLanguage] = await Promise.all([
     getActiveLanguages(),
     getDefaultLanguage(),

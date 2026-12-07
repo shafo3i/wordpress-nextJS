@@ -183,10 +183,10 @@ export function createStudioEditorStore(
       const element = createStudioContainerFromPreset(preset)
       commitElements([...state.present.document.elements, element], element.id)
     },
-    insertTemplate: (id: Parameters<typeof createStarterTemplateElements>[0]) =>
+    insertTemplate: (id: Parameters<typeof createStarterTemplateElements>[0], options?: Parameters<typeof createStarterTemplateElements>[1]) =>
       commitElements([
         ...state.present.document.elements,
-        ...createStarterTemplateElements(id),
+        ...createStarterTemplateElements(id, options),
       ]),
     save: async (
       pageId: string,

@@ -454,6 +454,8 @@ export function StudioEditorialControls({
                       { id: "newsroom_category", renderIcon: (active: boolean) => <LeadSideListWireframe active={active} className="h-5 w-8" /> },
                       { id: "category_column", renderIcon: (active: boolean) => <LeadSideListWireframe active={active} className="h-5 w-8" /> },
                       { id: "newsroom_strip", renderIcon: (active: boolean) => <Grid4Wireframe active={active} className="h-5 w-8" /> },
+                      { id: "newsroom_newspaper", renderIcon: (active: boolean) => <LeadRightSideListWireframe active={active} className="h-5 w-8" /> },
+                      { id: "newsroom_portal", renderIcon: (active: boolean) => <LeadSideListWireframe active={active} className="h-5 w-8" /> },
                       {
                         id: "headlines_grid",
                         renderIcon: (active: boolean) => (

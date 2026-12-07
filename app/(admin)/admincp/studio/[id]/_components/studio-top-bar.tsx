@@ -27,6 +27,7 @@ interface StudioTopBarProps {
   pageId: string
   pageTitle: string
   pageSlug: string
+  livePageUrl?: string
   pageStatus: string
   pageTemplate: StudioPageTemplate
   isFrontPage: boolean
@@ -57,6 +58,7 @@ export function StudioTopBar({
   pageId,
   pageTitle,
   pageSlug,
+  livePageUrl,
   isFrontPage,
   allPages,
   device,
@@ -133,7 +135,7 @@ export function StudioTopBar({
                 </Link>
                 <Link
                   onNavigate={handleNavigation}
-                  href={`/${pageSlug}`}
+                  href={livePageUrl || `/${pageSlug}`}
                   target="_blank"
                   className="flex items-center gap-2 px-3 py-2 hover:bg-[#2d2d33]"
                 >

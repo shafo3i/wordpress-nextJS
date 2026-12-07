@@ -1,4 +1,5 @@
 "use client"
+import { contentUrl } from "@/lib/seo/urls"
 
 import { useState, useTransition, useRef, useMemo, useCallback, useEffect } from "react"
 import { renderPostMedia } from "@/lib/post-content-media"
@@ -172,6 +173,7 @@ export function ClassicPostEditor({
   const [saveError, setSaveError] = useState("")
   const [lastSaved, setLastSaved] = useState("")
   const [isPending, startTransition] = useTransition()
+  const [isPreviewing, setIsPreviewing] = useState(false)
 
   const snapshot = useMemo(
     () => ({
@@ -724,11 +726,28 @@ export function ClassicPostEditor({
             isPostTypePage={postType === "page"}
             isFeatured={isFeatured}
             onFeaturedChange={setIsFeatured}
-            isSaving={isPending}
+            isSaving={isPending || isPreviewing}
             onStatusChange={setStatus}
             onTrash={onTrash}
             status={status}
-            previewUrl={postType === "page" ? `/${slug}` : `/posts/${slug}`}
+            previewUrl={postType === "page" ? contentUrl("", "page", slug, languageCode, languages.find(language => language.isDefault)?.code || languageCode) : undefined}
+            onPreview={postType === "post" ? async () => {
+              const preview = window.open("about:blank", "_blank")
+              if (!preview) return
+              preview.opener = null
+              setIsPreviewing(true)
+              try {
+                if (await autosave.saveForPreview()) {
+                  setSaveError("")
+                  preview.location.href = `/editor-preview?document=${encodeURIComponent(autosave.documentKey)}`
+                } else {
+                  preview.close()
+                  setSaveError(dict["admin.editor.save_failed"] || "")
+                }
+              } finally {
+                setIsPreviewing(false)
+              }
+            } : undefined}
           />
 
           {languages && languages.length > 0 && (

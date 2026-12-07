@@ -478,7 +478,10 @@ export function BlockWireframeIcon({
       return <Broadsheet3ColWireframe className={className} active={active} />;
     case "category_column":
     case "newsroom_category":
+    case "newsroom_portal":
       return <LeadSideListWireframe className={className} active={active} />;
+    case "newsroom_newspaper":
+      return <LeadRightSideListWireframe className={className} active={active} />;
     case "newsroom_strip":
       return <Grid4Wireframe className={className} active={active} />;
     case "headline_cover":

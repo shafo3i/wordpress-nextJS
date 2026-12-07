@@ -281,14 +281,41 @@ export function createStarterTemplateElements(
     | "editorial_portal"
     | "landing_showcase"
     | "category_columns"
+    | "newspaper_home"
+    | "news_portal",
+  options: { categories?: string[]; locale?: string } = {}
 ): StudioElement[] {
+  if (templateId === "newspaper_home" || templateId === "news_portal") {
+    const block = (slot: number, lead = false) => {
+      const category = options.categories?.[slot] || ""
+      const widget = createStudioElement(lead ? "block_newsroom" : "block_category_column")
+      widget.settings.blockConfig = {
+        ...widget.settings.blockConfig!, categorySlug: lead ? category || "all" : category,
+        contentLocale: options.locale, showCategoryLink: true,
+        displayStyle: lead ? (templateId === "newspaper_home" ? "newsroom_newspaper" : "newsroom_portal") : "category_column",
+        postCount: lead ? (templateId === "newspaper_home" ? 7 : 10) : 5,
+        showDate: false, showAuthor: false, showCategory: false, showExcerpt: lead,
+      }
+      widget.settings.design = { cardBorders: false, postDividers: true, sectionTitleBorder: true, titleHoverStyle: "underline", cardRadius: { topLeft: 0, topRight: 0, bottomLeft: 0, bottomRight: 0 }, imageRadius: { topLeft: 0, topRight: 0, bottomLeft: 0, bottomRight: 0 } }
+      return widget
+    }
+    const main = createStudioContainerFromPreset("66_33")
+    main.elements[0].settings.widthPercent = 75
+    main.elements[1].settings.widthPercent = 25
+    main.elements[0].elements.push(block(0, true))
+    main.elements[1].elements.push(block(1))
+    const categories = createStudioContainerFromPreset("33_33_33")
+    categories.elements.forEach((column, index) => column.elements.push(block(index + 2)))
+    return [main, categories]
+  }
   if (templateId === "category_columns") {
     const section = createStudioContainerFromPreset("25_25_25_25")
-    for (const column of section.elements) {
+    for (const [index, column] of section.elements.entries()) {
       const widget = createStudioElement("block_category_column")
       widget.settings.blockConfig = {
         ...widget.settings.blockConfig!, displayStyle: "category_column",
-        categorySlug: "", postCount: 5, showAuthor: false, showExcerpt: false,
+        categorySlug: options.categories?.[index] || "", contentLocale: options.locale,
+        showCategoryLink: true, postCount: 5, showAuthor: false, showExcerpt: false,
       }
       column.elements.push(widget)
     }
@@ -307,7 +334,6 @@ export function createStarterTemplateElements(
     )
     splitSec.elements[1].elements.push(
       createStudioElement("block_trending"),
-      createStudioElement("widget_weather"),
       createStudioElement("block_newsletter")
     )
 
