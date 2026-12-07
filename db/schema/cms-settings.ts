@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { fundingEmailSchema } from "@/lib/funding-contact"
 
 const text = z.string().max(10000)
 const emptyOrEmail = z.union([z.literal(""), z.email()])
@@ -69,6 +70,7 @@ export const settingsPatchSchema = z
     blogdescription: z.string().max(1000),
     site_identity_translations: identityJson,
     admin_email: emptyOrEmail,
+    sponsorship_contact_email: fundingEmailSchema,
     siteurl: httpUrl,
     home: httpUrl,
     users_can_register: z.enum(["0", "1"]),

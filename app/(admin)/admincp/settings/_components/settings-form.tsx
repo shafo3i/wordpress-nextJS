@@ -289,6 +289,17 @@ export function SettingsForm({
 
               {/* Site URL */}
               <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_1fr]">
+                <label htmlFor="sponsorship_contact_email" className="text-[13px] font-semibold text-[#1d2327]">
+                  {dict["admin.settings.sponsorship_contact_email"]}
+                </label>
+                <div>
+                  <input id="sponsorship_contact_email" type="email" value={settings.sponsorship_contact_email || ""}
+                    onChange={event => handleChange("sponsorship_contact_email", event.target.value)}
+                    className="h-[32px] w-full max-w-md rounded-[3px] border border-[#8c8f94] bg-white px-2.5 text-[13px] text-[#2c3338]" />
+                  <p className="mt-1 text-[11px] text-[#646970]">{dict["admin.settings.sponsorship_contact_email_desc"]}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_1fr]">
                 <label
                   htmlFor="siteurl"
                   className="text-[13px] font-semibold text-[#1d2327]"
