@@ -38,6 +38,18 @@ test("pushes and PRs on both maintained branches run checks", () => {
   }
 })
 test("staging never falls back to production URLs or credentials", () => {
+  assert.equal(
+    evaluate(workflow.jobs.deploy.environment, {
+      github: { ref: "refs/heads/staging" },
+    }),
+    "staging"
+  )
+  assert.equal(
+    evaluate(workflow.jobs.deploy.environment, {
+      github: { ref: "refs/heads/main" },
+    }),
+    "production"
+  )
   const vars = {
     NEXT_PUBLIC_APP_URL: "https://production.test",
     STAGING_NEXT_PUBLIC_APP_URL: "https://staging.test",

@@ -119,6 +119,7 @@ jobs:
   deploy:
     needs: image
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
+    environment: ${{ github.ref == 'refs/heads/staging' && 'staging' || 'production' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

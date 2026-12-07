@@ -96,6 +96,8 @@ Configure these **GitHub repository Actions settings**:
 
 Use the webhook belonging to the correct Coolify resource and an HTTPS Coolify URL. Staging does not fall back to production settings if its credentials are missing. A missing webhook prevents automatic deployment but does not prevent an otherwise successful image publish.
 
+The deploy job binds to GitHub's `staging` or `production` environment. The staging secrets may be stored under **Settings → Environments → staging**, as well as at repository level. Existing production repository secrets remain usable. The build URL variables belong at repository level because the image job does not bind to a deployment environment.
+
 In **Coolify staging → Environment Variables**, set `APP_IMAGE=ghcr.io/shafo3i/wordpress-nextjs:staging`. Production retains its existing `:latest` default. Changing the Git branch alone does not change the image pulled by Compose. Wait for the staging image job to succeed before redeploying. Migration commands are available only after the new image is actually deployed.
 
 The Dockerfile pins the Node major to 24 and pnpm to 10.28.0, installs from the existing frozen lockfile, and runs `next build --webpack`. No project package versions are upgraded. The runtime contains the complete production dependency tree so Sharp/jsdom filesystem and native assets remain available, plus `.next`, `public`, templates and Next configuration. It runs Next's production request handler as a non-root user through `deploy/server.mjs`.
