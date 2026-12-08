@@ -112,6 +112,14 @@ The deploy job binds to GitHub's `staging` or `production` environment. The stag
 
 In **Coolify staging → Environment Variables**, set `APP_IMAGE=ghcr.io/shafo3i/wordpress-nextjs:staging`. Production retains its existing `:latest` default. Changing the Git branch alone does not change the image pulled by Compose. Wait for the staging image job to succeed before redeploying. Migration commands are available only after the new image is actually deployed.
 
+### Isolate staging's PgBouncer hostname without changing production
+
+When both resources join the predefined Docker network, naming both services `pgbouncer` can make that name resolve to both containers. Use `/compose.staging.ghcr.yaml` **only on the staging resource**. It renames staging's service and dependency to `pgbouncer-staging` and defaults to the staging image. Production stays on `/compose.ghcr.yaml`, unchanged.
+
+In staging's existing `APP_DATABASE_URL`, change **only** the hostname from `pgbouncer` to `pgbouncer-staging`, retaining its staging username, password, port 6432 and database name. Reload Compose and redeploy staging. Do not change production credentials, Redis, database contents or uploads storage. Verify the old staging `pgbouncer-RESOURCE-...` container has been removed by the redeployment; an orphan must not remain attached advertising `pgbouncer`. Remove only an identified old staging container if required, never the production container or a volume.
+
+After deployment, from the staging app terminal, resolve `pgbouncer-staging` and verify a query using the app's connection. The shared `pgbouncer` name should no longer include the old staging pool. No migration, database reset or seed is required.
+
 The Dockerfile pins the Node major to 24 and pnpm to 10.28.0, installs from the existing frozen lockfile, and runs `next build --webpack`. No project package versions are upgraded. The runtime contains the complete production dependency tree so Sharp/jsdom filesystem and native assets remain available, plus `.next`, `public`, templates and Next configuration. It runs Next's production request handler as a non-root user through `deploy/server.mjs`.
 
 The Docker runtime handles `/uploads` before passing other requests to Next. This serves media created after startup without depending on Next's startup snapshot of public assets. It supports HEAD and byte-range requests, blocks dotfiles/quarantine paths, disallows executable/active file types such as HTML and SVG, and rejects paths or symlinks escaping the uploads volume. No changes to the upload database schema or admin workflow are required.

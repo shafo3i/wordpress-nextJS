@@ -11,6 +11,31 @@ const workflow = yaml.load(
 const evaluate = (expression, context) =>
   runInNewContext(expression.replace(/^\$\{\{\s*|\s*\}\}$/g, ""), context)
 
+test("staging compose removes the shared production PgBouncer service alias", async () => {
+  const production = yaml.load(await readFile("compose.ghcr.yaml", "utf8"))
+  const staging = yaml.load(await readFile("compose.staging.ghcr.yaml", "utf8"))
+  assert.ok(production.services.pgbouncer)
+  assert.ok(!staging.services.pgbouncer)
+  assert.ok(staging.services["pgbouncer-staging"])
+  assert.deepEqual(
+    staging.services["pgbouncer-staging"],
+    production.services.pgbouncer
+  )
+  assert.ok(staging.services.app.image.endsWith(":staging}"))
+  assert.deepEqual(staging.services.app.depends_on, {
+    "pgbouncer-staging": { condition: "service_healthy" },
+  })
+  assert.deepEqual(staging.volumes, production.volumes)
+  assert.deepEqual(
+    staging.services.app.volumes,
+    production.services.app.volumes
+  )
+  assert.equal(
+    staging.services.app.environment.REDIS_URL,
+    production.services.app.environment.REDIS_URL
+  )
+})
+
 test("pushes and PRs on both maintained branches run checks", () => {
   assert.deepEqual(workflow.on.push.branches, ["main", "staging"])
   assert.deepEqual(workflow.on.pull_request.branches, ["main", "staging"])
