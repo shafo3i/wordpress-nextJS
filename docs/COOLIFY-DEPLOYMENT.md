@@ -81,6 +81,18 @@ For maintainers: `deploy/migrations/20261207220000_current_schema/migration.sql`
 
 The accompanying snapshot supports future generation with `pnpm exec drizzle-kit generate --dialect postgresql --schema ./db/schema/index.ts --out ./deploy/migrations`. Review the generated SQL before packaging it; the server guard deliberately refuses unsupported operations. `pnpm test:migrations` tests the safety controls without database access. Set `TEST_MIGRATION_DOCKER=1` to additionally test initialisation, repeat runs and rollback in a disposable local PostgreSQL container; that test never uses a configured staging/production URL.
 
+## Create the first administrator manually
+
+After migrating an empty installation, open **Coolify → Terminal → app** in an image containing `deploy/create-admin.mjs`:
+
+```sh
+node deploy/create-admin.mjs --apply --expect-host YOUR_DATABASE_HOST --expect-database YOUR_DATABASE_NAME
+```
+
+The command uses the separately configured `MIGRATION_DATABASE_URL`, displays its target and prompts interactively for your name, email and a matching password of 16–128 characters. Password entry is hidden; do not paste passwords into command arguments or chat. There are no default credentials. It requires an interactive terminal and refuses to run if any user already exists. It never resets passwords, promotes an existing account or changes production users. The initial user and Better Auth credential account are inserted transactionally with a standard Better Auth password hash. The server operator explicitly provisions this first email as verified so setup does not depend on SMTP. Configure SMTP and MFA after signing in at `/cms-login`; subsequent users use the normal administrator-controlled workflow.
+
+This command never runs during deployment, migration, builds or app startup. The older source-only `scripts/create-admin.ts` is not the server setup command and must not be used as an account recovery shortcut.
+
 ## Image contents and build
 
 ### Staging and production releases

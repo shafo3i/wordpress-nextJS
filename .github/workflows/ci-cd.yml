@@ -49,6 +49,8 @@ jobs:
         run: pnpm test:migrations
       - name: Staging and production workflow isolation tests
         run: node --test tests/node/deploy/workflow.test.mjs
+      - name: First-administrator setup safety tests
+        run: node --test tests/node/deploy/create-admin.test.mjs
       - name: Production dependency security audit
         run: pnpm audit --prod --audit-level=high
       - name: Install browser
@@ -114,7 +116,7 @@ jobs:
       - name: Verify published image includes the manual migration tool
         env:
           IMAGE: ${{ steps.release.outputs.image }}:sha-${{ github.sha }}
-        run: docker run --rm --entrypoint node "$IMAGE" --input-type=module -e "import {access} from 'node:fs/promises';await access('/app/deploy/migrate.mjs');await access('/app/deploy/migrations/20261207220000_current_schema/migration.sql');"
+        run: docker run --rm --entrypoint node "$IMAGE" --input-type=module -e "import {access} from 'node:fs/promises';await access('/app/deploy/migrate.mjs');await access('/app/deploy/create-admin.mjs');await access('/app/deploy/migrations/20261207220000_current_schema/migration.sql');"
 
   deploy:
     needs: image

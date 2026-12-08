@@ -12,6 +12,8 @@ import { drizzle } from "drizzle-orm/node-postgres"
 import { migrate } from "drizzle-orm/node-postgres/migrator"
 import { readMigrationFiles } from "drizzle-orm/migrator"
 import { runMigration } from "../../../deploy/migrate.mjs"
+import { createFirstAdmin } from "../../../deploy/create-admin.mjs"
+import { verifyPassword } from "better-auth/crypto"
 
 // Explicitly opt in. Always creates its own local container; never uses DATABASE_URL.
 test(
@@ -87,6 +89,30 @@ test(
         null
       )
       await runMigration({ ...options, apply: true })
+      const initialAdmin = {
+        email: "owner@example.test",
+        name: "Owner",
+        password: "local-test-only-strong-password-739!",
+        confirmation: "local-test-only-strong-password-739!",
+      }
+      await createFirstAdmin(client, initialAdmin)
+      const adminRows = await client.query(
+        'SELECT u.role, u.email_verified, a.password FROM "user" u JOIN "account" a ON a.user_id = u.id WHERE u.email=$1 AND a.provider_id=$2',
+        [initialAdmin.email, "credential"]
+      )
+      assert.equal(adminRows.rows[0].role, "admin")
+      assert.equal(adminRows.rows[0].email_verified, true)
+      assert.equal(
+        await verifyPassword({
+          hash: adminRows.rows[0].password,
+          password: initialAdmin.password,
+        }),
+        true
+      )
+      await assert.rejects(
+        createFirstAdmin(client, initialAdmin),
+        /already contains accounts/
+      )
       await client.query(
         "INSERT INTO wp_options (option_name, option_value) VALUES ($1, $2)",
         ["migration_test_sentinel", "preserve me"]
