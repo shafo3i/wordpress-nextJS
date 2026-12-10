@@ -16,7 +16,7 @@ function database(values: (string | null)[]) {
   }))
   return { database: { select } as unknown as DB, select }
 }
-it("preserves old placements without requiring plugin activation or writing on read", async () => {
+it("reads only core settings and never falls back to old plugin placements", async () => {
   const h = database([
     null,
     JSON.stringify({
@@ -27,10 +27,11 @@ it("preserves old placements without requiring plugin activation or writing on r
     }),
   ])
   expect(await getAdsSettings(h.database)).toEqual({
-    enabled: false,
-    beforeAdId: "1",
-    afterAdId: "2",
+    enabled: true,
+    beforeAdId: "",
+    afterAdId: "",
   })
+  expect(h.select).toHaveBeenCalledTimes(1)
 })
 it("prefers core settings and does not resurrect disabled or corrupt settings", async () => {
   const h = database([

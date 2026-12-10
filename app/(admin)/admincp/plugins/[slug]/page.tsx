@@ -1,5 +1,5 @@
 import { pluginSlugSchema } from "@/db/schema/cms-plugins"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 import {
   AdminShell,
   getAdminLanguageContext,
@@ -25,7 +25,6 @@ export default async function PluginSettingsPage({
   const session = await verifyAdminOrEditor()
 
   const { slug } = await params
-  if (slug === "ad-manager") redirect("/admincp/ads")
   const parsedSlug = pluginSlugSchema.safeParse(slug)
   if (!parsedSlug.success) notFound()
   const pluginModule = AVAILABLE_PLUGINS[parsedSlug.data]

@@ -14,9 +14,9 @@ The list does not include the placements panel. Create/edit forms do not include
 
 The user explicitly requested one workflow without an old-banner mode or import controls. Those controls and the independent creative renderer have been removed. Old single-banner/widget settings are not deleted automatically, but are no longer displayed or rendered by the Ads module. Set up required ads in the new library and select them in the desired placements.
 
-The old plugin settings URL redirects to Ads so existing bookmarks still reach the correct module. Ads does not require plugin installation or activation. Its plugin catalog entry and hook implementation are removed; the Ad widget is available as a core widget. Automatic placements run through the core article renderer, including localized articles and editor previews.
+Ads does not require plugin installation or activation. Its plugin catalog entry, settings route and hook implementation are removed; the Ad widget is available as a core widget. Automatic placements run through the core article renderer, including localized articles and editor previews.
 
-Settings are saved under `ads_settings` in the existing options table. When this option is absent, the module reads the previous `plugin_config_ad-manager` value and keeps its enabled flag and placement IDs; obsolete creative fields are ignored. Saving writes only core settings. Reads do not modify the database, and no migration, activation step or data reset is required. Ad records, media and saved widget IDs remain intact.
+Settings are read and saved only under `ads_settings` in the existing options table. Missing settings use empty core placements; no old plugin configuration is read or imported. There is no old plugin URL redirect. No migration, activation step or database cleanup is required.
 
 ## Ad records
 
