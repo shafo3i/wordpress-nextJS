@@ -8,7 +8,6 @@ const theme: ThemeModule = {
   supports: { sectionStyle: "classic" },
   defaults: {
     ...buildPalette(BROADSHEET_BLUE),
-    topBarTickerText: "MARKETS CLOSE UP: TECH & COMMODITIES LEAD BULLISH RALLY",
     footerCopyright: "© 2026 Signal News Digital Edition. All rights reserved.",
   },
 };

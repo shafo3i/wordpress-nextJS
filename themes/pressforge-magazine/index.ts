@@ -13,7 +13,6 @@ const theme: ThemeModule = {
     bodyFontFamily: "roboto",
     headingFontWeight: "900",
     headerLayout: "magazine",
-    topBarTickerText: "BREAKING: SPECIAL INVESTIGATION INTO AI SILICON MANUFACTURING BREAKTHROUGHS",
     headerBorderStyle: "none",
     navAlignment: "between",
     navStyle: "pill-badge",

@@ -15,12 +15,6 @@ export const breakingNewsSections: CustomizerSection[] = [
         id: "ticker",
         settings: [
           {
-            id: "topBarTickerText",
-            type: "text",
-            label: "Ticker Banner Text",
-            placeholder: "MARKETS CLOSE UP: TECH LEADS BULLISH RALLY",
-          },
-          {
             id: "topBarTickerBg",
             type: "color",
             label: "Ticker Badge Background",

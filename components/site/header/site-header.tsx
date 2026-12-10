@@ -158,11 +158,7 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
 
     const showTicker = theme.activePlugins?.includes("breaking-news")
     const latestBreaking = theme.breakingPosts?.[0]
-    const tickerText =
-      latestBreaking?.title ||
-      (mods.topBarTickerText
-        ? theme.dict?.[mods.topBarTickerText] || mods.topBarTickerText
-        : null)
+    const tickerText = latestBreaking?.title
     const tickerUrl = latestBreaking
       ? getPostUrl(latestBreaking.slug, theme)
       : undefined
