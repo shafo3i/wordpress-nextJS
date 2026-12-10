@@ -2278,6 +2278,8 @@
   "admin.customizer.option.headerLayout.magazine_note": "Top ticker bar, brand row, full-bleed navbar",
   "admin.customizer.option.headerLayout.minimal": "Clean Minimalist Navbar",
   "admin.customizer.option.headerLayout.minimal_note": "Left logo, inline navigation, right action",
+  "admin.customizer.option.headerLayout.network": "News Network",
+  "admin.customizer.option.headerLayout.network_note": "Bold inline brand and navigation, separate utility rail",
   "admin.customizer.option.headerLayout.centered": "Centered Editorial",
   "admin.customizer.option.headerLayout.centered_note": "Symmetric masthead with balanced side elements",
   "admin.customizer.setting.headerBorderStyle": "Header Bottom Rule Style",

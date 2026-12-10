@@ -60,7 +60,8 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
   const [failedInlineLogo, setFailedInlineLogo] = useState<string>()
 
   const headerLayout = mods.headerLayout || theme.headerLayout || "classic"
-  const inlineHeader = headerLayout === "inline-news" && Boolean(theme.primaryNav?.length)
+  const compactHeader = headerLayout === "inline-news"
+  const inlineHeader = headerLayout === "minimal" || headerLayout === "centered" || compactHeader
   const hasBrand = Boolean(mods.logoUrl || mods.showSiteTitle !== false || (mods.showTagline !== false && theme.siteTagline))
   const mastheadDetails = hasBrand && !inlineHeader && mods.showMastheadDetails !== false
   const stickyNavigation =
@@ -84,7 +85,7 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
   }, [headerLayout, stickyNavigation, theme.primaryNav])
   const inlineBorderStyle = mods.inlineHeaderBorderStyle || "solid"
   const inlineBorderWidth = Math.max(1, Math.min(6, Number(mods.inlineHeaderBorderWidth) || 1))
-  const borderBottom = inlineHeader
+  const borderBottom = compactHeader
     ? inlineBorderStyle === "none" ? "none" : `${inlineBorderWidth}px ${inlineBorderStyle} var(--theme-header-border)`
     : RULES[mods.headerBorderStyle || "double"] ?? RULES.double
   const homeHref = localizePath("/", theme.locale, theme.defaultLocale)
@@ -104,7 +105,7 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
     borderBottom: inlineHeader ? "none" : undefined,
   }
   const titleStyle = (fallbackWeight: string): CssVars => ({
-    color: "var(--theme-header-text)",
+    color: "inherit",
     textTransform: mods.headingTransform || "none",
     fontWeight: mods.headingFontWeight || mods.arabicHeadingFontWeight ? "var(--theme-heading-weight, 700)" : fallbackWeight,
   })
@@ -130,8 +131,9 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
       />
     ) : null
 
+  const minimalUtilities = headerLayout === "minimal" && mods.showMastheadDetails !== false
   const showSocialsInNav =
-    !mastheadDetails && mods.showTopBar === false && mods.showSocialIconsInHeader !== false
+    !mastheadDetails && !minimalUtilities && mods.showTopBar === false && mods.showSocialIconsInHeader !== false
 
   const renderSearchIcon = () =>
     (mods.showSearchInNav !== false || showSocialsInNav) && (
@@ -162,15 +164,18 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
     const tickerUrl = latestBreaking
       ? getPostUrl(latestBreaking.slug, theme)
       : undefined
+    // Minimal is one navigation row. A real breaking item can still add its bar.
+    if (headerLayout === "minimal" && !(showTicker && tickerText)) return null
     if (mastheadDetails && !(showTicker && tickerText)) return null
 
     return (
       <div
+        data-header-utility-rail
         style={{
           backgroundColor: "var(--theme-topbar-bg)",
           color: "var(--theme-topbar-text)",
         }}
-        className="border-b border-black/10 px-4 py-1.5 text-xs sm:px-6"
+        className={[styles.topbar, "border-b border-black/10 px-4 py-1.5 text-xs sm:px-6"].join(" ")}
       >
         <div className="theme-container mx-auto flex flex-wrap items-center justify-between gap-y-2">
           {showTicker && tickerText ? (
@@ -208,9 +213,9 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
             {mods.showSocialIconsInHeader !== false && (
               <SocialLinks mods={mods} />
             )}
-            {mods.showDateInHeader !== false && (
+            {mods.showDateInHeader !== false && theme.headerDate && (
               <span className="hidden flex-shrink-0 font-mono text-[0.6875rem] opacity-75 sm:inline">
-                {formatDate(theme.headerDate || new Date(), theme.locale, theme.timeZone)}
+                {formatDate(theme.headerDate, theme.locale, theme.timeZone)}
               </span>
             )}
             {theme.languages && theme.languages.length > 1 && (
@@ -259,20 +264,20 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
       style={headerStyle}
       className={[styles.header, stickyClass].join(" ")}
     >
-      {renderTopBar()}
+      {headerLayout !== "centered" && renderTopBar()}
       {hasBrand && !inlineHeader && (
         <div className={["theme-container mx-auto", styles.masthead].join(" ")}>
           {mastheadDetails && <MastheadPublication theme={theme} />}
           <div className={styles.brand}>
             {mods.logoUrl ? (
               <Link href={homeHref}>
-                {renderLogo(headerLayout === "minimal" ? 140 : 200)}
+                {renderLogo(200)}
               </Link>
             ) : (
               mods.showSiteTitle !== false && (
                 <Link
                   href={homeHref}
-                  style={titleStyle(headerLayout === "minimal" ? "700" : "900")}
+                  style={titleStyle("900")}
                   className={["theme-site-title", styles.nameplate].join(" ")}
                 >
                   {theme.siteTitle}
@@ -288,7 +293,7 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
           {mastheadDetails && <MastheadUtilities theme={theme} />}
         </div>
       )}
-      {theme.primaryNav?.length > 0 && (
+      {(theme.primaryNav?.length > 0 || (inlineHeader && hasBrand)) && (
         <nav
           ref={navRef}
           data-site-navigation
@@ -324,9 +329,9 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
             {inlineHeader && hasBrand && <div data-inline-brand className={styles.inlineBrand}>
               {mods.logoUrl && failedInlineLogo !== mods.logoUrl ? <Link href={homeHref} aria-label={theme.siteTitle}>
                 {renderLogo(96, "", Boolean(mods.inlineTitleLanguages?.split(",").includes(theme.locale || theme.defaultLocale || "")), () => setFailedInlineLogo(mods.logoUrl), true)}
-                {mods.inlineTitleLanguages?.split(",").includes(theme.locale || theme.defaultLocale || "") && <span data-inline-title className={styles.inlineNameplate}>{theme.siteTitle}</span>}
+                {mods.inlineTitleLanguages?.split(",").includes(theme.locale || theme.defaultLocale || "") && <span data-inline-title className={["theme-site-title", styles.inlineNameplate].join(" ")}>{theme.siteTitle}</span>}
               </Link> : (mods.showSiteTitle !== false || Boolean(mods.logoUrl && failedInlineLogo === mods.logoUrl)) &&
-                <Link href={homeHref} style={titleStyle("700")} className={styles.inlineNameplate}>{theme.siteTitle}</Link>}
+                <Link href={homeHref} style={titleStyle("700")} className={["theme-site-title", styles.inlineNameplate].join(" ")}>{theme.siteTitle}</Link>}
             </div>}
             <div
               id={navigationId}
@@ -364,10 +369,12 @@ export function SiteHeader({ theme }: { theme: FrontEndThemeContext }) {
                 </div>
               )}
             </div>
+            {minimalUtilities && <MastheadUtilities theme={theme} />}
             {renderSearchIcon()}
           </div>
         </nav>
       )}
+      {headerLayout === "centered" && renderTopBar()}
     </header>
   )
 }

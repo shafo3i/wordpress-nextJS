@@ -2284,6 +2284,8 @@
   "admin.customizer.option.headerLayout.magazine_note": "شريط عاجل علوي وصف الهوية وقائمة بعرض كامل",
   "admin.customizer.option.headerLayout.minimal": "شريط تنقل بسيط",
   "admin.customizer.option.headerLayout.minimal_note": "شعار يسارًا وقائمة مضمّنة وإجراء يمينًا",
+  "admin.customizer.option.headerLayout.network": "شبكة إخبارية",
+  "admin.customizer.option.headerLayout.network_note": "هوية وقائمة بارزة في صف واحد مع شريط خدمات مستقل",
   "admin.customizer.option.headerLayout.centered": "تحريري متمركز",
   "admin.customizer.option.headerLayout.centered_note": "ترويسة متناظرة بعناصر جانبية متوازنة",
   "admin.customizer.setting.headerBorderStyle": "نمط الخط السفلي للترويسة",
