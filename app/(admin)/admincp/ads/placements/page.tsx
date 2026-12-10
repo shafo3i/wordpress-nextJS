@@ -3,15 +3,15 @@ import {
   AdminShell,
   getAdminLanguageContext,
 } from "@/components/admin/admin-shell"
-import { verifyPluginAdministrator } from "@/lib/plugins/authorization"
-import { getPluginConfig } from "@/lib/plugins/config"
+import { verifyAdmin } from "@/lib/authMIddleware"
+import { getAdsSettings } from "@/services/ads-settings.service"
 import { AdsPlacements } from "../_components/ads-placements"
 export const dynamic = "force-dynamic"
 export default async function Page() {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   const [context, config] = await Promise.all([
     getAdminLanguageContext(),
-    getPluginConfig("ad-manager"),
+    getAdsSettings(),
   ])
   return (
     <AdminShell>

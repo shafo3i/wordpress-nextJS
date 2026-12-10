@@ -1,7 +1,7 @@
 "use server"
 import { revalidatePath } from "next/cache"
 import { unstable_rethrow } from "next/navigation"
-import { verifyPluginAdministrator } from "@/lib/plugins/authorization"
+import { verifyAdmin } from "@/lib/authMIddleware"
 import {
   saveAd,
   saveAdPlacements,
@@ -27,7 +27,7 @@ function failure(error: unknown) {
 export async function changeAdLifecycleAction(
   input: unknown
 ): Promise<{ operation?: "trash" | "restore" | "delete"; error?: string }> {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   try {
     const result = await changeAdLifecycle(input)
     revalidatePath("/", "layout")
@@ -39,7 +39,7 @@ export async function changeAdLifecycleAction(
 export async function saveAdAction(
   input: unknown
 ): Promise<{ item?: AdRecord; error?: string }> {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   try {
     const item = await saveAd(input)
     revalidatePath("/", "layout")
@@ -51,7 +51,7 @@ export async function saveAdAction(
 export async function saveAdPlacementsAction(
   input: unknown
 ): Promise<{ success?: boolean; error?: string }> {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   try {
     await saveAdPlacements(input)
     revalidatePath("/", "layout")

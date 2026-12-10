@@ -25,9 +25,9 @@ export default async function PluginSettingsPage({
   const session = await verifyAdminOrEditor()
 
   const { slug } = await params
+  if (slug === "ad-manager") redirect("/admincp/ads")
   const parsedSlug = pluginSlugSchema.safeParse(slug)
   if (!parsedSlug.success) notFound()
-  if (parsedSlug.data === "ad-manager") redirect("/admincp/ads")
   const pluginModule = AVAILABLE_PLUGINS[parsedSlug.data]
 
   if (!pluginModule) {

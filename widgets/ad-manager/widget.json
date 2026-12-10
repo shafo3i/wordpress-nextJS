@@ -1,9 +1,8 @@
 {
   "id": "plugin_ad",
-  "name": "Sponsor Ad Unit (Plugin)",
-  "description": "Monetized sponsor banner powered by Ad Manager plugin",
-  "category": "plugin",
-  "pluginSlug": "ad-manager",
-  "defaultTitle": "Monetized Partner Banner",
+  "name": "Sponsor Ad Unit",
+  "description": "Shared ad placement managed through Ads",
+  "category": "core",
+  "defaultTitle": "",
   "defaultContent": ""
 }

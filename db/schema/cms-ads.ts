@@ -85,6 +85,14 @@ export const adPlacementSchema = z
   })
   .strict()
   .refine((value) => !value.beforeAdId || value.beforeAdId !== value.afterAdId)
+export const adSettingsSchema = z
+  .object({
+    enabled: z.boolean().default(true),
+    beforeAdId: z.union([z.literal(""), adIdSchema]).default(""),
+    afterAdId: z.union([z.literal(""), adIdSchema]).default(""),
+  })
+  .strip()
+export type AdSettings = z.infer<typeof adSettingsSchema>
 export type AdCreative = z.infer<typeof adCreativeSchema>
 export type AdRecord = AdCreative & {
   id: string

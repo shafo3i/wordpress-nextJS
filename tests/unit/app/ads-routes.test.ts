@@ -5,8 +5,8 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   resolve: vi.fn(),
 }))
-vi.mock("@/lib/plugins/authorization", () => ({
-  verifyPluginAdministrator: mocks.guard,
+vi.mock("@/lib/authMIddleware", () => ({
+  verifyAdmin: mocks.guard,
 }))
 vi.mock("@/services/ads.service", () => ({
   listAds: mocks.list,

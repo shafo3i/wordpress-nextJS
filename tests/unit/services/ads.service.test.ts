@@ -9,8 +9,8 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("@/db", () => ({ db: {} }))
-vi.mock("@/lib/plugins/authorization", () => ({
-  verifyPluginAdministrator: mocks.guard,
+vi.mock("@/lib/authMIddleware", () => ({
+  verifyAdmin: mocks.guard,
 }))
 vi.mock("@/lib/rate-limit", () => ({ checkCmsRateLimit: mocks.rate }))
 vi.mock("@/services/media-details.service", () => ({
@@ -19,7 +19,10 @@ vi.mock("@/services/media-details.service", () => ({
 vi.mock("@/services/language.service", () => ({
   getActiveLanguages: async () => [{ code: "ar" }, { code: "en" }],
 }))
-vi.mock("@/lib/plugins/config", () => ({ getPluginConfig: mocks.config }))
+vi.mock("@/services/ads-settings.service", () => ({
+  getAdsSettings: mocks.config,
+  ADS_SETTINGS_OPTION: "ads_settings",
+}))
 vi.mock("@/lib/plugins/loader", () => ({ getActivePluginSlugs: mocks.active }))
 import {
   getAd,
@@ -222,7 +225,7 @@ it("clears automatic article slots when their ad is trashed", async () => {
     afterAdId: "2",
   })
 })
-it("public resolution enforces plugin state, status, language and expiry and excludes private fields", async () => {
+it("public resolution enforces the core enabled setting, status, language and expiry and excludes private fields", async () => {
   for (const data of [
     { ...ad, status: "paused" },
     { ...ad, status: "archived" },
@@ -236,7 +239,8 @@ it("public resolution enforces plugin state, status, language and expiry and exc
   expect(resolved).toMatchObject({ id: "1", altText: "Sponsor offer" })
   expect(resolved).not.toHaveProperty("name")
   expect(resolved).not.toHaveProperty("version")
-  mocks.active.mockResolvedValueOnce([])
+  expect(mocks.active).not.toHaveBeenCalled()
+  mocks.config.mockResolvedValueOnce({ enabled: false })
   const h = harness()
   expect(await resolvePublicAd("1", "ar", h.database)).toBeNull()
   expect(h.select).not.toHaveBeenCalled()
@@ -256,4 +260,6 @@ it("saves reference-based placements without copying creative content into slots
     beforeAdId: "1",
     afterAdId: "",
   })
+  expect(h.writes[0].optionName).toBe("ads_settings")
+  expect(JSON.parse(String(h.writes[0].optionValue))).not.toHaveProperty("customHtml")
 })

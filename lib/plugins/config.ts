@@ -1,11 +1,10 @@
-import { checkCmsRateLimit } from "@/lib/rate-limit";
+import { checkCmsRateLimit } from "@/lib/rate-limit"
 import "server-only"
 import {
   pluginSlugSchema,
   pluginConfigSchemas,
   type PluginConfigMap,
 } from "@/db/schema/cms-plugins"
-import { sanitizePluginMarkup } from "./markup"
 import { eq } from "drizzle-orm"
 import { db, type DB } from "@/db"
 import { wpOptions } from "@/db/schema"
@@ -36,14 +35,6 @@ export const PLUGIN_DEFAULTS: {
     host: "",
     duration: "",
     enableSpeechSynthesis: false,
-  },
-  "ad-manager": {
-    enabled: true,
-    sponsorName: "",
-    imageUrl: "",
-    targetUrl: "",
-    customHtml: "",
-    placement: "below_content",
   },
   "related-posts": {
     count: 3,
@@ -115,7 +106,7 @@ export async function savePluginConfig(
   const { verifyPluginAdministrator } =
     await import("@/lib/plugins/authorization")
   const rateActor = await verifyPluginAdministrator()
-  await checkCmsRateLimit(rateActor.user.id, "write");
+  await checkCmsRateLimit(rateActor.user.id, "write")
   const normalizedSlug = pluginSlugSchema.parse(slug.replace(/_/g, "-"))
   const validated = pluginConfigSchemas[normalizedSlug].parse(config)
   const { sql } = await import("drizzle-orm")
@@ -125,11 +116,6 @@ export async function savePluginConfig(
     )
     const current = await getPluginConfig(normalizedSlug, tx as unknown as DB)
     const updated: Record<string, unknown> = { ...current, ...validated }
-    if (
-      normalizedSlug === "ad-manager" &&
-      typeof updated.customHtml === "string"
-    )
-      updated.customHtml = sanitizePluginMarkup(updated.customHtml)
     const serialized = JSON.stringify(updated)
     await tx
       .insert(wpOptions)

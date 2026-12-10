@@ -1,6 +1,6 @@
 # Ads: shared library and placements
 
-Updated 7 December 2026. The initial image-ad implementation is in the staging working tree; it has not been committed, pushed or deployed as part of this work.
+Updated 10 December 2026. Ads is a core CMS module; unrelated plugins retain their existing workflows.
 
 ## Agreed interface
 
@@ -14,7 +14,9 @@ The list does not include the placements panel. Create/edit forms do not include
 
 The user explicitly requested one workflow without an old-banner mode or import controls. Those controls and the independent creative renderer have been removed. Old single-banner/widget settings are not deleted automatically, but are no longer displayed or rendered by the Ads module. Set up required ads in the new library and select them in the desired placements.
 
-The old plugin settings URL redirects to Ads so existing bookmarks still reach the correct module. The plugin remains the underlying article-hook/widget registration mechanism; it must be activated for public library ads to resolve. It is not the day-to-day management entry point.
+The old plugin settings URL redirects to Ads so existing bookmarks still reach the correct module. Ads does not require plugin installation or activation. Its plugin catalog entry and hook implementation are removed; the Ad widget is available as a core widget. Automatic placements run through the core article renderer, including localized articles and editor previews.
+
+Settings are saved under `ads_settings` in the existing options table. When this option is absent, the module reads the previous `plugin_config_ad-manager` value and keeps its enabled flag and placement IDs; obsolete creative fields are ignored. Saving writes only core settings. Reads do not modify the database, and no migration, activation step or data reset is required. Ad records, media and saved widget IDs remain intact.
 
 ## Ad records
 
@@ -36,7 +38,7 @@ Creates and edits require an administrator, validate server-side, verify the sel
 
 Blocks and article slots store ad IDs rather than creative copies. Updating or pausing a record affects its referenced placements when they resolve again.
 
-- Public resolution checks plugin activation, the global enabled setting, ad status, locale and schedule.
+- Public resolution checks the core enabled setting, ad status, locale and schedule independently of plugin activation.
 - Missing/ineligible records render no banner or disclosure.
 - Public API responses are not cached and expose only the fields required for rendering.
 - Open client widgets refresh eligibility every 30 seconds and hide an expired image at its known end time. Article HTML resolves on a new page request; already open static article HTML does not update itself.
@@ -69,7 +71,7 @@ Before merging to main:
 1. Test with an isolated staging database, Redis and media storage.
 2. Create at least two test ads; edit, pause and archive them.
 3. Select separate article placements and a Studio ad block, then verify public output in both languages.
-4. Verify the plugin is active, UTC scheduling, theme styling and media URLs in the deployed environment.
+4. Verify Ads works with no Ad Manager plugin installed, including UTC scheduling, theme styling and media URLs in the deployed environment.
 5. Back up the database and record the deployment revision. No automated destructive conversion runs on page load or deployment.
 
 Rollback is a code rollback plus restoration of the backed-up placement/widget configuration if needed. No schema reversal is needed because this release adds no tables. New records can remain archived in the content store. A code rollback to the old implementation can reactivate its old single-banner settings, so review those settings before rolling back.

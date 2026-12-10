@@ -87,7 +87,7 @@ describe("plugin mutation boundary", () => {
   })
   it("rejects executable URLs and unknown settings, strips executable ad markup", () => {
     expect(
-      pluginConfigSchemas["ad-manager"].safeParse({
+      pluginConfigSchemas["breaking-news"].safeParse({
         targetUrl: "javascript:alert(1)",
       }).success
     ).toBe(false)

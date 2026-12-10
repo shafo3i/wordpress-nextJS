@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server"
-import { verifyPluginAdministrator } from "@/lib/plugins/authorization"
+import { verifyAdmin } from "@/lib/authMIddleware"
 import { listAds } from "@/services/ads.service"
 import { adListSchema } from "@/db/schema/cms-ads"
 export async function GET(request: NextRequest) {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   const parsed = adListSchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams)
   )

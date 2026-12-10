@@ -1,10 +1,10 @@
-import { verifyPluginAdministrator } from "@/lib/plugins/authorization"
+import { verifyAdmin } from "@/lib/authMIddleware"
 import { listAds, getAd } from "@/services/ads.service"
 export async function getAdsQuery(input: unknown) {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   return listAds(input)
 }
 export async function getAdQuery(id: string) {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   return getAd(id)
 }

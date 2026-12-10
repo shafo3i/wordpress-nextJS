@@ -1,3 +1,4 @@
+vi.mock("@/services/article-ads.service", () => ({ renderArticleAds: async (content: string) => content }))
 import { beforeEach, expect, it, vi } from "vitest"
 import { editorSnapshot } from "../../fixtures/post-autosave"
 

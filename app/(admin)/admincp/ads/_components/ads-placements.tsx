@@ -1,14 +1,14 @@
 "use client"
 import { useState } from "react"
 import { AdSelector } from "@/components/admin/ad-selector"
-import type { PluginConfigMap } from "@/db/schema/cms-plugins"
+import type { AdSettings } from "@/db/schema/cms-ads"
 import { saveAdPlacementsAction } from "../action"
 
 export function AdsPlacements({
   config,
   dict,
 }: {
-  config: PluginConfigMap["ad-manager"]
+  config: AdSettings
   dict: Record<string, string>
 }) {
   const [enabled, setEnabled] = useState(config.enabled !== false)

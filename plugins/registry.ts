@@ -10,8 +10,6 @@ import { init as initNewsletter } from "./newsletter";
 import relatedPostsManifest from "./related-posts/plugin.json";
 import { init as initRelatedPosts } from "./related-posts";
 
-import adManagerManifest from "./ad-manager/plugin.json";
-import { init as initAdManager } from "./ad-manager";
 
 // Newsroom catalog plugins
 import breakingNewsManifest from "./breaking-news/plugin.json";
@@ -41,10 +39,6 @@ export const AVAILABLE_PLUGINS: Record<string, PluginModule> = {
   "related-posts": {
     manifest: relatedPostsManifest as any,
     init: initRelatedPosts,
-  },
-  "ad-manager": {
-    manifest: adManagerManifest as any,
-    init: initAdManager,
   },
   "breaking-news": {
     manifest: breakingNewsManifest as any,

@@ -4,7 +4,7 @@ import {
   AdminShell,
   getAdminLanguageContext,
 } from "@/components/admin/admin-shell"
-import { verifyPluginAdministrator } from "@/lib/plugins/authorization"
+import { verifyAdmin } from "@/lib/authMIddleware"
 import { getAdsQuery, getAdQuery } from "./query"
 import { adIdSchema, adListSchema } from "@/db/schema/cms-ads"
 import { getOption } from "@/services/settings.service"
@@ -19,7 +19,7 @@ export default async function AdsPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   const params = await searchParams
   const input = adListSchema.safeParse({
     search: params.search || "",

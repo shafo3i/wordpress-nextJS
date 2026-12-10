@@ -12,12 +12,11 @@ import {
   adSaveSchema,
   type AdRecord,
 } from "@/db/schema/cms-ads"
-import { verifyPluginAdministrator } from "@/lib/plugins/authorization"
+import { verifyAdmin } from "@/lib/authMIddleware"
 import { checkCmsRateLimit } from "@/lib/rate-limit"
 import { getActiveLanguages } from "@/services/language.service"
 import { getMediaItemDetails } from "@/services/media-details.service"
-import { getPluginConfig } from "@/lib/plugins/config"
-import { getActivePluginSlugs } from "@/lib/plugins/loader"
+import { getAdsSettings, ADS_SETTINGS_OPTION } from "./ads-settings.service"
 import { eligibleAd, publicAd } from "@/lib/ads"
 
 // Dedicated custom content records reuse WordPress storage and its existing index.
@@ -43,7 +42,7 @@ async function language(code: string) {
     throw new Error("admin.ads.error")
 }
 export async function listAds(raw: unknown, database: DB = db) {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   const input = adListSchema.parse(raw)
   const search = `%${input.search.replace(/[\\%_]/g, "\\$&")}%`
   const condition = and(
@@ -88,11 +87,11 @@ async function read(id: string, database: DB) {
   return row ? decode(row) : null
 }
 export async function getAd(id: string, database: DB = db) {
-  await verifyPluginAdministrator()
+  await verifyAdmin()
   return read(id, database)
 }
 export async function saveAd(raw: unknown, database: DB = db) {
-  const actor = await verifyPluginAdministrator()
+  const actor = await verifyAdmin()
   await checkCmsRateLimit(actor.user.id, "write")
   const input = adSaveSchema.parse(raw)
   await language(input.ad.languageCode)
@@ -153,7 +152,7 @@ export async function saveAd(raw: unknown, database: DB = db) {
   })
 }
 export async function saveAdPlacements(raw: unknown, database: DB = db) {
-  const actor = await verifyPluginAdministrator()
+  const actor = await verifyAdmin()
   await checkCmsRateLimit(actor.user.id, "write")
   const input = adPlacementSchema.parse(raw)
   await database.transaction(async (tx) => {
@@ -161,19 +160,18 @@ export async function saveAdPlacements(raw: unknown, database: DB = db) {
       sql`select pg_advisory_xact_lock(hashtext('pressforge:ads'))`
     )
     await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtext('cms-plugin-config'), hashtext('ad-manager'))`
+      sql`select pg_advisory_xact_lock(hashtext('pressforge:ads-settings'))`
     )
     for (const id of [input.beforeAdId, input.afterAdId]) {
       if (!id) continue
       const ad = await read(id, tx as unknown as DB)
       if (!ad || ad.status === "trash") throw new Error("admin.ads.error")
     }
-    const config = await getPluginConfig("ad-manager", tx as unknown as DB)
-    const serialized = JSON.stringify({ ...config, ...input })
+    const serialized = JSON.stringify(input)
     await tx
       .insert(wpOptions)
       .values({
-        optionName: "plugin_config_ad-manager",
+        optionName: ADS_SETTINGS_OPTION,
         optionValue: serialized,
         autoload: "yes",
       })
@@ -188,7 +186,7 @@ export async function saveAdPlacements(raw: unknown, database: DB = db) {
   })
 }
 export async function changeAdLifecycle(raw: unknown, database: DB = db) {
-  const actor = await verifyPluginAdministrator()
+  const actor = await verifyAdmin()
   await checkCmsRateLimit(actor.user.id, "write")
   const input = adLifecycleSchema.parse(raw)
   return database.transaction(async (tx) => {
@@ -227,9 +225,9 @@ export async function changeAdLifecycle(raw: unknown, database: DB = db) {
     }
     if (input.operation !== "restore") {
       await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext('cms-plugin-config'), hashtext('ad-manager'))`
+        sql`select pg_advisory_xact_lock(hashtext('pressforge:ads-settings'))`
       )
-      const config = await getPluginConfig("ad-manager", tx as unknown as DB)
+      const config = await getAdsSettings(tx as unknown as DB)
       if (config.beforeAdId === input.id || config.afterAdId === input.id) {
         const value = JSON.stringify({
           ...config,
@@ -241,7 +239,7 @@ export async function changeAdLifecycle(raw: unknown, database: DB = db) {
         await tx
           .insert(wpOptions)
           .values({
-            optionName: "plugin_config_ad-manager",
+            optionName: ADS_SETTINGS_OPTION,
             optionValue: value,
             autoload: "yes",
           })
@@ -266,8 +264,7 @@ export async function resolvePublicAd(
 ) {
   if (!adIdSchema.safeParse(id).success) return null
   try {
-    if (!(await getActivePluginSlugs()).includes("ad-manager")) return null
-    const config = await getPluginConfig("ad-manager", database)
+    const config = await getAdsSettings(database)
     if (!config.enabled) return null
     const ad = await read(id, database)
     return ad && eligibleAd(ad, locale) ? publicAd(ad) : null
