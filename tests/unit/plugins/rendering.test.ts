@@ -9,29 +9,12 @@ vi.mock("@/lib/plugins/hooks", () => ({
     hooks.push(callback),
 }))
 vi.mock("@/lib/plugins/config", () => ({ getPluginConfig: config }))
-import { init as ads } from "@/plugins/ad-manager"
 import { init as toc } from "@/plugins/table-of-contents"
 beforeEach(() => {
   hooks.length = 0
   vi.clearAllMocks()
 })
 describe("safe plugin output and working navigation", () => {
-  it("honors ad placement and removes executable HTML", async () => {
-    ads()
-    config.mockResolvedValue({
-      enabled: true,
-      sponsorName: "<img src=x onerror=bad()>",
-      customHtml: '<img src="/ad.jpg" onerror="bad()"><script>bad()</script>',
-      placement: "before_content",
-    })
-    const result = await hooks[0]("<p>Body</p>", {
-      theme: { dict: { "admin.plugins.sponsored": "Sponsored" } },
-    })
-    expect(result).not.toContain("<script>")
-    expect(result).not.toContain('onerror="bad()"')
-    expect(result).toContain("&lt;img")
-    expect(result.endsWith("<p>Body</p>")).toBe(true)
-  })
   it("creates actual links for all headings, avoids ID collisions, and respects the minimum", async () => {
     toc()
     config.mockResolvedValue({

@@ -15,7 +15,7 @@ import type { PluginManifest } from "@/lib/plugins/types"
 export const OPTION_ACTIVE_PLUGINS = "active_plugins"
 export const OPTION_INSTALLED_PLUGINS = "installed_plugins"
 
-const DEFAULT_INSTALLED = ["newsletter", "related-posts", "ad-manager"]
+const DEFAULT_INSTALLED = ["newsletter", "related-posts"]
 const DEFAULT_ACTIVE = ["newsletter"]
 
 function normalizeSlug(entry: string): string {

@@ -73,6 +73,7 @@ export function getStudioElementContentRequest(
   element: StudioElement,
   locale: string
 ): StudioContentRequest | undefined {
+  if (["plugin_ad", "ad_manager", "ad-manager"].includes(element.settings.widgetId || "")) return undefined
   if (
     element.widgetType.startsWith("block_") &&
     element.settings.blockConfig?.enabled

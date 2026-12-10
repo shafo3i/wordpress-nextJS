@@ -37,6 +37,9 @@ COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/templates ./templates
 COPY --from=build --chown=node:node /app/deploy/server.mjs /app/deploy/uploads.mjs ./deploy/
+COPY --from=build --chown=node:node /app/deploy/migrate.mjs ./deploy/
+COPY --from=build --chown=node:node /app/deploy/create-admin.mjs ./deploy/
+COPY --from=build --chown=node:node /app/deploy/migrations ./deploy/migrations
 COPY --from=build --chown=node:node /app/package.json /app/next.config.ts /app/tsconfig.json ./
 RUN mkdir -p /app/public/uploads /app/.next/cache && chown -R node:node /app/public/uploads /app/.next/cache
 USER node

@@ -1,6 +1,8 @@
 vi.mock("@/lib/rate-limit", async (load) => ({
-  ...await load<typeof import("@/lib/rate-limit")>(),
-  checkCmsRateLimit: vi.fn().mockResolvedValue({ success: true, remaining: 1, retryAfter: 0 }),
+  ...(await load<typeof import("@/lib/rate-limit")>()),
+  checkCmsRateLimit: vi
+    .fn()
+    .mockResolvedValue({ success: true, remaining: 1, retryAfter: 0 }),
 }))
 import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("server-only", () => ({}))
@@ -132,31 +134,32 @@ describe("Plugin service security", () => {
     ).rejects.toThrow()
     expect(mocks.writes).toEqual([])
   })
-  it("locks configuration before merging partial updates and strips hostile markup", async () => {
+  it("locks supported configuration before merging partial updates", async () => {
     mocks.rows = [
       [
         {
           value: JSON.stringify({
-            enabled: false,
-            sponsorName: "Existing",
-            placement: "before_content",
+            brandName: "Existing",
+            sendWelcomeEmail: false,
           }),
         },
       ],
     ]
-    await savePluginConfig("ad-manager", {
-      customHtml:
-        '<script>bad()</script><a target="_blank" href="/sponsor">Sponsor</a>',
-    })
+    await savePluginConfig("newsletter", { pitch: "Updated" })
     expect(mocks.events.slice(0, 2)).toEqual(["lock", "read"])
     expect(mocks.writes).toHaveLength(1)
-    const value = mocks.writes[0] as { optionValue: string }
-    const config = JSON.parse(value.optionValue)
-    expect(config.enabled).toBe(false)
-    expect(config.sponsorName).toBe("Existing")
-    expect(config.placement).toBe("before_content")
-    expect(config.customHtml).not.toContain("<script")
-    expect(config.customHtml).toContain("noopener")
+    const config = JSON.parse(
+      (mocks.writes[0] as { optionValue: string }).optionValue
+    )
+    expect(config.brandName).toBe("Existing")
+    expect(config.sendWelcomeEmail).toBe(false)
+    expect(config.pitch).toBe("Updated")
+  })
+  it("rejects the removed Ad Manager plugin settings endpoint", async () => {
+    await expect(
+      savePluginConfig("ad-manager", { enabled: true })
+    ).rejects.toThrow()
+    expect(mocks.writes).toHaveLength(0)
   })
   it.each(["=cmd()", " +cmd()", "\n=cmd()", "\t@cmd()", "\ufeff-cmd()"])(
     "neutralizes spreadsheet formulas in %j",

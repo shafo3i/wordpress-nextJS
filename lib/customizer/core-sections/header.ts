@@ -14,14 +14,14 @@ export const headerSection: CustomizerSection = {
         {
           id: "headerLayout",
           type: "radio-cards",
-          label: "Masthead Architectural Style",
+          label: "",
           default: "classic",
           options: [
-            { value: "classic", label: "Classic Newspaper Broadsheet", note: "Centered nameplate, dateline, double rules" },
-            { value: "magazine", label: "Magazine Multi-tier", note: "Top ticker bar, brand row, full-bleed navbar" },
-            { value: "minimal", label: "Clean Minimalist Navbar", note: "Left logo, inline navigation, right action" },
-            { value: "centered", label: "Centered Editorial", note: "Symmetric masthead with balanced side elements" },
-            { value: "inline-news", label: "" },
+            { value: "classic", label: "", layoutPreview: "classic" },
+            { value: "magazine", label: "", layoutPreview: "magazine" },
+            { value: "minimal", label: "", layoutPreview: "minimal" },
+            { value: "centered", label: "", labelKey: "admin.customizer.option.headerLayout.network", noteKey: "admin.customizer.option.headerLayout.network_note", layoutPreview: "centered" },
+            { value: "inline-news", label: "", layoutPreview: "inline-news" },
           ],
         },
         {

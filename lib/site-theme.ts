@@ -158,8 +158,7 @@ export async function getFrontEndThemeContext(options?: {
       p.categories?.some((c) => /breaking|عاجل/i.test(c)) ||
       p.tags?.some((t) => /breaking|عاجل/i.test(t))
     );
-    const pool = tagged.length > 0 ? tagged : rawPosts;
-    breakingPosts = pool.slice(0, 5);
+    breakingPosts = tagged.slice(0, 5);
   } catch (err) {
     console.error("Failed to query breaking news posts:", err);
   }

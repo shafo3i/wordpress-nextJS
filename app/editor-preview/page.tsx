@@ -12,6 +12,7 @@ import { safeMediaUrl } from "@/lib/post-media"
 import { getAllWidgetAreas } from "@/lib/widgets/db"
 import { getArticleNewsletter } from "@/lib/newsletter/presentation"
 import { initActivePlugins } from "@/lib/plugins/loader"
+import { renderArticleAds } from "@/services/article-ads.service"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -47,7 +48,7 @@ export default async function EditorPreview({ searchParams }: {
   const [plugins, newsletter] = await Promise.all([
     initActivePlugins(), getArticleNewsletter(snapshot.languageCode),
   ])
-  const content = await plugins.applyFilters("the_content", article.content, { article, theme })
+  const content = await renderArticleAds(await plugins.applyFilters("the_content", article.content, { article, theme }), { theme })
   const area = (id: string) => widgetAreas.find(item => item.id === id)?.items || []
   return <PostTemplate article={{ ...article, content }} theme={theme} relatedPosts={[]}
     trackViews={false} newsletter={newsletter} sidebarWidgets={area("sidebar_primary")}

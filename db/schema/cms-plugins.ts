@@ -4,7 +4,6 @@ import { safeMediaUrl } from "@/lib/post-media"
 export const pluginSlugSchema = z.enum([
   "newsletter",
   "related-posts",
-  "ad-manager",
   "fact-check",
   "breaking-news",
   "article-audio",
@@ -44,17 +43,6 @@ export const pluginConfigSchemas = {
       displayStyle: z.enum(["list", "grid"]),
       showThumbnail: z.boolean(),
       showDate: z.boolean(),
-    })
-    .partial()
-    .strict(),
-  "ad-manager": z
-    .object({
-      enabled: z.boolean(),
-      sponsorName: text,
-      imageUrl: url,
-      targetUrl: url,
-      customHtml: z.string().max(20000),
-      placement: z.enum(["before_content", "below_content"]),
     })
     .partial()
     .strict(),

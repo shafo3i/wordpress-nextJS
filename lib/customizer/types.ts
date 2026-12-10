@@ -20,12 +20,15 @@ export type SettingValue = string | number | boolean | undefined;
 export interface SettingOption {
   value: string;
   label: string;
+  labelKey?: string;
+  noteKey?: string;
   note?: string;
   icon?: string;
   /** Visual hint for `radio-cards`, e.g. renders the label in a serif/sans face. */
   fontKind?: "serif" | "sans";
   /** Visual hint for `button-group`, previews the corner radius in px. */
   radius?: number;
+  layoutPreview?: HeaderLayout;
 }
 
 /** Declarative visibility rule. Plain data so sections can cross the server/client boundary. */

@@ -30,8 +30,8 @@ export function localizeSetting(setting: SettingDef, dict: Dict): SettingDef {
     description: dict[keys.description(setting)] || setting.description,
     options: setting.options?.map((option) => ({
       ...option,
-      label: translate(dict, keys.option(setting.id, option.value), option.label),
-      note: option.note ? translate(dict, keys.optionNote(setting.id, option.value), option.note) : undefined,
+      label: translate(dict, option.labelKey ?? keys.option(setting.id, option.value), option.label),
+      note: dict[option.noteKey ?? keys.optionNote(setting.id, option.value)] || option.note,
     })),
   };
 }

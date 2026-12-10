@@ -9,6 +9,7 @@ import { PostTemplate } from "@/components/site/news-patterns"
 import { getPublishedPostBySlug, getPublishedPosts } from "@/lib/site-content"
 import { getFrontEndThemeContext } from "@/lib/site-theme"
 import { initActivePlugins } from "@/lib/plugins/loader"
+import { renderArticleAds } from "@/services/article-ads.service"
 
 import { getAllWidgetAreas } from "@/lib/widgets/db"
 
@@ -79,11 +80,12 @@ export default async function PostPage({
   )
 
   // Apply the_content filters registered by active plugins (e.g. reading time, newsletter)
-  const filteredContent = await plugins.applyFilters(
+  const pluginContent = await plugins.applyFilters(
     "the_content",
     article.content,
     { article, theme }
   )
+  const filteredContent = await renderArticleAds(pluginContent, { theme })
 
   const sidebarWidgets =
     widgetAreas.find((a) => a.id === "sidebar_primary")?.items || []
