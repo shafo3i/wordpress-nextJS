@@ -106,7 +106,6 @@ export type ThemeMods = {
   logoWidth?: number; // e.g. 180 (px)
   showSiteTitle?: boolean;
   showTagline?: boolean;
-  faviconUrl?: string;
   socialFacebook?: string;
   socialX?: string;
   socialInstagram?: string;

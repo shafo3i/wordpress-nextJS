@@ -64,3 +64,9 @@ export async function removeSiteLogo(target: SiteLogoTarget = "header"): Promise
 }
 
 export const getGlobalSiteLogo = cache(read_getGlobalSiteLogo)
+
+/** Site-wide icon; an unset or removed selection emits no publication icon. */
+export async function getSiteIconUrl(): Promise<string | null> {
+  try { return (await getGlobalSiteLogo("icon"))?.url || null }
+  catch { return null }
+}

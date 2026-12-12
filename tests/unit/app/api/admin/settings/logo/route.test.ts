@@ -37,6 +37,10 @@ function request(files = 1, origin = "http://localhost:3000", target?: string) {
   })
 }
 describe("Settings logo upload endpoint", () => {
+  it("routes site icon uploads through the authenticated branding endpoint", async () => {
+    expect((await POST(request(1, "http://localhost:3000", "icon"))).status).toBe(200)
+    expect(mocks.upload).toHaveBeenCalledWith(expect.any(File), "admin", "icon")
+  })
   it("routes footer uploads separately and rejects arbitrary option targets", async () => {
     expect((await POST(request(1, "http://localhost:3000", "footer"))).status).toBe(200)
     expect(mocks.upload).toHaveBeenCalledWith(expect.any(File), "admin", "footer")

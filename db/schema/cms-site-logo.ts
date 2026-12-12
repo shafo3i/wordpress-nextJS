@@ -1,8 +1,10 @@
 import { z } from "zod"
-export const siteLogoTargetSchema = z.enum(["header", "footer"])
+export const siteLogoTargetSchema = z.enum(["header", "footer", "icon"])
 export type SiteLogoTarget = z.infer<typeof siteLogoTargetSchema>
 export function siteLogoOptionName(target: SiteLogoTarget) {
-  return siteLogoTargetSchema.parse(target) === "footer" ? "footer_logo_id" : "site_logo_id"
+  const location = siteLogoTargetSchema.parse(target)
+  if (location === "icon") return "site_icon_id"
+  return location === "footer" ? "footer_logo_id" : "site_logo_id"
 }
 
 export const siteLogoIdSchema = z

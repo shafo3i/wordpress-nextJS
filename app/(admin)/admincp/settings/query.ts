@@ -2,6 +2,7 @@ import { verifyAdmin } from "@/lib/authMIddleware"
 import { getAllSettings, type SettingsMap } from "@/services/settings.service"
 import { getAllParentPageOptions } from "@/services/page.service"
 import { getCustomizerData } from "@/lib/themes/customizer"
+import { getSiteIconUrl } from "@/services/site-logo.service"
 
 export async function getSettingsStorageQuery() {
   await verifyAdmin()
@@ -12,7 +13,7 @@ export async function getSettingsStorageQuery() {
 export async function getSettingsLogoQuery() {
   await verifyAdmin()
   const { mods } = await getCustomizerData()
-  return { url: mods.logoUrl || "", footerUrl: mods.footerLogoUrl || "" }
+  return { url: mods.logoUrl || "", footerUrl: mods.footerLogoUrl || "", iconUrl: await getSiteIconUrl() || "" }
 }
 
 export async function getSettingsQuery(): Promise<SettingsMap> {

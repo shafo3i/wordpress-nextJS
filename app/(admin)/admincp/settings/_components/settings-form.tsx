@@ -34,6 +34,7 @@ export function SettingsForm({
   timeZones = [],
   initialLogoUrl = "",
   initialFooterLogoUrl = "",
+  initialIconUrl = "",
   pages = [],
   dict = {},
   direction = "ltr",
@@ -45,6 +46,7 @@ export function SettingsForm({
   timeZones?: string[]
   initialLogoUrl?: string
   initialFooterLogoUrl?: string
+  initialIconUrl?: string
   pages?: { id: string; title: string }[]
   dict?: Record<string, string>
   direction?: "rtl" | "ltr"
@@ -61,6 +63,7 @@ export function SettingsForm({
   const [isPending, startTransition] = useTransition()
   const logo = useSettingsLogo(initialLogoUrl, () => setNotice(null))
   const footerLogo = useSettingsLogo(initialFooterLogoUrl, () => setNotice(null), "footer")
+  const siteIcon = useSettingsLogo(initialIconUrl, () => setNotice(null), "icon")
 
   // SMTP Test Email state
   const [emailLocale, setEmailLocale] = useState(
@@ -120,13 +123,14 @@ export function SettingsForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (logo.mutation.isPending || footerLogo.mutation.isPending) return
+    if (logo.mutation.isPending || footerLogo.mutation.isPending || siteIcon.mutation.isPending) return
     setNotice(null)
 
     startTransition(async () => {
       try {
         await logo.savePending()
         await footerLogo.savePending()
+        await siteIcon.savePending()
         const changes = Object.fromEntries(
           Object.entries(settings).filter(
             ([key, value]) => initialSettings[key] !== value
@@ -245,6 +249,7 @@ export function SettingsForm({
         {activeTab === "general" && (
           <div className="space-y-6">
             <SettingsLogo controller={logo} dict={dict} busy={isPending} />
+            <SettingsLogo controller={siteIcon} dict={dict} busy={isPending} />
             <SettingsLogo controller={footerLogo} dict={dict} busy={isPending} />
             <div>
               <h2 className="text-[16px] font-semibold text-[#1d2327]">
@@ -1336,10 +1341,10 @@ export function SettingsForm({
         <div className="mt-8 border-t border-[#dcdcde] pt-5">
           <button
             type="submit"
-            disabled={isPending || logo.mutation.isPending || footerLogo.mutation.isPending}
+            disabled={isPending || logo.mutation.isPending || footerLogo.mutation.isPending || siteIcon.mutation.isPending}
             className="inline-flex items-center gap-2 rounded-[3px] border border-[#2271b1] bg-[#2271b1] px-4 py-1.5 text-[13px] font-medium text-white shadow-sm hover:border-[#135e96] hover:bg-[#135e96] focus:outline-none disabled:opacity-50"
           >
-            {isPending || logo.mutation.isPending || footerLogo.mutation.isPending
+            {isPending || logo.mutation.isPending || footerLogo.mutation.isPending || siteIcon.mutation.isPending
               ? dict["admin.common.saving"]
               : dict["admin.settings.save_changes"]}
           </button>

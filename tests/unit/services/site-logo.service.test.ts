@@ -6,7 +6,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/authMIddleware", () => ({ verifyAdmin: async () => ({ user: { id:"admin",role:"admin" } }) }));
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import sharp from "sharp"
-import { getGlobalSiteLogo, selectSiteLogo } from "@/services/site-logo.service"
+import { getGlobalSiteLogo, getSiteIconUrl, selectSiteLogo, removeSiteLogo } from "@/services/site-logo.service"
 import { normalizeSiteLogo, uploadSiteLogo } from "@/services/site-logo-upload.service"
 import {
   siteLogoIdSchema,
@@ -37,6 +37,42 @@ const image = () =>
     .toBuffer()
 
 describe("Site logo validation and persistence", () => {
+  it("emits no icon when none is selected or the selection is removed or missing", async () => {
+    rows([])
+    expect(await getSiteIconUrl()).toBeNull()
+    rows([{ value: "" }])
+    expect(await getSiteIconUrl()).toBeNull()
+    rows([{ value: "42" }], [])
+    expect(await getSiteIconUrl()).toBeNull()
+  })
+  it("uses the site-wide icon attachment for page metadata", async () => {
+    rows([{ value: "42" }], [{ url: "/uploads/icon.png", mime: "image/png" }])
+    expect(await getSiteIconUrl()).toBe("/uploads/icon.png")
+  })
+  it("rejects SVG library selections for the site icon", async () => {
+    rows([{ url: "/uploads/icon.svg", mime: "image/svg+xml" }])
+    await expect(selectSiteLogo("42", "icon")).rejects.toThrow("admin.settings.logo.invalid_selection")
+    expect(mocks.set).not.toHaveBeenCalled()
+  })
+  it("stores and removes the site icon independently of both logos", async () => {
+    rows([{ url: "/uploads/icon.png", mime: "image/png" }])
+    expect(await selectSiteLogo("42", "icon")).toEqual({ id: "42", url: "/uploads/icon.png" })
+    expect(mocks.set).toHaveBeenCalledWith("site_icon_id", "42")
+    await removeSiteLogo("icon")
+    expect(mocks.set).toHaveBeenLastCalledWith("site_icon_id", "")
+    expect(mocks.set).not.toHaveBeenCalledWith("site_logo_id", expect.anything())
+    expect(mocks.set).not.toHaveBeenCalledWith("footer_logo_id", expect.anything())
+  })
+  it("normalizes uploaded site icons to a square PNG", async () => {
+    const buffer = await normalizeSiteLogo(new File([new Uint8Array(await image())], "icon.png"), "icon")
+    expect(await sharp(buffer).metadata()).toMatchObject({ format: "png", width: 512, height: 512 })
+  })
+  it("uploads icons as PNG attachments and saves only the icon option", async () => {
+    mocks.upload.mockResolvedValue({ id: 901, url: "/uploads/icon.png" })
+    await uploadSiteLogo(new File([new Uint8Array(await image())], "icon.png"), "admin", "icon")
+    expect(mocks.upload).toHaveBeenCalledWith(expect.any(Buffer), expect.stringMatching(/^site-icon-.*\.png$/), "image/png", "admin")
+    expect(mocks.set).toHaveBeenCalledWith("site_icon_id", "901")
+  })
   it("stores footer branding independently of the header", async () => {
     rows([{ url: "/uploads/footer.webp", mime: "image/webp" }], [{ value: "2026/11/footer.webp" }])
     expect(await selectSiteLogo("42", "footer")).toEqual({ id: "42", url: "/uploads/2026/11/footer.webp" })
@@ -78,6 +114,9 @@ describe("Site logo validation and persistence", () => {
   ])("rejects unsafe or invalid image bytes", async (bytes) => {
     await expect(
       normalizeSiteLogo(new File([bytes], "logo.png", { type: "image/png" }))
+    ).rejects.toThrow("admin.settings.logo.invalid_file")
+    await expect(
+      normalizeSiteLogo(new File([bytes], "icon.png", { type: "image/png" }), "icon")
     ).rejects.toThrow("admin.settings.logo.invalid_file")
   })
   it("rejects empty and oversized files before any media write", async () => {

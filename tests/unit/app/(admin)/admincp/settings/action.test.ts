@@ -80,6 +80,8 @@ describe("Settings logo isolation", () => {
         await saveSettingsAction({
           blogname: "Updated site",
           site_logo_id: "stale",
+          footer_logo_id: "stale",
+          site_icon_id: "stale",
         })
       ).success
     ).toBe(true)

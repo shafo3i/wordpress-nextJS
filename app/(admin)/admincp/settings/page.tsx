@@ -91,6 +91,7 @@ export default async function SettingsPage() {
           ].filter(Boolean)}
           initialLogoUrl={logo.url}
           initialFooterLogoUrl={logo.footerUrl}
+          initialIconUrl={logo.iconUrl}
           pages={pages}
           dict={dict}
           direction={direction}

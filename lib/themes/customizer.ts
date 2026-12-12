@@ -2,7 +2,6 @@ import { checkCmsRateLimit } from "@/lib/rate-limit";
 import "server-only";
 import { verifyAdmin } from "@/lib/authMIddleware";
 import { customizerSaveSchema } from "@/db/schema/cms-appearance";
-import { safeMediaUrl } from "@/lib/post-media";
 import { eq } from "drizzle-orm"
 import { db, type DB } from "@/db"
 import { wpOptions } from "@/db/schema"
@@ -150,16 +149,4 @@ export async function saveCustomizerData(stylesheet: string, mods: ThemeMods, id
   await database.transaction(async tx=>{
     for(const update of updates) await tx.insert(wpOptions).values(update).onConflictDoUpdate({target:wpOptions.optionName,set:{optionValue:update.optionValue}});
   });
-}
-
-/** Favicon chosen in the active theme's customizer settings, if it is a usable URL. */
-export async function getActiveFaviconUrl(): Promise<string | null> {
-  try {
-    const slug = await getActiveThemeSlug()
-    const raw = await getOption(`theme_mods_${slug}`, "")
-    const url = String(JSON.parse(raw || "{}").faviconUrl ?? "").trim()
-    return safeMediaUrl(url)
-  } catch {
-    return null
-  }
 }
