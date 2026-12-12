@@ -4,7 +4,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { getSiteMetadata } from "@/services/settings.service"
-import { getActiveFaviconUrl } from "@/lib/themes/customizer"
+import { getSiteIconUrl } from "@/services/site-logo.service"
 import TanStackProvider from "../components/providers/tanstack-provider"
 import { headers, cookies } from "next/headers"
 import { SiteAnalytics } from "@/components/site/site-analytics"
@@ -19,7 +19,7 @@ import { serializeJsonLd } from "@/lib/seo/urls"
 export async function generateMetadata(): Promise<Metadata> {
   const [metadata, favicon] = await Promise.all([
     getSiteMetadata(),
-    getActiveFaviconUrl(),
+    getSiteIconUrl(),
   ])
   return favicon ? { ...metadata, icons: { icon: favicon } } : metadata
 }

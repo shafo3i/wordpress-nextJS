@@ -19,6 +19,7 @@ Reviewed 2026-11-09. No seed, schema migration, deployment, branding edits, or o
 | Setting | Behavior / limitation |
 | --- | --- |
 | Site logo | Separate upload/removal flow; header and footer use the saved shared logo. |
+| Site icon / Favicon | Settings > General, beside the header logo. Upload PNG, JPEG or WebP (up to 2 MB), or select an image from the media library. Includes local preview, saved confirmation and removal. Shared across themes and languages within this website. |
 | Site title and tagline | Language-aware identity as described above. Theme visibility controls still determine whether text is displayed. |
 | Administration email | Used as a mail sender/notification fallback; changing it does not send a notification by itself. |
 | Site URL | Updates both legacy `siteurl` and public `home` fallback. Deployment `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_APP_URL` take precedence; the effective URL is shown in Settings. Auth base URL and trusted origins remain deployment configuration. |
@@ -42,6 +43,8 @@ Reviewed 2026-11-09. No seed, schema migration, deployment, branding edits, or o
 Authentication email wording now follows the active language of the request or email link, with a site-default fallback. Newsletter wording can be edited per language in Settings; see `EMAIL-LANGUAGES.md`.
 
 ## Save safety and verification
+
+The site icon is an attachment reference in the existing `site_icon_id` option; no schema migration is needed. Uploaded icons are normalized to a transparent 512 × 512 PNG. The bundled `app/favicon.ico` and theme-specific favicon URL control have been removed so a new website receives no default publication icon. Removing the selection emits no icon metadata. General settings saves cannot overwrite this independently managed selection.
 
 - Settings actions retain their authorization check, validate supported keys and values centrally, and reject arbitrary option updates.
 - Related option writes run in one database transaction. Successful saves revalidate the public layout and settings views.

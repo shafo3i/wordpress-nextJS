@@ -34,9 +34,9 @@ import {
   type SettingsMap,
 } from "@/services/settings.service"
 import { removeSiteLogo, selectSiteLogo } from "@/services/site-logo.service"
-import { siteLogoTargetSchema } from "@/db/schema/cms-site-logo"
+import { siteLogoTargetSchema, type SiteLogoTarget } from "@/db/schema/cms-site-logo"
 
-export async function selectSettingsLogoAction(attachmentId: string, target: "header" | "footer" = "header") {
+export async function selectSettingsLogoAction(attachmentId: string, target: SiteLogoTarget = "header") {
   const session = await verifyAdmin()
   try {
     await checkCmsRateLimit(session.user.id, "write")
@@ -53,7 +53,7 @@ export async function selectSettingsLogoAction(attachmentId: string, target: "he
   }
 }
 
-export async function removeSettingsLogoAction(target: "header" | "footer" = "header"): Promise<SaveSettingsResult> {
+export async function removeSettingsLogoAction(target: SiteLogoTarget = "header"): Promise<SaveSettingsResult> {
   const session = await verifyAdmin()
   try {
     await checkCmsRateLimit(session.user.id, "write")
@@ -83,6 +83,7 @@ export async function saveSettingsAction(
     if (!values.smtp_pass) delete values.smtp_pass
     delete values.site_logo_id // Branding has its own mutation; stale form state cannot overwrite it.
     delete values.footer_logo_id
+    delete values.site_icon_id
     const parsed = settingsPatchSchema.safeParse(values)
     if (!parsed.success)
       return { success: false, error: "admin.settings.invalid_values" }

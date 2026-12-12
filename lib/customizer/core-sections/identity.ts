@@ -36,12 +36,6 @@ export const identitySection: CustomizerSection = {
           unit: "px",
           showIf: { id: "logoUrl", notEquals: "" },
         },
-        {
-          id: "faviconUrl",
-          type: "image",
-          label: "Site Icon / Favicon URL",
-          placeholder: "https://.../favicon.ico",
-        },
       ],
     },
     {

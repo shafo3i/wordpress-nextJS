@@ -16,6 +16,7 @@ vi.mock("@/services/page.service", () => ({
 vi.mock("@/lib/themes/customizer", () => ({
   getCustomizerData: async () => ({ mods: {} }),
 }))
+vi.mock("@/services/site-logo.service", () => ({ getSiteIconUrl: async () => "/uploads/site-icon.png" }))
 import { getSettingsQuery, getSettingsStorageQuery } from "@/app/(admin)/admincp/settings/query"
 
 describe("settings browser boundary", () => {

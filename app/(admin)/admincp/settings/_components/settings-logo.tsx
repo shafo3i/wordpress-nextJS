@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import {
@@ -18,6 +18,8 @@ export function useSettingsLogo(
 ) {
   const [url, setUrl] = useState(initialUrl)
   const [file, setFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState("")
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl) }, [previewUrl])
   const router = useRouter()
   const mutation = useMutation({
     mutationFn: async (file: File | null | { attachmentId: string }) => {
@@ -49,6 +51,7 @@ export function useSettingsLogo(
     onSuccess: (value) => {
       setUrl(value)
       setFile(null)
+      setPreviewUrl("")
       router.refresh()
     },
   })
@@ -56,9 +59,11 @@ export function useSettingsLogo(
     target,
     url,
     file,
+    previewUrl,
     mutation,
     chooseFile: (value: File | null) => {
       setFile(value)
+      setPreviewUrl(value ? URL.createObjectURL(value) : "")
       mutation.reset()
       onSelectionChange?.()
     },
@@ -77,7 +82,9 @@ export function SettingsLogo({
   dict: Record<string, string>
   busy?: boolean
 }) {
-  const { url, file, mutation, chooseFile, target } = controller
+  const { url, file, previewUrl, mutation, chooseFile, target } = controller
+  const icon = target === "icon"
+  const text = (key: string) => dict[`admin.settings.${icon ? "site_icon" : "logo"}.${key}`]
   const [libraryOpen, setLibraryOpen] = useState(false)
   return (
     <fieldset
@@ -85,16 +92,16 @@ export function SettingsLogo({
       className="space-y-3 border-b border-[#c3c4c7] pb-6"
     >
       <legend className="text-[16px] font-semibold text-[#1d2327]">
-        {dict[target === "footer" ? "admin.settings.footer_logo.title" : "admin.settings.header_logo.title"]}
+        {dict[icon ? "admin.settings.site_icon.title" : target === "footer" ? "admin.settings.footer_logo.title" : "admin.settings.header_logo.title"]}
       </legend>
       <p className="text-[12px] text-[#646970]">
-        {dict[target === "footer" ? "admin.settings.footer_logo.description" : "admin.settings.header_logo.description"]}
+        {dict[icon ? "admin.settings.site_icon.description" : target === "footer" ? "admin.settings.footer_logo.description" : "admin.settings.header_logo.description"]}
       </p>
-      {url && (
+      {(previewUrl || url) && (
         <div className={`inline-block rounded border border-[#c3c4c7] p-4 ${target === "footer" ? "bg-[#1d2327]" : "bg-[#f0f0f1]"}`}>
           <img
-            src={url}
-            alt={dict["admin.settings.logo.preview"]}
+            src={previewUrl || url}
+            alt={text("preview")}
             className="max-h-24 max-w-full object-contain"
           />
         </div>
@@ -108,7 +115,7 @@ export function SettingsLogo({
           {dict["admin.settings.logo.select_library"]}
         </button>
         <label className="space-y-1 text-[13px] text-[#1d2327]">
-          <span className="block">{dict["admin.settings.logo.choose"]}</span>
+          <span className="block">{text("choose")}</span>
           <input
             key={url}
             type="file"
@@ -131,22 +138,22 @@ export function SettingsLogo({
             dict[
               mutation.isPending
                 ? "admin.settings.logo.saving"
-                : "admin.settings.logo.upload"
+                : icon ? "admin.settings.site_icon.upload" : "admin.settings.logo.upload"
             ]
           }
         </button>
-        {url && (
+        {(previewUrl || url) && (
           <button
             type="button"
-            onClick={() => mutation.mutate(null)}
+            onClick={() => { chooseFile(null); if (url) mutation.mutate(null) }}
             className="h-[30px] rounded-[3px] border border-[#8c8f94] bg-[#f6f7f7] px-3 text-[13px] text-[#b32d2e]"
           >
-            {dict["admin.settings.logo.remove"]}
+            {text("remove")}
           </button>
         )}
       </div>
       <p className="text-[12px] text-[#646970]">
-        {dict["admin.settings.logo.help"]}
+        {text("help")}
       </p>
       {file && (
         <p role="status" className="text-[13px] text-[#996800]">
@@ -155,13 +162,13 @@ export function SettingsLogo({
       )}
       {mutation.isError && (
         <p role="alert" className="text-[13px] text-[#b32d2e]">
-          {dict[mutation.error.message] ||
-            dict["admin.settings.logo.upload_error"]}
+          {dict[icon ? mutation.error.message.replace("admin.settings.logo.", "admin.settings.site_icon.") : mutation.error.message] ||
+            text("upload_error")}
         </p>
       )}
       {mutation.isSuccess && (
         <p role="status" className="text-[13px] text-[#008a20]">
-          {dict["admin.settings.logo.saved"]}
+          {text("saved")}
         </p>
       )}
       <MediaSelectModal
@@ -169,7 +176,7 @@ export function SettingsLogo({
         onClose={() => setLibraryOpen(false)}
         mediaType="image"
         title={dict["admin.settings.logo.select_library"]}
-        selectButtonText={dict["admin.settings.logo.apply_selected"]}
+        selectButtonText={text("apply_selected")}
         dict={dict}
         onSelect={(item) => {
           setLibraryOpen(false)

@@ -13,7 +13,7 @@ import {
   type SiteLogoTarget,
 } from "@/db/schema/cms-site-logo"
 
-export async function normalizeSiteLogo(file: File): Promise<Buffer> {
+export async function normalizeSiteLogo(file: File, target: SiteLogoTarget = "header"): Promise<Buffer> {
   if (!file.size || file.size > SITE_LOGO_MAX_BYTES)
     throw new SiteLogoError("admin.settings.logo.invalid_file")
   try {
@@ -30,6 +30,9 @@ export async function normalizeSiteLogo(file: File): Promise<Buffer> {
       !metadata.height
     )
       throw new Error()
+    if (target === "icon") return await image.rotate().resize(512, 512, {
+      fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 },
+    }).png().toBuffer()
     return await image
       .rotate()
       .resize({
@@ -53,11 +56,12 @@ export async function uploadSiteLogo(
   const rateActor = await verifyAdmin();
   const option = siteLogoOptionName(target);
   await checkCmsRateLimit(rateActor.user.id, "logo-upload");
-  const buffer = await normalizeSiteLogo(file)
+  const buffer = await normalizeSiteLogo(file, target)
+  const icon = target === "icon"
   const item = await uploadMediaFile(
     buffer,
-    `site-logo-${randomUUID()}.webp`,
-    "image/webp",
+    `${icon ? "site-icon" : "site-logo"}-${randomUUID()}.${icon ? "png" : "webp"}`,
+    icon ? "image/png" : "image/webp",
     authorId
   )
   const id = siteLogoIdSchema.parse(String(item.id))
