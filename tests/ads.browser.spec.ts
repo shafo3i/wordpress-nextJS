@@ -131,6 +131,17 @@ for (const locale of ["en", "ar"] as const) {
     await page
       .getByLabel(dict["admin.ads.name"], { exact: true })
       .fill("Updated sponsor banner")
+    const preview = page.locator("[data-ad-id]")
+    await expect(preview).toContainText(item.sponsorName)
+    await page.getByLabel(dict["admin.ads.showSponsorName"]).uncheck()
+    await expect(preview).not.toContainText(item.sponsorName)
+    await expect(preview).toContainText(dict["admin.ads.sponsored"])
+    const image = preview.locator("img")
+    await image.evaluate((node) => (node as HTMLImageElement).decode())
+    const bounds = await image.boundingBox()
+    expect(bounds).not.toBeNull()
+    expect(bounds!.width / bounds!.height).toBeCloseTo(5, 1)
+    expect(await image.getAttribute("width")).toBeNull()
     await page
       .getByLabel(dict["admin.ads.status"], { exact: true })
       .selectOption("paused")
@@ -157,6 +168,7 @@ for (const locale of ["en", "ar"] as const) {
       version: 2,
       ad: {
         name: "Updated sponsor banner",
+        showSponsorName: false,
         status: "paused",
         startsAt: "2026-12-10T09:00:00.000Z",
       },

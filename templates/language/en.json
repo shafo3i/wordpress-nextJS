@@ -18,6 +18,7 @@
   "admin.ads.name": "Ad name",
   "admin.ads.sponsor": "Sponsor",
   "admin.ads.sponsorName": "Sponsor name",
+  "admin.ads.showSponsorName": "Show sponsor name above the banner",
   "admin.ads.altText": "Image alternative text",
   "admin.ads.targetUrl": "Destination URL",
   "admin.ads.language": "Language",

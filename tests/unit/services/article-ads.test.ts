@@ -63,3 +63,21 @@ it("preserves article content when settings fail", async () => {
   mocks.settings.mockRejectedValue(Error("Unavailable"))
   expect(await renderArticleAds("<p>Body</p>")).toBe("<p>Body</p>")
 })
+it("hides the sponsor name without hiding the disclosure or article", async () => {
+  mocks.resolve.mockResolvedValue({
+    id: "1",
+    imageUrl: "/uploads/banner.png",
+    targetUrl: "",
+    altText: "Offer",
+    sponsorName: "Hidden sponsor",
+    disclosure: "sponsored",
+    showSponsorName: false,
+  })
+  const result = await renderArticleAds("<p>Body</p>", {
+    theme: { locale: "en", dict: { "admin.ads.sponsored": "Sponsored" } },
+  })
+  expect(result).not.toContain("Hidden sponsor")
+  expect(result).toContain("Sponsored")
+  expect(result).toContain("<p>Body</p>")
+  expect(result).toContain("w-auto max-w-full")
+})

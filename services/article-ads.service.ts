@@ -26,11 +26,12 @@ export async function renderArticleAds(
       if (!imageUrl) return ""
       const targetUrl = safeMediaUrl(ad.targetUrl)
       const label = theme?.dict?.[`admin.ads.${ad.disclosure}`] || ""
-      const image = `<img src="${escape(imageUrl)}" alt="${escape(ad.altText)}" loading="lazy" class="max-h-72 w-full object-contain" />`
+      const image = `<img src="${escape(imageUrl)}" alt="${escape(ad.altText)}" loading="lazy" class="mx-auto block h-auto max-h-72 w-auto max-w-full object-contain" />`
       const linked = targetUrl
         ? `<a href="${escape(targetUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">${image}</a>`
         : image
-      return `<aside data-ad-id="${escape(ad.id)}" class="not-prose my-6 text-center"><p class="text-xs text-theme-muted">${escape(label)} ${escape(ad.sponsorName)}</p>${linked}</aside>`
+      const sponsor = ad.showSponsorName !== false ? escape(ad.sponsorName) : ""
+      return `<aside data-ad-id="${escape(ad.id)}" class="not-prose my-6 text-center"><p class="mb-2 text-xs text-theme-muted">${escape(label)} ${sponsor}</p>${linked}</aside>`
     }
     const [before, after] = await Promise.all([
       render(config.beforeAdId),
