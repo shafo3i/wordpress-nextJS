@@ -136,6 +136,7 @@ for (const locale of ["en", "ar"] as const)
     for (const [key, value] of [
       ["title_label", "New title"],
       ["alt_text", "New alt"],
+      ["credit", "Photo Agency / Photographer"],
       ["caption", "New caption"],
       ["description", "New description"],
     ])
@@ -158,6 +159,7 @@ for (const locale of ["en", "ar"] as const)
     ).toEqual({
       title: "New title",
       altText: "New alt",
+      credit: "Photo Agency / Photographer",
       caption: "New caption",
       description: "New description",
     })
