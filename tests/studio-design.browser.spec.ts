@@ -321,6 +321,37 @@ test("target border edges persist independently, respect hiding and reset withou
   }
 })
 
+test("broadsheet cards, spacing and borders respond independently and survive saving", async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    await page.evaluate(rtl => window.StudioDesignFixture.render("broadsheet", rtl, 1100, true, undefined, 11), rtl)
+    await page.locator("#inspector details").evaluateAll(nodes => nodes.forEach(node => (node as HTMLDetailsElement).open = true))
+    await page.getByLabel(dict["admin.studio.design.cardBorders"], { exact: true }).selectOption("true")
+    await page.getByLabel(dict["admin.studio.design.cardBorderWidth"], { exact: true }).fill("3")
+    await page.getByLabel(dict["admin.studio.design.cardPadding"], { exact: true }).fill("8")
+    await page.getByLabel(dict["admin.studio.design.gap"], { exact: true }).fill("20")
+    const cards = page.locator("#preview [data-studio-card]")
+    await expect(cards).toHaveCount(11)
+    for (const card of await cards.all()) {
+      await expect(card).toHaveCSS("border-top-width", "3px")
+      await expect(card).toHaveCSS("padding-top", "8px")
+    }
+    for (const briefs of await page.locator("#preview [data-studio-items]").all())
+      await expect(briefs).toHaveCSS("row-gap", "20px")
+    await page.getByLabel(dict["admin.studio.design.postDividers"], { exact: true }).selectOption("false")
+    await expect(cards.first()).toHaveCSS("border-top-width", "3px")
+    await expect(page.locator('#preview [data-studio-divider="column"]')).toHaveCSS("border-right-width", "0px")
+    await page.evaluate(rtl => window.StudioDesignFixture.render("broadsheet", rtl, 1100, false, undefined, 11), rtl)
+    await expect(cards.first()).toHaveCSS("border-top-width", "3px")
+    await expect(cards.first()).toHaveCSS("padding-top", "8px")
+    await page.locator("#inspector details").evaluateAll(nodes => nodes.forEach(node => (node as HTMLDetailsElement).open = true))
+    await page.getByLabel(dict["admin.studio.design.cardBorders"], { exact: true }).selectOption("false")
+    for (const card of await cards.all()) await expect(card).toHaveCSS("border-top-width", "0px")
+  }
+})
+
 test("wrapper, image, post and column borders reach their own rendered targets", async ({
   page,
 }) => {
@@ -530,7 +561,7 @@ test("broadsheet and dual-column blocks render every post without duplicate or d
   for (const rtl of [false, true])
     for (const mode of ["broadsheet", "dual"])
       for (const width of [320, 1100])
-        for (const count of [1, 2, 3, 4, 6, 7, 8, 12, 20]) {
+        for (const count of [1, 2, 3, 4, 6, 7, 8, 11, 12, 20]) {
           await page.evaluate(
             ({ mode, rtl, width, count }) =>
               window.StudioDesignFixture.render(
@@ -549,6 +580,28 @@ test("broadsheet and dual-column blocks render every post without duplicate or d
             items.map((item) => item.closest("a")?.getAttribute("href"))
           )
           expect(new Set(links).size).toBe(count)
+          if (mode === "broadsheet") {
+            const sides = page.locator("#preview [data-broadsheet-side]")
+            await expect(sides).toHaveCount(Math.min(2, count - 1))
+            for (const side of await sides.all()) {
+              await expect(side.locator("[data-studio-image]")).toHaveCount(1)
+              await expect(
+                side.locator("[data-studio-image] img")
+              ).toBeVisible()
+              const leadLink = side.locator("a").first()
+              expect(await leadLink.getAttribute("href")).toMatch(
+                /\/posts\/story-[12]$/
+              )
+            }
+            if (count >= 3) {
+              const images = await sides
+                .locator("[data-studio-image]")
+                .evaluateAll((nodes) =>
+                  nodes.map((node) => node.getBoundingClientRect().height)
+                )
+              expect(Math.abs(images[0] - images[1])).toBeLessThan(1)
+            }
+          }
           expect(
             await page
               .locator("#preview")
@@ -580,6 +633,90 @@ test("broadsheet and dual-column blocks render every post without duplicate or d
             expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1)
           }
         }
+})
+
+test("broadsheet card and image corners work individually, linked, saved and reset in both directions", async ({ page }) => {
+  test.setTimeout(90000)
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  const corners = ["topLeft", "topRight", "bottomRight", "bottomLeft"] as const
+  const properties = ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"]
+  for (const rtl of [false, true]) {
+    const dict = rtl ? ar : en
+    await page.evaluate(rtl => window.StudioDesignFixture.render("broadsheet", rtl, 1100, true, undefined, 11), rtl)
+    await page.getByText(dict["admin.studio.design.appearance"], { exact: true }).click()
+    const linked = page.getByLabel(dict["admin.studio.design.linked"], { exact: true })
+    await linked.uncheck()
+    const targets: { key: "cardRadius" | "imageRadius"; selector: string; values: number[] }[] = [
+      { key: "cardRadius", selector: "#preview [data-studio-card]", values: [7, 11, 15, 19] },
+      { key: "imageRadius", selector: "#preview [data-studio-image]", values: [9, 13, 17, 21] },
+    ]
+    const verify = async () => {
+      for (const target of targets) {
+        const nodes = page.locator(target.selector)
+        await expect(nodes).toHaveCount(target.key === "cardRadius" ? 11 : 3)
+        for (const node of await nodes.all())
+          for (let index = 0; index < corners.length; index++)
+            await expect(node).toHaveCSS(properties[index], `${target.values[index]}px`)
+        if (target.key === "imageRadius") {
+          for (const image of await nodes.locator("img").all())
+            for (let index = 0; index < corners.length; index++)
+              await expect(image).toHaveCSS(properties[index], `${target.values[index]}px`)
+          for (const frame of await nodes.all()) await expect(frame).toHaveCSS("overflow", "hidden")
+        }
+      }
+    }
+    for (const target of targets) {
+      const group = page.getByRole("group", { name: dict[`admin.studio.design.${target.key}`], exact: true })
+      for (let index = 0; index < corners.length; index++)
+        await group.getByLabel(dict[`admin.studio.design.${corners[index]}`], { exact: true }).fill(String(target.values[index]))
+    }
+    await verify()
+    for (const width of [320, 1100]) {
+      await page.evaluate(({rtl, width}) => window.StudioDesignFixture.render("broadsheet", rtl, width, false, undefined, 11), {rtl, width})
+      await verify()
+    }
+    await page.getByText(dict["admin.studio.design.appearance"], { exact: true }).click()
+    await linked.uncheck()
+    for (const target of targets) {
+      const group = page.getByRole("group", { name: dict[`admin.studio.design.${target.key}`], exact: true })
+      for (let corner = 0; corner < corners.length; corner++) {
+        const input = group.getByLabel(dict[`admin.studio.design.${corners[corner]}`], { exact: true })
+        await input.fill("")
+        const nodes = await page.locator(target.selector).all()
+        for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex++) {
+          const inherited = target.key === "cardRadius" ? 0 : nodeIndex === 1 ? 12 : 8
+          await expect(nodes[nodeIndex]).toHaveCSS(properties[corner], `${inherited}px`)
+          for (let other = 0; other < corners.length; other++)
+            if (other !== corner) await expect(nodes[nodeIndex]).toHaveCSS(properties[other], `${target.values[other]}px`)
+        }
+        await input.fill(String(target.values[corner]))
+      }
+    }
+    await linked.check()
+    for (const target of targets) {
+      const group = page.getByRole("group", { name: dict[`admin.studio.design.${target.key}`], exact: true })
+      await group.getByLabel(dict["admin.studio.design.topLeft"], { exact: true }).fill("0")
+      target.values = [0, 0, 0, 0]
+    }
+    await verify()
+    await page.evaluate(rtl => window.StudioDesignFixture.render("broadsheet", rtl, 320, false, undefined, 11), rtl)
+    await verify()
+    await page.getByText(dict["admin.studio.design.appearance"], { exact: true }).click()
+    for (const target of targets) {
+      const group = page.getByRole("group", { name: dict[`admin.studio.design.${target.key}`], exact: true })
+      await group.getByLabel(dict["admin.studio.design.topLeft"], { exact: true }).fill("")
+      for (const corner of corners) await expect(group.getByLabel(dict[`admin.studio.design.${corner}`], { exact: true })).toHaveValue("")
+    }
+    await page.evaluate(rtl => window.StudioDesignFixture.render("broadsheet", rtl, 1100, false, undefined, 11), rtl)
+    for (const node of await page.locator("#preview [data-studio-card]").all())
+      for (const property of properties) await expect(node).toHaveCSS(property, "0px")
+    const images = page.locator("#preview [data-studio-image]")
+    for (const property of properties) {
+      await expect(images.nth(0)).toHaveCSS(property, "8px")
+      await expect(images.nth(1)).toHaveCSS(property, "12px")
+      await expect(images.nth(2)).toHaveCSS(property, "8px")
+    }
+  }
 })
 
 test("zero legacy radius removes actual broadsheet and dual-card image clipping", async ({

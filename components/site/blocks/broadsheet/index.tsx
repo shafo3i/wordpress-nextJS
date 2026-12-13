@@ -1,6 +1,5 @@
 "use client"
-import { PostThumbnail } from "@/components/site/post-thumbnail";
-
+import { PostThumbnail } from "@/components/site/post-thumbnail"
 
 import Link from "next/link"
 import styles from "./broadsheet.module.css"
@@ -12,7 +11,6 @@ import {
   formatDate,
   getExcerpt,
   isSerifHeading,
-  isDarkTheme,
   getPostUrl,
   getCategoryUrl,
   t,
@@ -52,7 +50,6 @@ export function Broadsheet3ColBlock({
   col2Title?: string
   col3Title?: string
 }) {
-  const isDark = isDarkTheme(theme)
   const isSerif = isSerifHeading(theme)
 
   if (!posts.length) return null
@@ -63,24 +60,122 @@ export function Broadsheet3ColBlock({
   const col1Posts = posts.filter((_, index) => index > 0 && index % 2 === 1)
   const wirePosts = posts.filter((_, index) => index > 0 && index % 2 === 0)
   const col1Item = col1Posts[0]
-  const col1Briefs = col1Posts.slice(1)
 
   const displayCol1 = col1Title
     ? theme.dict?.[col1Title] || col1Title
     : showColumnHeaders
-      ? theme.dict?.["site.column_1_regional"] || "Column I • Regional"
+      ? theme.dict?.["site.column_1_regional"]
       : null
   const displayCol2 = col2Title
     ? theme.dict?.[col2Title] || col2Title
     : showColumnHeaders
-      ? theme.dict?.["site.column_2_feature"] ||
-        "Column II • Center Lead Feature"
+      ? theme.dict?.["site.column_2_feature"]
       : null
   const displayCol3 = col3Title
     ? theme.dict?.[col3Title] || col3Title
     : showColumnHeaders
-      ? theme.dict?.["site.column_3_wire"] || "Column III • News Wire"
+      ? theme.dict?.["site.column_3_wire"]
       : null
+
+  const renderSide = (
+    items: ContentItem[],
+    heading: string | null | undefined
+  ) => {
+    const [lead, ...briefs] = items
+    if (!lead) return null
+    return (
+      <div data-broadsheet-side className={`${styles.column} space-y-4`}>
+        {heading && (
+          <div
+            data-studio-section-heading
+            style={{ borderColor: "var(--theme-border)" }}
+            className="border-b pb-1"
+          >
+            <span
+              style={{ color: "var(--theme-muted)" }}
+              className="font-mono text-[0.625rem] font-bold tracking-widest uppercase"
+            >
+              {heading}
+            </span>
+          </div>
+        )}
+
+        {lead && (
+          <div data-studio-card className="space-y-2">
+            <div data-studio-image className={styles.image}>
+              <PostThumbnail
+                sizes="360px"
+                post={lead}
+                theme={theme}
+                src={lead.imageUrl}
+                alt={lead.title}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {showCategory && lead.categories?.[0] && (
+              <span
+                data-studio-category
+                style={{ color: "var(--theme-primary)" }}
+                className="block text-[0.625rem] font-bold tracking-wider uppercase"
+              >
+                {lead.categories[0]}
+              </span>
+            )}
+            <Link href={getPostUrl(lead.slug, theme)} className="block">
+              <h4
+                data-studio-title
+                style={{ color: "var(--theme-heading)" }}
+                className={`text-sm leading-snug font-bold hover:underline ${isSerif ? "font-serif" : "font-sans"}`}
+              >
+                {lead.title}
+              </h4>
+            </Link>
+            {showExcerpt && (
+              <p
+                data-studio-excerpt
+                style={{ color: "var(--theme-muted)" }}
+                className="line-clamp-2 text-xs leading-relaxed"
+              >
+                {getExcerpt(lead, 90)}
+              </p>
+            )}
+          </div>
+        )}
+
+        {briefs.length > 0 && (
+          <div
+            data-studio-items
+            data-studio-divider="top"
+            style={{ borderColor: "var(--theme-border)" }}
+            className={`${styles.briefs} border-t pt-3`}
+          >
+            {briefs.map((item) => (
+              <div key={item.id} data-studio-divider="bottom">
+                <div data-studio-card className="space-y-1 text-xs">
+                  {showDate && (
+                    <span
+                      style={{ color: "var(--theme-muted)" }}
+                      className="block font-mono text-[0.625rem]"
+                    >
+                      {formatDate(item.date, theme.locale, theme.timeZone)}
+                    </span>
+                  )}
+                  <Link
+                    data-studio-title
+                    href={getPostUrl(item.slug, theme)}
+                    style={{ color: "var(--theme-heading)" }}
+                    className="block font-semibold hover:underline"
+                  >
+                    {item.title}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <section className={`${styles.section} space-y-4`}>
@@ -99,96 +194,16 @@ export function Broadsheet3ColBlock({
         className={styles.columns}
         data-broadsheet-columns={col1Item ? (wirePosts.length ? 3 : 2) : 1}
       >
-        {/* Column 1: Left Briefs & Vertical Story (3 cols) */}
-        {col1Item && (
-          <div className={`${styles.column} space-y-4`}>
-            {displayCol1 && (
-              <div data-studio-section-heading
-                style={{ borderColor: "var(--theme-border)" }}
-                className="border-b pb-1"
-              >
-                <span
-                  style={{ color: "var(--theme-muted)" }}
-                  className="font-mono text-[0.625rem] font-bold tracking-widest uppercase"
-                >
-                  {displayCol1}
-                </span>
-              </div>
-            )}
-
-            {col1Item && (
-              <div className="space-y-2">
-                <div data-studio-image className={styles.image}>
-                  <PostThumbnail sizes="360px" post={col1Item} theme={theme}
-                    src={col1Item.imageUrl}
-                    alt={col1Item.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                {showCategory && col1Item.categories?.[0] && (
-                  <span
-                    data-studio-category
-                    style={{ color: "var(--theme-primary)" }}
-                    className="block text-[0.625rem] font-bold tracking-wider uppercase"
-                  >
-                    {col1Item.categories[0]}
-                  </span>
-                )}
-                <Link href={getPostUrl(col1Item.slug, theme)} className="block">
-                  <h4
-                    data-studio-title
-                    style={{ color: "var(--theme-heading)" }}
-                    className={`text-sm leading-snug font-bold hover:underline ${isSerif ? "font-serif" : "font-sans"}`}
-                  >
-                    {col1Item.title}
-                  </h4>
-                </Link>
-                {showExcerpt && (
-                  <p
-                    data-studio-excerpt
-                    style={{ color: "var(--theme-muted)" }}
-                    className="line-clamp-2 text-xs leading-relaxed"
-                  >
-                    {getExcerpt(col1Item, 90)}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {col1Briefs.length > 0 && (
-              <div data-studio-divider="top"
-                style={{ borderColor: "var(--theme-border)" }}
-                className="space-y-3 border-t pt-3"
-              >
-                {col1Briefs.map((item) => (
-                  <div key={item.id} className="space-y-1 text-xs">
-                    {showDate && (
-                      <span
-                        style={{ color: "var(--theme-muted)" }}
-                        className="block font-mono text-[0.625rem]"
-                      >
-                        {formatDate(item.date, theme.locale, theme.timeZone)}
-                      </span>
-                    )}
-                    <Link
-                      data-studio-title
-                      href={getPostUrl(item.slug, theme)}
-                      style={{ color: "var(--theme-heading)" }}
-                      className="block font-semibold hover:underline"
-                    >
-                      {item.title}
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {renderSide(col1Posts, displayCol1)}
 
         {/* Column 2: Center Major Feature (6 cols) */}
-        <div data-studio-divider="column" className={`${styles.column} ${styles.center} space-y-4`}>
+        <div
+          data-studio-divider="column"
+          className={`${styles.column} ${styles.center} space-y-4`}
+        >
           {displayCol2 && (
-            <div data-studio-section-heading
+            <div
+              data-studio-section-heading
               style={{ borderColor: "var(--theme-border)" }}
               className="border-b pb-1"
             >
@@ -201,147 +216,99 @@ export function Broadsheet3ColBlock({
             </div>
           )}
 
-          <div data-studio-image className={styles.featureImage}>
-            <PostThumbnail sizes="800px" post={centerFeature} theme={theme}
-              src={centerFeature.imageUrl}
-              alt={centerFeature.title}
-              className="h-full w-full object-cover"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              {showCategory && centerFeature.categories?.[0] && (
-                <span
-                  data-studio-category
-                  style={{ color: "var(--theme-primary)" }}
-                  className="text-xs font-black tracking-wider uppercase"
-                >
-                  {centerFeature.categories[0]}
-                </span>
-              )}
-              {showAuthor && (
-                <>
-                  <span style={{ color: "var(--theme-muted)" }}>•</span>
-                  <span
-                    style={{ color: "var(--theme-muted)" }}
-                    className="font-mono text-xs"
-                  >
-                    {t("site.by", theme, "By")}{" "}
-                    {theme.dict?.[centerFeature.authorName] ||
-                      centerFeature.authorName}
-                  </span>
-                </>
-              )}
+          <div data-studio-card className="space-y-4">
+            <div data-studio-image className={styles.featureImage}>
+              <PostThumbnail
+                sizes="800px"
+                post={centerFeature}
+                theme={theme}
+                src={centerFeature.imageUrl}
+                alt={centerFeature.title}
+                className="h-full w-full object-cover"
+              />
             </div>
 
-            <Link
-              href={getPostUrl(centerFeature.slug, theme)}
-              className="block"
-            >
-              <h3
-                data-studio-title
-                style={{ color: "var(--theme-heading)" }}
-                className={`text-2xl leading-tight font-black tracking-tight hover:underline sm:text-3xl ${isSerif ? "font-serif" : "font-sans"}`}
-              >
-                {centerFeature.title}
-              </h3>
-            </Link>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                {showCategory && centerFeature.categories?.[0] && (
+                  <span
+                    data-studio-category
+                    style={{ color: "var(--theme-primary)" }}
+                    className="text-xs font-black tracking-wider uppercase"
+                  >
+                    {centerFeature.categories[0]}
+                  </span>
+                )}
+                {showAuthor && (
+                  <>
+                    <span style={{ color: "var(--theme-muted)" }}>•</span>
+                    <span
+                      style={{ color: "var(--theme-muted)" }}
+                      className="font-mono text-xs"
+                    >
+                      {t("site.by", theme)}{" "}
+                      {theme.dict?.[centerFeature.authorName] ||
+                        centerFeature.authorName}
+                    </span>
+                  </>
+                )}
+              </div>
 
-            {showExcerpt && (
-              <p
-                data-studio-excerpt
-                style={{ color: "var(--theme-text)" }}
-                className="text-sm leading-relaxed"
+              <Link
+                href={getPostUrl(centerFeature.slug, theme)}
+                className="block"
               >
-                {getExcerpt(centerFeature, 220)}
-              </p>
-            )}
+                <h3
+                  data-studio-title
+                  style={{ color: "var(--theme-heading)" }}
+                  className={`text-2xl leading-tight font-black tracking-tight hover:underline sm:text-3xl ${isSerif ? "font-serif" : "font-sans"}`}
+                >
+                  {centerFeature.title}
+                </h3>
+              </Link>
 
-            <div data-studio-divider="top"
-              style={{ borderColor: "var(--theme-border)" }}
-              className="flex items-center justify-between border-t pt-2 text-xs"
-            >
-              {showDate && (
-                <span
-                  style={{ color: "var(--theme-muted)" }}
-                  className="font-mono"
+              {showExcerpt && (
+                <p
+                  data-studio-excerpt
+                  style={{ color: "var(--theme-text)" }}
+                  className="text-sm leading-relaxed"
                 >
-                  {formatDate(centerFeature.date, theme.locale, theme.timeZone)}
-                </span>
+                  {getExcerpt(centerFeature, 220)}
+                </p>
               )}
-              {linkText && (
-                <Link
-                  href={getPostUrl(centerFeature.slug, theme)}
-                  style={{ color: "var(--theme-primary)" }}
-                  className="font-bold hover:underline"
-                >
-                  {linkText} {theme.direction === "rtl" ? "←" : "→"}
-                </Link>
-              )}
+
+              <div
+                data-studio-divider="top"
+                style={{ borderColor: "var(--theme-border)" }}
+                className="flex items-center justify-between border-t pt-2 text-xs"
+              >
+                {showDate && (
+                  <span
+                    style={{ color: "var(--theme-muted)" }}
+                    className="font-mono"
+                  >
+                    {formatDate(
+                      centerFeature.date,
+                      theme.locale,
+                      theme.timeZone
+                    )}
+                  </span>
+                )}
+                {linkText && (
+                  <Link
+                    href={getPostUrl(centerFeature.slug, theme)}
+                    style={{ color: "var(--theme-primary)" }}
+                    className="font-bold hover:underline"
+                  >
+                    {linkText} {theme.direction === "rtl" ? "←" : "→"}
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Column 3: The Wire Desk (3 cols) */}
-        {wirePosts.length > 0 && (
-          <div className={`${styles.column} space-y-4`}>
-            {displayCol3 && (
-              <div data-studio-section-heading
-                style={{ borderColor: "var(--theme-border)" }}
-                className="flex items-center justify-between border-b pb-1"
-              >
-                <span
-                  style={{ color: "var(--theme-muted)" }}
-                  className="font-mono text-[0.625rem] font-bold tracking-widest uppercase"
-                >
-                  {displayCol3}
-                </span>
-                <span
-                  style={{ backgroundColor: "var(--theme-primary)" }}
-                  className="size-2 animate-ping rounded-full"
-                />
-              </div>
-            )}
-
-            <div className={styles.wire} data-studio-items>
-              {wirePosts.map((item) => (
-                <article data-studio-divider="bottom"
-                  key={item.id}
-                  style={{ borderColor: "var(--theme-border)" }}
-                  className="border-b pb-3 last:border-b-0"
-                >
-                  {showDate && (
-                    <time
-                      data-studio-meta
-                      dateTime={new Date(item.date).toISOString()}
-                    >
-                      {formatDate(item.date, theme.locale, theme.timeZone)}
-                    </time>
-                  )}
-                  <Link href={getPostUrl(item.slug, theme)} className="block">
-                    <h4
-                      data-studio-title
-                      style={{ color: "var(--theme-heading)" }}
-                      className={`text-xs leading-snug font-bold hover:underline ${isSerif ? "font-serif" : "font-sans"}`}
-                    >
-                      {item.title}
-                    </h4>
-                  </Link>
-                  {showAuthor && (
-                    <span
-                      style={{ color: "var(--theme-muted)" }}
-                      className="mt-1 block text-[0.625rem]"
-                    >
-                      {t("site.reported_by", theme, "Reported by")}{" "}
-                      {theme.dict?.[item.authorName] || item.authorName}
-                    </span>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
+        {renderSide(wirePosts, displayCol3)}
       </div>
     </section>
   )
