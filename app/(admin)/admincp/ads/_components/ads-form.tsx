@@ -100,7 +100,9 @@ export function AdsForm({
                 maxLength={
                   key === "altText" ? 1000 : key === "targetUrl" ? 2048 : 200
                 }
-                value={ad[key as keyof AdCreative]}
+                value={
+                  ad[key as "name" | "sponsorName" | "altText" | "targetUrl"]
+                }
                 onChange={(event) =>
                   update(
                     key as "name" | "sponsorName" | "altText" | "targetUrl",
@@ -110,6 +112,16 @@ export function AdsForm({
               />
             </label>
           ))}
+          <label className="flex items-center gap-2 text-[13px] md:col-span-2">
+            <input
+              type="checkbox"
+              checked={ad.showSponsorName !== false}
+              onChange={(event) =>
+                update("showSponsorName", event.target.checked)
+              }
+            />
+            {dict["admin.ads.showSponsorName"]}
+          </label>
           <label className="text-[13px]">
             {dict["admin.ads.language"]}
             <select

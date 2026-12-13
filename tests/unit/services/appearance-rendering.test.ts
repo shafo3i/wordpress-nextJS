@@ -91,5 +91,16 @@ describe("Appearance HTML renderer boundaries", () => {
     )
     expect(linked).toContain('rel="sponsored nofollow noopener noreferrer"')
     expect(linked).toContain('href="https://example.com/offer"')
+    expect(linked).not.toContain('width="1200"')
+    expect(linked).toContain("w-auto max-w-full")
+    const hidden = renderToStaticMarkup(
+      createElement(AdBanner, {
+        ad: { ...ad, showSponsorName: false },
+        dict: en,
+      })
+    )
+    expect(hidden).not.toContain("&lt;script&gt;Sponsor")
+    expect(hidden).toContain(en["admin.ads.sponsored"])
+    expect(hidden).toContain('rel="sponsored nofollow noopener noreferrer"')
   })
 })

@@ -144,6 +144,7 @@ function AttachmentFields({
     [values, setValues] = useState({
       title: item.title,
       altText: item.altText,
+      credit: item.credit || "",
       caption: item.caption,
       description: item.description,
     }),
@@ -175,16 +176,18 @@ function AttachmentFields({
           [
             ["title", "admin.media.title_label"],
             ["altText", "admin.media.alt_text"],
+            ["credit", "admin.media.credit"],
             ["caption", "admin.media.caption"],
             ["description", "admin.media.description"],
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="block text-xs font-semibold">
             {dict[label]}
-            {key === "title" || key === "altText" ? (
+            {key === "title" || key === "altText" || key === "credit" ? (
               <input
                 aria-label={dict[label]}
                 value={values[key]}
+                maxLength={key === "credit" ? 1000 : undefined}
                 onChange={(e) =>
                   setValues((previous) => ({
                     ...previous,

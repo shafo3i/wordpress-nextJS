@@ -27,6 +27,7 @@ export const adCreativeSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     sponsorName: z.string().trim().max(200),
+    showSponsorName: z.boolean().optional(),
     imageId: z.union([z.literal(""), adIdSchema]),
     imageUrl: webUrl.refine(Boolean),
     altText: z.string().trim().min(1).max(1000),
@@ -103,6 +104,7 @@ export type PublicAd = Pick<
   AdRecord,
   | "id"
   | "sponsorName"
+  | "showSponsorName"
   | "imageUrl"
   | "altText"
   | "targetUrl"

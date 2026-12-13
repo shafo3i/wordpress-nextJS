@@ -13,7 +13,24 @@ export function eligibleAd(
   )
 }
 export function publicAd(ad: AdRecord): PublicAd {
-  const { id, sponsorName, imageUrl, altText, targetUrl, disclosure, endsAt } =
-    ad
-  return { id, sponsorName, imageUrl, altText, targetUrl, disclosure, endsAt }
+  const {
+    id,
+    sponsorName,
+    showSponsorName,
+    imageUrl,
+    altText,
+    targetUrl,
+    disclosure,
+    endsAt,
+  } = ad
+  return {
+    id,
+    sponsorName,
+    showSponsorName,
+    imageUrl,
+    altText,
+    targetUrl,
+    disclosure,
+    endsAt,
+  }
 }

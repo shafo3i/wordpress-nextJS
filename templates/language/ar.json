@@ -18,6 +18,7 @@
   "admin.ads.name": "اسم الإعلان",
   "admin.ads.sponsor": "الراعي",
   "admin.ads.sponsorName": "اسم الراعي",
+  "admin.ads.showSponsorName": "إظهار اسم الراعي فوق الإعلان",
   "admin.ads.altText": "النص البديل للصورة",
   "admin.ads.targetUrl": "رابط الوجهة",
   "admin.ads.language": "اللغة",
