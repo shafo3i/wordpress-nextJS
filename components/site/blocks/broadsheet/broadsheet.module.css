@@ -31,28 +31,9 @@
   height: 100%;
   object-fit: cover;
 }
-.wire {
+.briefs {
   display: grid;
-  gap: var(--s-gap, 14px);
-}
-.wire article {
-  border-bottom: 1px solid var(--theme-border);
-  padding-bottom: 14px;
-}
-.wire article:last-child {
-  border-bottom: 0;
-}
-.wire h4 {
-  font-size: 14px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.wire time {
-  display: block;
-  font-size: 11px;
-  line-height: 1.5;
-  margin-bottom: 5px;
-  color: var(--theme-muted);
+  gap: var(--s-gap, 12px);
 }
 @container (min-width: 900px) {
   .columns[data-broadsheet-columns="3"] {
