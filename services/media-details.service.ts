@@ -36,7 +36,7 @@ export async function getMediaItemDetails(id: number, database: DB = db) {
   const metas = await database
     .select({ key: wpPostmeta.metaKey, value: sql<string>`left(${wpPostmeta.metaValue}, 100001)` })
     .from(wpPostmeta)
-    .where(and(eq(wpPostmeta.postId, BigInt(id)), inArray(wpPostmeta.metaKey, ["_wp_attached_file", "_wp_attachment_metadata", "_wp_attachment_image_alt", "_pressforge_image_credit"])))
+    .where(and(eq(wpPostmeta.postId, BigInt(id)), inArray(wpPostmeta.metaKey, ["_wp_attached_file", "_wp_attachment_metadata", "_wp_attachment_image_alt", "_pressforge_image_credit", "_pressforge_image_attributions"])))
   const item = mapMediaAttachment(
     row,
     Object.fromEntries(
@@ -97,7 +97,7 @@ export async function updateMediaDetails(
         postModifiedGmt: new Date(),
       })
       .where(eq(wpPosts.id, row.id))
-    for (const [metaKey, value] of [["_wp_attachment_image_alt", data.altText], ["_pressforge_image_credit", data.credit]] as const) {
+    for (const [metaKey, value] of [["_wp_attachment_image_alt", data.altText], ["_pressforge_image_credit", data.credit], ["_pressforge_image_attributions", data.attributions === undefined ? undefined : JSON.stringify(data.attributions)]] as const) {
       if (value === undefined) continue
       const condition = and(
           eq(wpPostmeta.postId, row.id),

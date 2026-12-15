@@ -1,6 +1,7 @@
 import "server-only";
 import { verifyPostEditor } from "@/lib/authMIddleware";
 import { mediaListQuerySchema } from "@/db/schema/cms-media-details";
+import type { MediaAttributions } from "@/db/schema/cms-media-details";
 import { mapMediaAttachment } from "@/lib/media-attachment";
 import { updateMediaDetails } from "./media-details.service";
 import { db, type DB } from "@/db";
@@ -20,6 +21,7 @@ export interface MediaItem {
   altText: string;
   caption: string;
   credit?: string;
+  attributions?: MediaAttributions;
   description: string;
   uploadedAt: string;
   authorName: string;
@@ -128,7 +130,7 @@ export async function getMediaLibraryItems(params: {
       .where(
         and(
           inArray(wpPostmeta.postId, postIds),
-          sql`${wpPostmeta.metaKey} IN ('_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_image_alt', '_pressforge_image_credit')`
+          sql`${wpPostmeta.metaKey} IN ('_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_image_alt', '_pressforge_image_credit', '_pressforge_image_attributions')`
         )
       );
 
@@ -198,6 +200,7 @@ export async function updateMediaItem(
     altText?: string;
     caption?: string;
     credit?: string;
+    attributions?: MediaAttributions;
     description?: string;
   }
 ) {

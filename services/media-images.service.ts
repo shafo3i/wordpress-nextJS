@@ -2,6 +2,7 @@ import { and, desc, eq, inArray } from "drizzle-orm"
 import { db } from "@/db"
 import { wpPosts, wpPostmeta } from "@/db/schema"
 import { resolveAttachmentImage, type ImageAsset } from "@/lib/media-images"
+import { parseMediaAttributions } from "@/lib/media-attribution"
 
 export async function getPostImageAssets(
   postIds: Array<string | bigint>
@@ -56,6 +57,7 @@ export async function getPostImageAssets(
               "_wp_attached_file",
               "_wp_attachment_metadata",
               "_pressforge_image_credit",
+              "_pressforge_image_attributions",
               "_wp_attachment_image_alt",
             ])
           )
@@ -76,6 +78,7 @@ export async function getPostImageAssets(
                 ?.value || undefined
             ),
             caption: attachment.caption || "",
+            attributions: parseMediaAttributions(values.find(meta => meta.key === "_pressforge_image_attributions")?.value),
             altText:
               values.find((meta) => meta.key === "_wp_attachment_image_alt")
                 ?.value || "",

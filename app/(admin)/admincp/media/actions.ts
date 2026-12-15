@@ -10,6 +10,14 @@ import { getAdminLanguageContext } from "@/components/admin/admin-shell";
 import { MAX_MEDIA_UPLOAD_BYTES, MAX_MEDIA_UPLOAD_FILES, MediaUploadError, validateMediaUpload } from "@/lib/media-upload";
 import { mediaUploadDestinationSchema } from "@/db/schema/cms-media-storage";
 async function message(key: string) { const { dict } = await getAdminLanguageContext(); return dict[key] || dict["admin.media.error_failed"] || ""; }
+export async function fetchMediaAttributionLanguagesAction() {
+  await verifyPostEditor();
+  const { allLanguages, code } = await getAdminLanguageContext();
+  return {
+    defaultLocale: allLanguages.find(language => language.isDefault)?.code || code,
+    languages: allLanguages.map(language => ({ code: language.code, name: language.nativeName || language.name, direction: language.direction })),
+  };
+}
 async function failure(error: unknown) {
   unstable_rethrow(error);
   const key = error instanceof RateLimitError ? error.message : error instanceof MediaUploadError ? error.key : error instanceof Error && error.message === "admin.media.details_not_found" ? error.message : "admin.media.error_failed";
@@ -49,7 +57,7 @@ async function uploadMedia(formData: FormData, refreshLibrary: boolean): Promise
     return { success: false, error: await failure(error) };
   }
 }
-export async function updateMediaAction(id: number, data: { title?: string; altText?: string; caption?: string; credit?: string; description?: string }): Promise<{ success: boolean; item?: MediaItem; error?: string }> {
+export async function updateMediaAction(id: number, data: import("@/db/schema/cms-media-details").MediaDetailsPatch): Promise<{ success: boolean; item?: MediaItem; error?: string }> {
   await verifyPostEditor();
   try {
     mediaItemIdSchema.parse(id); await updateMediaItem(id, mediaDetailsPatchSchema.parse(data));

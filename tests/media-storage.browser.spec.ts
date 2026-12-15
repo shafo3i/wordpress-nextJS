@@ -10,8 +10,8 @@ test.beforeAll(async () => {
       export const saveMediaStorageAction=async input=>{window.savedStorage=input;return {success:true,settings:{...input.settings,credentialsConfigured:true}}};
       export const testMediaStorageAction=async()=>({success:true});export const retryMediaStorageCleanupAction=async()=>({success:true,completed:1,failed:0});`
       : `export const fetchMediaItemsAction=async()=>({success:true,data:{items:[],total:0,totalPages:1,currentPage:1,availableMonths:[]}});
-      export const fetchMediaItemAction=async()=>({success:false});export const updateMediaAction=async()=>({success:false});
-      export const uploadMediaAction=async form=>{window.uploadDestination=form.get('destination');return {success:true,items:[{id:1,url:'https://media.example.test/file.png',mimeType:'image/png'}]}};` }))
+      export async function fetchMediaAttributionLanguagesAction(){return {defaultLocale:'en',languages:[{code:'en',name:'English',direction:'ltr'},{code:'ar',name:'Arabic',direction:'rtl'}]}};export const fetchMediaItemAction=async()=>({success:false});export const updateMediaAction=async()=>({success:false});
+      export const uploadMediaAction=async form=>{window.uploadDestination=form.get('destination');return {success:true,items:[{id:1,url:'https://media.example.test/file.png',mimeType:'image/png'}]}};export const uploadMediaForPickerAction=uploadMediaAction;` }))
   } }] })
   bundle = result.outputFiles[0].text
 })

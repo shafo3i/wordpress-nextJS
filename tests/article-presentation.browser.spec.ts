@@ -74,6 +74,33 @@ for (const locale of ["en", "ar"] as const) {
     await expect(page.locator("[data-article-tags]")).toHaveCount(0)
   })
 }
+test("photo sources and captions use the selected language", async ({ page }) => {
+  await page.route("**/*", route => route.abort())
+  await page.setContent('<base href="https://article.test/"><div id="fixture"></div>')
+  await page.addStyleTag({ content: css })
+  await page.addScriptTag({ content: bundle })
+  const render = (locale: "en" | "ar", attributions?: Record<string, { credit: string; caption: string }>, mods: ThemeMods = {}) => page.evaluate(({locale, attributions, mods}) => {
+    (window as unknown as { ArticleFixture: { render: (locale: string, mods: ThemeMods, attribution: unknown) => void } }).ArticleFixture.render(locale, mods, { credit: "المصدر العربي", caption: "المصدر العربي", defaultLocale: "ar", attributions })
+  }, {locale, attributions, mods})
+  await render("ar")
+  await expect(page.locator("[data-image-credit]")).toHaveText("المصدر العربي")
+  await expect(page.locator("[data-image-caption]")).toHaveText("المصدر العربي")
+  await render("en")
+  await expect(page.locator("[data-image-credit], [data-image-caption]")).toHaveCount(0)
+  const attributions = { ar: { credit: "المصور العربي", caption: "وصف الصورة" }, en: { credit: "Photo Agency", caption: "Photo Agency" } }
+  await render("en", attributions)
+  await expect(page.locator("[data-image-credit]")).toHaveText("Photo Agency")
+  await expect(page.locator("[data-image-caption]")).toHaveText("Photo Agency")
+  await render("ar", attributions)
+  await expect(page.locator("[data-image-credit]")).toHaveText("المصور العربي")
+  await expect(page.locator("[data-image-caption]")).toHaveText("وصف الصورة")
+  await render("en", attributions, { singleShowImageCredit: false })
+  await expect(page.locator("[data-image-credit]")).toHaveCount(0)
+  await expect(page.locator("[data-image-caption]")).toHaveText("Photo Agency")
+  await render("en", { ...attributions, en: { credit: "", caption: "" } })
+  await expect(page.locator("[data-image-credit], [data-image-caption]")).toHaveCount(0)
+})
+
 test("category image preserves the complete image inside its frame", async ({ page }) => {
   await page.setContent('<div id="fixture" style="width:400px"></div>')
   await page.addStyleTag({ content: css })

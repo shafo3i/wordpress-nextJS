@@ -7,6 +7,7 @@ import {
   updateMediaAction,
 } from "@/app/(admin)/admincp/media/actions"
 import { MediaPreview } from "./media-preview"
+import { MediaAttributionFields } from "./media-attribution-fields"
 
 export function MediaAttachmentDetails({
   item,
@@ -145,6 +146,7 @@ function AttachmentFields({
       title: item.title,
       altText: item.altText,
       credit: item.credit || "",
+      attributions: item.attributions || {},
       caption: item.caption,
       description: item.description,
     }),
@@ -176,18 +178,15 @@ function AttachmentFields({
           [
             ["title", "admin.media.title_label"],
             ["altText", "admin.media.alt_text"],
-            ["credit", "admin.media.credit"],
-            ["caption", "admin.media.caption"],
             ["description", "admin.media.description"],
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="block text-xs font-semibold">
             {dict[label]}
-            {key === "title" || key === "altText" || key === "credit" ? (
+            {key === "title" || key === "altText" ? (
               <input
                 aria-label={dict[label]}
                 value={values[key]}
-                maxLength={key === "credit" ? 1000 : undefined}
                 onChange={(e) =>
                   setValues((previous) => ({
                     ...previous,
@@ -212,6 +211,7 @@ function AttachmentFields({
             )}
           </label>
         ))}
+        <MediaAttributionFields credit={values.credit} caption={values.caption} attributions={values.attributions} dict={dict} onChange={attributions => setValues(previous => ({ ...previous, attributions }))} />
         {!readOnly && <button
           type="button"
           onClick={() => {

@@ -1,4 +1,12 @@
 import { z } from "zod"
+export const mediaAttributionsSchema = z.record(
+  z.string().regex(/^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/).max(40),
+  z.object({
+    credit: z.string().trim().max(1000),
+    caption: z.string().trim().max(20000),
+  }).strict()
+).refine(value => Object.keys(value).length <= 32 && JSON.stringify(value).length <= 100000)
+export type MediaAttributions = z.infer<typeof mediaAttributionsSchema>
 export const mediaItemIdSchema = z
   .number()
   .int()
@@ -9,6 +17,7 @@ export const mediaDetailsPatchSchema = z
     title: z.string().max(2000).optional(),
     altText: z.string().max(4000).optional(),
     credit: z.string().trim().max(1000).optional(),
+    attributions: mediaAttributionsSchema.optional(),
     caption: z.string().max(20000).optional(),
     description: z.string().max(100000).optional(),
   })
