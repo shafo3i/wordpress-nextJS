@@ -1,9 +1,11 @@
 import { safeMediaUrl } from "./post-media"
+import type { MediaAttributions } from "@/db/schema/cms-media-details"
 
 export type ImageAsset = {
   url: string
   credit?: string
   caption?: string
+  attributions?: MediaAttributions
   altText?: string
   width?: number
   height?: number

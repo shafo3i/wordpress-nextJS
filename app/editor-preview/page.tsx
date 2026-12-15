@@ -42,7 +42,7 @@ export default async function EditorPreview({ searchParams }: {
     categories: categories.filter(category => snapshot.selectedCategories.includes(category.slug)).map(category => category.name),
     tags: snapshot.tagList, imageUrl, hasFeaturedImage: Boolean(imageUrl),
     featuredVideoUrl: snapshot.featuredVideoUrl, locale: snapshot.languageCode,
-    imageCaption: image?.caption, imageCredit: image?.credit, imageAlt: image?.altText,
+    imageCaption: image?.caption, imageCredit: image?.credit, imageAttributions: image?.attributions, imageAlt: image?.altText,
     imageWidth: image?.width, imageHeight: image?.height,
   }
   const [plugins, newsletter] = await Promise.all([

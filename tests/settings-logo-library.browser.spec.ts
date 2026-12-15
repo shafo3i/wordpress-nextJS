@@ -28,7 +28,7 @@ test.beforeAll(async () => {
                 ? "export const useRouter=()=>({refresh(){}})"
                 : args.path === "../action"
                   ? "export async function selectSettingsLogoAction(id,target='header'){window.selectedLogoId=id;window.selectedLogoTarget=target;return {success:true,logo:{id,url:window.mediaItem.url}}};export async function removeSettingsLogoAction(){return {success:true}}"
-                  : "export async function fetchMediaItemsAction(){return {success:true,data:{items:[window.mediaItem],total:1,page:1,totalPages:1}}};export async function fetchMediaItemAction(){return {success:true,item:window.mediaItem}};export async function updateMediaAction(){return {success:true,item:window.mediaItem}};export async function uploadMediaAction(){throw new Error('Upload not expected')}",
+                  : "export async function fetchMediaItemsAction(){return {success:true,data:{items:[window.mediaItem],total:1,page:1,totalPages:1}}};export async function fetchMediaAttributionLanguagesAction(){return {defaultLocale:'en',languages:[{code:'en',name:'English',direction:'ltr'},{code:'ar',name:'Arabic',direction:'rtl'}]}};export async function fetchMediaItemAction(){return {success:true,item:window.mediaItem}};export async function updateMediaAction(){return {success:true,item:window.mediaItem}};export async function uploadMediaAction(){throw new Error('Upload not expected')};export const uploadMediaForPickerAction=uploadMediaAction;",
             loader: "js",
           }))
         },

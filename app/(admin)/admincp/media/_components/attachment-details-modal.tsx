@@ -13,6 +13,7 @@ import {
 import type { MediaItem } from "@/services/media.service";
 import { safeMediaUrl } from "@/lib/post-media";
 import { updateMediaAction } from "../actions";
+import { MediaAttributionFields } from "@/components/admin/media-attribution-fields";
 
 interface AttachmentDetailsModalProps {
   item: MediaItem | null;
@@ -30,8 +31,9 @@ export function AttachmentDetailsModal(props: AttachmentDetailsModalProps) {
 function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, direction }: AttachmentDetailsModalProps & { item: MediaItem }) {
   const [altText, setAltText] = useState(item.altText || "");
   const [title, setTitle] = useState(item.title || "");
-  const [credit, setCredit] = useState(item.credit || "");
-  const [caption, setCaption] = useState(item.caption || "");
+  const [credit] = useState(item.credit || "");
+  const [attributions, setAttributions] = useState(item.attributions || {});
+  const [caption] = useState(item.caption || "");
   const [description, setDescription] = useState(item.description || "");
   const [copied, setCopied] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -52,6 +54,7 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
         title,
         caption,
         credit,
+        attributions,
         description,
       });
 
@@ -63,6 +66,7 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
           title,
           caption,
           credit,
+          attributions,
           description,
         });
         setTimeout(() => setIsSaved(false), 2000);
@@ -226,18 +230,7 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1">
-                  {dict["admin.media.caption"] || ""}
-                </label>
-                <textarea
-                  rows={2}
-                  value={caption}
-                  onChange={(e) => setCaption(e.target.value)}
-                  onBlur={handleSaveField}
-                  className="w-full px-2.5 py-1.5 border border-[#8c8f94] rounded text-xs focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1] outline-none resize-y"
-                />
-              </div>
+              <MediaAttributionFields credit={credit} caption={caption} attributions={attributions} onChange={setAttributions} onBlur={handleSaveField} dict={dict} />
 
               <div>
                 <label className="block text-xs font-semibold text-[#1d2327] mb-1">
@@ -252,14 +245,6 @@ function AttachmentDetailsEditor({ item, onClose, onUpdate, onDelete, dict, dire
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1" htmlFor="media-credit">
-                  {dict["admin.media.credit"] || ""}
-                </label>
-                <input id="media-credit" type="text" value={credit} maxLength={1000}
-                  onChange={(event) => setCredit(event.target.value)} onBlur={handleSaveField}
-                  className="w-full px-2.5 py-1.5 border border-[#8c8f94] rounded text-xs focus:border-[#2271b1] outline-none" />
-              </div>
               {/* File URL Copy Field */}
               <div>
                 <label className="block text-xs font-semibold text-[#1d2327] mb-1">

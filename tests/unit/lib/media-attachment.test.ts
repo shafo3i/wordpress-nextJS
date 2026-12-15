@@ -16,6 +16,10 @@ const row = {
   authorName: "Editor",
 }
 describe("attachment details", () => {
+  it("loads language-specific credits and captions alongside the existing attachment", () => {
+    const attributions = { ar: { credit: "المصور", caption: "الصورة" }, en: { credit: "Photographer", caption: "Photo" } }
+    expect(mapMediaAttachment(row, { _pressforge_image_attributions: JSON.stringify(attributions) }).attributions).toEqual(attributions)
+  })
   it("lets an explicitly empty credit override imported credits and bounds edits", () => {
     const meta = { _wp_attachment_metadata: JSON.stringify({ image_meta: { credit: "Imported Agency" } }) }
     expect(mapMediaAttachment(row, meta).credit).toBe("Imported Agency")

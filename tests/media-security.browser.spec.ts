@@ -6,8 +6,8 @@ import ar from "../templates/language/ar.json" with { type: "json" };
 let bundle: string;
 test.beforeAll(async () => {
   const result = await build({ entryPoints: [fileURLToPath(new URL("./fixtures/media-security.fixture.tsx", import.meta.url))], bundle: true, write: false, jsx: "automatic", platform: "browser", format: "iife", globalName: "MediaSecurityFixture", plugins: [{ name: "isolated-media-actions", setup(builder) {
-    builder.onResolve({ filter: /^(next\/navigation|\.\.\/actions)$/ }, args => ({ path: args.path, namespace: "fixture" }));
-    builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({ loader: "js", resolveDir: process.cwd(), contents: args.path === "next/navigation" ? "export const useSearchParams=()=>new URLSearchParams()" : "const call=async(op,data)=>{const response=await fetch('/fixture/'+op,{method:'POST',body:JSON.stringify(data)});return response.json()};export const updateMediaAction=(id,data)=>call('save',{id,...data});export const fetchMediaItemsAction=params=>call('list',params);export const uploadMediaAction=async()=>({success:false});export const deleteMediaAction=async()=>({success:false});" }));
+    builder.onResolve({ filter: /^(next\/navigation|\.\.\/actions|@\/app\/\(admin\)\/admincp\/media\/actions)$/ }, args => ({ path: args.path, namespace: "fixture" }));
+    builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({ loader: "js", resolveDir: process.cwd(), contents: args.path === "next/navigation" ? "export const useSearchParams=()=>new URLSearchParams()" : "const call=async(op,data)=>{const response=await fetch('/fixture/'+op,{method:'POST',body:JSON.stringify(data)});return response.json()};export async function fetchMediaAttributionLanguagesAction(){return {defaultLocale:'en',languages:[{code:'en',name:'English',direction:'ltr'},{code:'ar',name:'Arabic',direction:'rtl'}]}};export const updateMediaAction=(id,data)=>call('save',{id,...data});export const fetchMediaItemsAction=params=>call('list',params);export const uploadMediaAction=async()=>({success:false});export const deleteMediaAction=async()=>({success:false});" }));
   } }] }); bundle = result.outputFiles[0].text;
 });
 async function setup(page: Page, dict: Record<string, string>, kind = "modal") {
@@ -32,6 +32,22 @@ for (const [locale, dict] of [["en", en], ["ar", ar]] as const) test(`${locale}:
   await modal.getByRole("button", { name: dict["admin.media.delete_permanently"], exact: true }).click();
   await expect(modal).toBeVisible(); await expect(page.locator("#fixture")).not.toHaveAttribute("data-closed", "true");
 });
+test("media library saves separate source and caption translations", async ({ page }) => {
+  let saved: Record<string, unknown> = {}
+  await page.route("**/fixture/save", route => { saved = route.request().postDataJSON(); return route.fulfill({ json: { success: true } }); });
+  await setup(page, en);
+  const modal = page.getByRole("dialog");
+  const language = modal.getByLabel(en["admin.media.attribution_language"], { exact: true });
+  await modal.getByLabel(en["admin.media.credit"], { exact: true }).fill("Agency");
+  await modal.getByLabel(en["admin.media.caption"], { exact: true }).fill("English caption");
+  await language.selectOption("ar");
+  await expect(modal.getByLabel(en["admin.media.credit"], { exact: true })).toHaveValue("");
+  await modal.getByLabel(en["admin.media.credit"], { exact: true }).fill("المصور");
+  await modal.getByLabel(en["admin.media.caption"], { exact: true }).fill("وصف الصورة");
+  await modal.getByText(en["admin.media.details_title"], { exact: true }).click();
+  await expect.poll(() => saved.attributions).toEqual({ en: { credit: "Agency", caption: "English caption" }, ar: { credit: "المصور", caption: "وصف الصورة" } });
+})
+
 test("late media search responses do not replace the current filter results", async ({ page }) => {
   let release: (() => void) | undefined, oldFinished = false;
   await page.route("**/fixture/list", async route => {

@@ -121,6 +121,8 @@
   "admin.customizer.setting.singleImageCaptionBackground": "خلفية مصدر الصورة والتعليق",
   "admin.customizer.setting.singleImageCaptionColor": "لون نص مصدر الصورة والتعليق",
   "admin.media.credit": "مصدر الصورة / حقوق التصوير",
+  "admin.media.attribution_language": "لغة مصدر الصورة والتسمية التوضيحية",
+  "admin.media.attribution_language_help": "أدخل مصدر الصورة والتسمية لكل لغة. تظل الترجمات غير المدخلة فارغة. النص المشترك الحالي يتبع اللغة الافتراضية للموقع.",
   "site.article_tags": "الكلمات:",
   "admin.customizer.setting.singleShowImageCredit": "إظهار مصدر الصورة",
   "admin.customizer.setting.singleShowImageCaption": "إظهار التعليق على الصورة",

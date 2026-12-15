@@ -23,7 +23,7 @@ test("picker upload retains the post draft and selects the uploaded image", asyn
         export async function uploadMediaAction(){throw Error('Route-refreshing action must not be used')}
         export async function uploadMediaForPickerAction(){uploaded=true;return {success:true,items:[item]}}
         export async function fetchMediaItemsAction(){return {success:true,data:{items:uploaded?[item]:[],total:uploaded?1:0,totalPages:1}}}
-        export async function fetchMediaItemAction(){return {success:true,item}}
+        export async function fetchMediaAttributionLanguagesAction(){return {defaultLocale:'en',languages:[{code:'en',name:'English',direction:'ltr'},{code:'ar',name:'Arabic',direction:'rtl'}]}};export async function fetchMediaItemAction(){return {success:true,item}}
         export async function updateMediaAction(){return {success:true,item}}
       ` }))
     } }],
@@ -62,7 +62,7 @@ test.beforeAll(async () => {
           builder.onLoad({ filter: /.*/, namespace: "mock" }, (args) => ({
             contents: args.path.includes("media-select")
               ? "export const MediaSelectModal=()=>null"
-              : "export async function fetchMediaItemAction(){return {success:true,item:window.mediaItem}};export async function updateMediaAction(id,data){window.savedDetails=data;return {success:true,item:{...window.mediaItem,...data}}}",
+              : "export async function fetchMediaAttributionLanguagesAction(){return {defaultLocale:'en',languages:[{code:'en',name:'English',direction:'ltr'},{code:'ar',name:'Arabic',direction:'rtl'}]}};export async function fetchMediaItemAction(){return {success:true,item:window.mediaItem}};export async function updateMediaAction(id,data){window.savedDetails=data;return {success:true,item:{...window.mediaItem,...data}}}",
             loader: "js",
           }))
         },
@@ -143,6 +143,14 @@ for (const locale of ["en", "ar"] as const)
       await page
         .getByLabel(dict[`admin.media.${key}`], { exact: true })
         .fill(value)
+    const language = page.getByLabel(dict["admin.media.attribution_language"], { exact: true })
+    await language.selectOption("ar")
+    await expect(page.getByLabel(dict["admin.media.credit"], { exact: true })).toHaveValue("")
+    await expect(page.getByLabel(dict["admin.media.caption"], { exact: true })).toHaveValue("")
+    await page.getByLabel(dict["admin.media.credit"], { exact: true }).fill("المصدر العربي")
+    await page.getByLabel(dict["admin.media.caption"], { exact: true }).fill("التسمية العربية")
+    await language.selectOption("en")
+    await expect(page.getByLabel(dict["admin.media.credit"], { exact: true })).toHaveValue("Photo Agency / Photographer")
     await page
       .getByRole("button", {
         name: dict["admin.media.details_save"],
@@ -159,8 +167,12 @@ for (const locale of ["en", "ar"] as const)
     ).toEqual({
       title: "New title",
       altText: "New alt",
-      credit: "Photo Agency / Photographer",
-      caption: "New caption",
+      credit: "",
+      caption: "Original caption",
+      attributions: {
+        en: { credit: "Photo Agency / Photographer", caption: "New caption" },
+        ar: { credit: "المصدر العربي", caption: "التسمية العربية" },
+      },
       description: "New description",
     })
   })

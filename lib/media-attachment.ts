@@ -1,4 +1,5 @@
 import { resolveAttachmentImage } from "./media-images"
+import { parseMediaAttributions } from "./media-attribution"
 import type { MediaItem } from "@/services/media.service"
 export type MediaAttachmentRow = {
   id: bigint
@@ -54,6 +55,7 @@ export function mapMediaAttachment(
     altText: meta._wp_attachment_image_alt || "",
     caption: row.caption || "",
     credit: meta._pressforge_image_credit ?? asset.credit ?? "",
+    attributions: parseMediaAttributions(meta._pressforge_image_attributions),
     description: row.description || "",
     uploadedAt: row.postDate.toISOString(),
     authorName: row.authorName || "",

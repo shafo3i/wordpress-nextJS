@@ -44,6 +44,7 @@ export type ContentItem = {
   hasVideo?: boolean
   imageUrl: string
   imageCredit?: string
+  imageAttributions?: import("@/db/schema/cms-media-details").MediaAttributions
   imageCaption?: string
   imageAlt?: string
   imageWidth?: number
@@ -369,6 +370,7 @@ export async function getPublishedContent(
       imageHeight: attachedImage?.height,
       imageSrcSet: attachedImage?.srcSet,
       imageCredit: attachedImage?.credit,
+      imageAttributions: attachedImage?.attributions,
       imageCaption: contentPlainText(attachedImage?.caption || ""),
       imageAlt: attachedImage?.altText,
       seo: seoMap.get(idStr),
@@ -730,6 +732,7 @@ export async function getPublishedPostsByCategory(
       imageHeight: asset?.height,
       imageSrcSet: asset?.srcSet,
       imageCredit: asset?.credit,
+      imageAttributions: asset?.attributions,
       imageCaption: contentPlainText(asset?.caption || ""),
       imageAlt: asset?.altText,
       template: templateMap.get(item.id.toString()) || "default",

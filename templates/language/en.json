@@ -121,6 +121,8 @@
   "admin.customizer.setting.singleImageCaptionBackground": "Image source and caption background",
   "admin.customizer.setting.singleImageCaptionColor": "Image source and caption text colour",
   "admin.media.credit": "Photo credit / source",
+  "admin.media.attribution_language": "Credit and caption language",
+  "admin.media.attribution_language_help": "Enter credit and caption for each language. Missing translations stay blank. Existing shared text belongs to the default site language.",
   "site.article_tags": "Tags:",
   "admin.customizer.setting.singleShowImageCredit": "Show photo credit",
   "admin.customizer.setting.singleShowImageCaption": "Show image caption",

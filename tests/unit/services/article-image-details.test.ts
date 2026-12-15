@@ -15,6 +15,7 @@ it("hydrates only the selected attachment's caption, alt text and explicit credi
       },
       { id: BigInt(20), key: "_pressforge_image_credit", value: "" },
       { id: BigInt(20), key: "_wp_attachment_image_alt", value: "Alternative" },
+      { id: BigInt(20), key: "_pressforge_image_attributions", value: JSON.stringify({ ar: { credit: "المصور", caption: "وصف" }, en: { credit: "Agency", caption: "Caption" } }) },
     ],
   ]
   select.mockImplementation(() => {
@@ -32,5 +33,6 @@ it("hydrates only the selected attachment's caption, alt text and explicit credi
     caption: "Saved caption",
     altText: "Alternative",
     credit: "",
+    attributions: { ar: { credit: "المصور", caption: "وصف" }, en: { credit: "Agency", caption: "Caption" } },
   })
 })
